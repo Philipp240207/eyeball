@@ -126,9 +126,10 @@ main{flex:1;display:flex;flex-direction:column}
     <div class="how-wrap" id="howList" hidden>
     <ul class="how">
       <li>Five quick tests a day, drawn from sixteen, the same five for everyone.</li>
+      <li>Each test first tells you what to do. Nothing starts until you press its button, so take your time to read.</li>
       <li>Judge a length, an angle, a count, a colour or a moment by eye. Each test is worth up to 100 points and scored strictly.</li>
       <li>Every point sends your line of sight farther out: past the Moon and Saturn, up to the Andromeda Galaxy at 500 points.</li>
-      <li>Most tests run on a 20-second clock, so leave the ruler in the drawer.</li>
+      <li>Most tests run on a 20-second clock that starts with your first touch, so leave the ruler in the drawer.</li>
       <li>After each test, the gold glow shows how close you had to be: the bright core is 90 points, the middle band 70, the outer edge 50.</li>
       <li>A practice exam gives you five random tests, as often as you like. It never counts for the day or your streak.</li>
     </ul>
@@ -187,6 +188,11 @@ main{flex:1;display:flex;flex-direction:column}
 .brief.plain .brief-panel .btn{grid-column:1;grid-row:auto;margin-top:12px}
 .dock{grid-area:dock;display:flex;flex-direction:column;gap:10px}
 .zone{display:flex;flex-direction:column;gap:8px;min-height:var(--zone)}
+.how-box{display:grid;gap:9px;align-content:start}
+.how-steps{list-style:none;padding:0;margin:0;display:grid;gap:7px;counter-reset:how}
+.how-steps li{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:10px;align-items:baseline;font-size:16px;line-height:1.35;counter-increment:how}
+.how-steps li::before{content:counter(how);font:400 21px/1 var(--display);color:var(--gold-hi);font-variant-numeric:lining-nums;text-align:center}
+.how-note{color:var(--muted);font-size:13.5px;line-height:1.35;padding-left:30px}
 .hint{color:var(--muted);font-size:14px;line-height:1.35;min-height:1.35em}
 .hint.coach{color:var(--ink);font-size:17px;line-height:1.4}
 .dock .btn{width:100%}
@@ -231,6 +237,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   .v-text p{font-size:13px;line-height:1.3;margin-top:2px}
   .v-zones{font-size:11px;gap:0 12px}
   .hint.coach{font-size:15px}
+  .how-steps{gap:5px}
+  .how-steps li{font-size:14.5px;line-height:1.3}
+  .how-note{font-size:12.5px}
 }
 </style>
 <section id="play" class="screen play" hidden>
@@ -246,13 +255,15 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
         <canvas class="demo" id="demoCv" width="128" height="128" aria-hidden="true"></canvas>
         <p class="brief-no" id="briefNo"></p>
         <h2 class="brief-name" id="briefName"></h2>
-        <p class="brief-note" id="briefNote"></p>
-        <button class="btn" id="goBtn" type="button">Start</button>
       </div>
     </div>
   </div>
   <div class="dock">
     <div class="zone" id="zone">
+    <div class="how-box" id="howBox" hidden>
+      <ol class="how-steps" id="howSteps"></ol>
+      <p class="how-note" id="briefNote"></p>
+    </div>
     <div class="ctl-number" id="ctlNumber" hidden>
       <button class="step" id="numMinus" type="button" aria-label="One fewer">&minus;</button>
       <input type="range" id="numRange" min="1" max="160" step="1" value="80" aria-label="How many dots">
@@ -498,7 +509,7 @@ const SHAPES = [
 
 const CH = {
   split: {
-    name: 'Split', blurb: 'Mark an exact share of a line.', kind: 'point', clock: 20, tol: .14,
+    name: 'Split', how: ['Tap the line where you think the point is.', 'Drag anywhere on the chart to nudge your mark, then lock in.'], blurb: 'Mark an exact share of a line.', kind: 'point', clock: 20, tol: .14,
     make(d, o) {
       const warm = !!(o && o.warm), mid = warm || d.chance(.3), len = mid ? d.f(.5, .64) : d.f(.56, .78), ang = warm ? -.35 : d.f(0, TAU);
       const c = { x: d.f(.47, .53), y: d.f(.47, .53) }, a = along(c, ang, -len / 2), b = along(c, ang, len / 2);
@@ -532,7 +543,7 @@ const CH = {
   },
 
   angle: {
-    name: 'Angle', blurb: 'Open an angle to an exact number of degrees.', kind: 'angle', clock: 20, tol: 25,
+    name: 'Angle', how: ['Drag anywhere on the chart to swing the arm.', 'Lock in when the opening looks right.'], blurb: 'Open an angle to an exact number of degrees.', kind: 'angle', clock: 20, tol: 25,
     make(d) {
       let target; do { target = d.i(11, 169); } while (target % 15 === 0);
       const phi = d.f(0, TAU), dir = d.sign(), L = .36, nrm = phi + dir * Math.PI / 2;
@@ -562,7 +573,7 @@ const CH = {
   },
 
   centre: {
-    name: 'Centre', blurb: 'Find the centre of a circle from a single arc.', kind: 'point', clock: 20, tol: .45,
+    name: 'Centre', how: ['Tap where the centre of the full circle would be.', 'Drag anywhere on the chart to nudge your mark, then lock in.'], blurb: 'Find the centre of a circle from a single arc.', kind: 'point', clock: 20, tol: .45,
     make(d) {
       const r = d.f(.24, .34), m = .44 - r, c = { x: .5 + d.f(-m, m), y: .5 + d.f(-m, m) }, a0 = d.f(0, TAU), span = d.f(95, 150) * DEG;
       return {
@@ -586,7 +597,7 @@ const CH = {
   },
 
   corner: {
-    name: 'Corner', blurb: 'Complete a shape by placing its missing corner.', kind: 'point', clock: 20, tol: .25,
+    name: 'Corner', how: ['Tap where the missing corner belongs.', 'Drag anywhere on the chart to nudge your mark, then lock in.'], blurb: 'Complete a shape by placing its missing corner.', kind: 'point', clock: 20, tol: .25,
     make(d) {
       if (d.chance(.4)) {
         let P, Q, T1, T2, s, ok = false;
@@ -645,7 +656,7 @@ const CH = {
   },
 
   crossing: {
-    name: 'Crossing', blurb: 'Find the point where two lines would meet.', kind: 'point', clock: 20, tol: .3,
+    name: 'Crossing', how: ['Tap where the two lines would meet.', 'Drag anywhere on the chart to nudge your mark, then lock in.'], blurb: 'Find the point where two lines would meet.', kind: 'point', clock: 20, tol: .3,
     make(d) {
       let P, s1, s2, g1, g2, ok = false;
       for (let i = 0; i < 1500 && !ok; i++) {
@@ -678,7 +689,7 @@ const CH = {
   },
 
   fill: {
-    name: 'Fill', blurb: 'Fill a shape to an exact share of its area.', kind: 'level', clock: 20, tol: 30,
+    name: 'Fill', how: ['Drag up or down on the chart to change the fill.', 'Lock in when the covered share looks right.'], blurb: 'Fill a shape to an exact share of its area.', kind: 'level', clock: 20, tol: 30,
     make(d) {
       const [nm, w, sym] = d.pick(SHAPES);
       let pct; do { pct = d.pick([15, 20, 25, 30, 35, 40, 50, 60, 65, 70, 75, 80, 85]); } while (sym && pct === 50);
@@ -712,7 +723,7 @@ const CH = {
   },
 
   count: {
-    name: 'Count', blurb: 'Dots flash up. Say how many there were.', kind: 'number', clock: 12, tol: .6, stim: 1500, go: 'Show the dots', note: 'One look, then 12 seconds to answer.',
+    name: 'Count', how: ['Take in the whole cloud of dots. There is no time to count them one by one.', 'Then set your number with the slider and lock in.'], blurb: 'Dots flash up. Say how many there were.', kind: 'number', clock: 12, tol: .6, stim: 1500, go: 'Show the dots', note: 'One look, then 12 seconds to answer.',
     make(d) {
       const want = d.i(24, 96), pts = []; let guard = 0;
       while (pts.length < want && guard++ < 30000) { const a = d.f(0, TAU), rr = .4 * Math.sqrt(d.next()), p = { x: .5 + Math.cos(a) * rr, y: .47 + Math.sin(a) * rr }; if (pts.every(q => dist(p, q) > .036)) pts.push(p); }
@@ -734,7 +745,7 @@ const CH = {
   },
 
   clock: {
-    name: 'Clock', blurb: 'Stop a hidden stopwatch at an exact time.', kind: 'timing', go: 'Start the clock', stop: 'Stop',
+    name: 'Clock', how: ['Watch the stopwatch run and keep its pace in your head.', 'When the display has gone dark, tap Stop at the right moment.'], blurb: 'Stop a hidden stopwatch at an exact time.', kind: 'timing', go: 'Start the clock', stop: 'Stop',
     make(d) {
       const T = d.i(56, 124) / 10, vis = 2, c = { x: .5, y: .42 };
       return {
@@ -764,7 +775,7 @@ const CH = {
   },
 
   colour: {
-    name: 'Colour', blurb: 'See a colour for three seconds. Mix it from memory.', kind: 'colour', clock: 25, tol: .28, stim: 3500, go: 'Show the colour', note: 'One look, then 25 seconds to mix it.',
+    name: 'Colour', how: ['Look at the colour until it disappears.', 'Then move the three sliders until your mix matches, and lock in.'], blurb: 'See a colour for three seconds. Mix it from memory.', kind: 'colour', clock: 25, tol: .28, stim: 3500, go: 'Show the colour', note: 'One look, then 25 seconds to mix it.',
     make(d) {
       const tgt = { h: d.i(0, 359), s: d.i(40, 92), l: d.i(30, 68) }, init = { h: d.i(0, 359), s: d.i(25, 75), l: d.i(35, 65) };
       const mask = Array.from({ length: 64 }, () => `hsl(${d.i(0, 359)} ${d.i(30, 90)}% ${d.i(25, 75)}%)`);
@@ -796,7 +807,7 @@ const CH = {
   },
 
   tunnel: {
-    name: 'Tunnel', blurb: 'A ball rolls out of sight. Tap when it reaches the line.', kind: 'timing', go: 'Release the ball', stop: 'Now',
+    name: 'Tunnel', how: ['Watch how fast the ball rolls before it disappears.', 'Tap Now when you think it reaches the white line.'], blurb: 'A ball rolls out of sight. Tap when it reaches the line.', kind: 'timing', go: 'Release the ball', stop: 'Now',
     make(d) {
       const way = d.pick(['lr', 'rl', 'tb', 'bt']), sc = d.f(.3, .42), sf = d.f(.66, .86), th = d.f(1.3, 3.3), v = (sf - sc) / th, s0 = -.06;
       const pt = (s, c) => way === 'lr' ? { x: s, y: c } : way === 'rl' ? { x: 1 - s, y: c } : way === 'tb' ? { x: c, y: s } : { x: c, y: 1 - s };
@@ -830,7 +841,7 @@ const CH = {
   },
 
   level: {
-    name: 'Level', blurb: 'Turn a line until it is perfectly level, inside a frame that fools you.', kind: 'angle', clock: 20, tol: 8, hint: 'Drag anywhere to turn the line.',
+    name: 'Level', how: ['Drag anywhere on the chart to turn the line.', 'Ignore the tilted frame. Lock in when the line looks straight.'], blurb: 'Turn a line until it is perfectly level, inside a frame that fools you.', kind: 'angle', clock: 20, tol: 8, hint: 'Drag anywhere to turn the line.',
     make(d) {
       const vert = d.chance(.3), target = vert ? 0 : 90, tilt = d.sign() * d.f(11, 24) * DEG, V = { x: .5, y: .5 }, phi = -Math.PI / 2, dir = 1, L = .27;
       const off = t => Math.abs(((t - target + 90) % 180 + 180) % 180 - 90);
@@ -854,7 +865,7 @@ const CH = {
   },
 
   halve: {
-    name: 'Halve', blurb: 'Place the ray that cuts an angle exactly in half.', kind: 'angle', clock: 20, tol: 14, hint: 'Drag anywhere to swing the thin ray.',
+    name: 'Halve', how: ['Drag anywhere on the chart to swing the thin ray.', 'Lock in when both halves look equal.'], blurb: 'Place the ray that cuts an angle exactly in half.', kind: 'angle', clock: 20, tol: 14, hint: 'Drag anywhere to swing the thin ray.',
     make(d) {
       const A = d.i(34, 156), phi = d.f(0, TAU), dir = d.sign(), L = .36, nrm = phi + dir * Math.PI / 2;
       const V = { x: .5 - Math.cos(nrm) * .15, y: .5 - Math.sin(nrm) * .15 };
@@ -878,7 +889,7 @@ const CH = {
   },
 
   match: {
-    name: 'Match', blurb: 'Resize a circle until it covers the same area as another shape.', kind: 'level', clock: 20, tol: .5, hint: 'Drag up or down to resize the circle.',
+    name: 'Match', how: ['Drag up or down on the chart to resize the circle.', 'Lock in when both shapes look equally large.'], blurb: 'Resize a circle until it covers the same area as another shape.', kind: 'level', clock: 20, tol: .5, hint: 'Drag up or down to resize the circle.',
     make(d) {
       const shape = d.pick(['square', 'triangle', 'rectangle']), s = d.f(.2, .29), cA = { x: .27, y: .5 }, cB = { x: .71, y: .5 };
       const area = shape === 'square' ? s * s : shape === 'triangle' ? Math.sqrt(3) / 4 * (s * 1.3) * (s * 1.3) : s * 1.5 * s * .6;
@@ -908,7 +919,7 @@ const CH = {
   },
 
   landing: {
-    name: 'Landing', blurb: 'A ball flies in an arc and vanishes. Mark where it lands.', kind: 'point', clock: 12, tol: .3, stim: 1, note: 'One look, then 12 seconds to answer.', stimHint: 'Follow the ball.', hint: 'Tap the ground where the ball lands. Drag anywhere to fine-tune.',
+    name: 'Landing', how: ['Follow the ball until it vanishes in mid-air.', 'Then tap the ground where it would land, and lock in.'], go: 'Throw the ball', blurb: 'A ball flies in an arc and vanishes. Mark where it lands.', kind: 'point', clock: 12, tol: .3, stim: 1, note: 'One look, then 12 seconds to answer.', stimHint: 'Follow the ball.', hint: 'Tap the ground where the ball lands. Drag anywhere to fine-tune.',
     make(d) {
       const flip = d.chance(.5), R = d.f(.5, .74), x0 = d.f(.07, .93 - R), yG = .84, h = d.f(.3, .58), cut = d.f(.36, .48), T = 1100;
       const P = t => { const x = x0 + R * t; return { x: flip ? 1 - x : x, y: yG - 4 * h * t * (1 - t) }; }, land = P(1);
@@ -933,7 +944,7 @@ const CH = {
   },
 
   recall: {
-    name: 'Recall', blurb: 'Three dots show for a moment. Then one is gone. Mark where it was.', kind: 'point', clock: 12, tol: .17, stim: 1, note: 'One look, then 12 seconds to answer.', stimHint: 'Memorise all three.', hint: 'Tap where the third dot was. Drag anywhere to fine-tune.',
+    name: 'Recall', how: ['Memorise where all three dots are.', 'When two come back, tap where the third one was, and lock in.'], go: 'Show the dots', blurb: 'Three dots show for a moment. Then one is gone. Mark where it was.', kind: 'point', clock: 12, tol: .17, stim: 1, note: 'One look, then 12 seconds to answer.', stimHint: 'Memorise all three.', hint: 'Tap where the third dot was. Drag anywhere to fine-tune.',
     make(d) {
       let pts, ok = false;
       for (let i = 0; i < 400 && !ok; i++) { pts = [0, 1, 2].map(() => ({ x: d.f(.14, .86), y: d.f(.14, .86) })); ok = dist(pts[0], pts[1]) > .26 && dist(pts[0], pts[2]) > .26 && dist(pts[1], pts[2]) > .26; }
@@ -957,7 +968,7 @@ const CH = {
   },
 
   hold: {
-    name: 'Hold', blurb: 'A light glows for a moment. Hold the button for exactly as long.', kind: 'hold', clock: 8, stim: 1, note: 'One look, then press and hold.', stimHint: 'Feel how long the light stays on.',
+    name: 'Hold', how: ['Watch the light and feel how long it stays on.', 'Then press and hold the button for the same length of time.'], go: 'Show the light', blurb: 'A light glows for a moment. Hold the button for exactly as long.', kind: 'hold', clock: 8, stim: 1, note: 'One look, then press and hold.', stimHint: 'Feel how long the light stays on.',
     make(d) {
       const D = d.i(12, 40) / 10, lead = 700, c = { x: .5, y: .42 };
       const lamp = on => {
@@ -1240,7 +1251,9 @@ const streakNow = () => save.stats.last >= todayNo() - 1 ? save.stats.streak : 0
 const hero = surface('heroCanvas'), resS = surface('resCanvas');
 
 /* ---------- game state ---------- */
-const game = { mode: null, day: 0, idx: 0, types: [], inst: null, phase: 'idle', t0: 0, deadline: 0, revealAt: 0, res: null, holdT: 0, after: null };
+const game = { mode: null, day: 0, idx: 0, types: [], inst: null, phase: 'idle', t0: 0, deadline: 0, revealAt: 0, res: null, holdT: 0, after: null, grace: 0, readyUntil: 0, afterReady: '' };
+/* READY: the pause before anything flashes up or starts moving. GRACE: how long a chart may be studied before its clock starts by itself. */
+const READY = 1400, GRACE = 8000;
 let current = 'home', viewDay = 0, viewRec = null, viewFree = false, guardUntil = 0, swallowKey = false, skipClick = false, drag = null, lastSecs = -1, panelH = 0, readKey = -1, resAnim = null;
 const journey = { from: 0, to: 0, t0: 0 };
 /* Three modes: 'daily' is the day's exam, 'free' is a practice exam with five random tests, 'practice' repeats one test. */
@@ -1321,7 +1334,7 @@ function openRound(travel) {
   const seed = daily ? `eyeball-${game.day}-${game.idx}-${type}` : `practice-${Date.now()}-${Math.random()}`;
   const inst = def.make(dice(seed), warm ? { warm: true } : null); inst.def = def; inst.type = type;
   if (warm) { inst.noClock = true; inst.coach = 'Tap the line where you think its middle is.'; }
-  game.inst = inst; game.res = null; drag = null; game.holdT = 0;
+  game.inst = inst; game.res = null; drag = null; game.holdT = 0; game.grace = 0;
   const seen = exam && def.stim && curRec().seen[game.idx];
   inst.seen = !!seen;
   el.play.classList.toggle('wide-dock', def.kind === 'colour');
@@ -1329,8 +1342,8 @@ function openRound(travel) {
   el.brief.classList.toggle('plain', !exam);
   $('briefNo').textContent = exam ? `Test ${game.idx + 1} of 5` : warm ? 'Warm-up' : 'Practice';
   $('briefName').textContent = warm ? 'One to try' : def.name;
-  $('briefNote').textContent = warm ? 'This round does not count. It shows you how the tests work.' : seen ? 'You have already seen it.' : def.kind === 'timing' ? 'One tap decides it.' : def.note || `${def.clock} seconds on the clock.`;
-  $('goBtn').textContent = seen ? 'Answer' : 'Start';
+  $('briefNote').textContent = warm ? 'This round does not count. It only shows you how a test works.' : seen ? 'You have already seen it, so you go straight to your answer.' : def.kind === 'timing' ? 'One tap decides it.' : def.note || `${def.clock} seconds. The clock starts with your first touch.`;
+  $('howSteps').innerHTML = def.how.map(t => `<li>${t}</li>`).join('');
   stage.setAttribute('aria-label', `${def.name} test. ${inst.prompt}`);
   if (exam) {
     const rec = curRec(), tot = totalOf(rec), last = rec.rounds.length ? rec.rounds[rec.rounds.length - 1].score : 0;
@@ -1338,7 +1351,7 @@ function openRound(travel) {
   }
   if (!travel) setMood('');
   renderStrip(); setPhase('brief'); fit();
-  $('goBtn').focus({ preventScroll: true });
+  el.primary.focus({ preventScroll: true });
 }
 
 const isTouched = () => { const i = game.inst; return i.input != null && i.touched !== false; };
@@ -1348,19 +1361,20 @@ function setPhase(ph) {
   const inst = game.inst, def = inst.def, kind = def.kind, play = ph === 'play';
   const spatial = kind === 'point' || kind === 'angle' || kind === 'level', tap = kind === 'timing' || kind === 'hold';
   const clocked = play && spatial && !inst.noClock;
-  el.brief.hidden = ph !== 'brief';
+  el.brief.hidden = ph !== 'brief'; $('howBox').hidden = ph !== 'brief';
   el.zone.hidden = play && tap;
   el.ctlNumber.hidden = !(play && kind === 'number');
   el.ctlColour.hidden = !(play && kind === 'colour');
   el.verdict.hidden = !(ph === 'reveal' || clocked);
   el.vScore.classList.remove('low');
   $('vGain').textContent = ''; $('vZones').hidden = true;
-  if (clocked) { lastSecs = def.clock; el.vScore.textContent = def.clock; $('vTier').textContent = 'seconds left'; $('vDetail').textContent = def.hint || HINTS[kind]; }
-  el.hint.hidden = ph === 'reveal' || clocked;
+  if (clocked) { lastSecs = def.clock; el.vScore.textContent = def.clock; $('vTier').textContent = game.grace ? 'seconds on the clock' : 'seconds left'; $('vDetail').textContent = (def.hint || HINTS[kind]) + (game.grace ? ' The clock starts with your first touch.' : ''); }
+  el.hint.hidden = ph === 'reveal' || ph === 'brief' || clocked;
   el.hint.classList.toggle('coach', game.mode === 'warm');
-  el.hint.textContent = ph === 'stim' ? def.stimHint || (kind === 'number' ? 'Watch closely.' : 'Memorise it.') : play ? inst.coach || def.hint || HINTS[kind] || '' : '';
-  el.primary.hidden = ph === 'brief' || ph === 'stim';
+  el.hint.textContent = ph === 'ready' ? 'Get ready.' : ph === 'stim' ? def.stimHint || (kind === 'number' ? 'Watch closely.' : 'Memorise it.') : play ? inst.coach || def.hint || HINTS[kind] || '' : '';
+  el.primary.hidden = ph === 'stim' || ph === 'ready';
   el.primary.classList.toggle('huge', play && tap);
+  if (ph === 'brief') { el.primary.disabled = false; el.primary.textContent = inst.seen ? 'Answer' : game.mode === 'warm' ? 'Try it' : def.go || 'Start'; }
   if (play) {
     if (kind === 'timing') el.primary.innerHTML = `${def.stop}<small>or tap the chart, or press space</small>`;
     else if (kind === 'hold') el.primary.innerHTML = 'Hold<small>press and hold here, on the chart, or with space</small>';
@@ -1373,22 +1387,36 @@ function setPhase(ph) {
   el.back.hidden = !(game.mode === 'practice' && (ph === 'reveal' || ph === 'brief'));
   wrap.classList.toggle('live', play && (spatial || tap));
   wrap.classList.toggle('scene', ph === 'brief' && isExam());
-  guardUntil = performance.now() + 350;
+  guardUntil = performance.now() + (ph === 'brief' ? 450 : 350);
 }
 
+/* Pressing the start button never drops the player straight into something that moves or disappears:
+   those tests get a short "Ready" beat first. Charts that just sit there wait for the first touch. */
 function startRound() {
-  if (game.phase !== 'brief') return;
+  if (game.phase !== 'brief' || performance.now() < guardUntil) return;
   setMood(''); sfx.start();
-  const inst = game.inst, def = inst.def, now = performance.now();
+  const inst = game.inst, def = inst.def, now = performance.now(), stim = !!(inst.stim || def.stim) && !inst.seen;
   game.t0 = now;
-  if ((inst.stim || def.stim) && !inst.seen) {
-    if (isExam()) { curRec().seen[game.idx] = true; persist(); }
-    setPhase('stim');
-  } else enterPlay(now);
+  if (stim || def.kind === 'timing') { game.readyUntil = now + READY; game.afterReady = stim ? 'stim' : 'play'; setPhase('ready'); }
+  else enterPlay(now);
+}
+function startClock(now) {
+  if (!game.grace || game.phase !== 'play') return;
+  const def = game.inst.def; game.grace = 0; game.deadline = now + def.clock * 1000;
+  $('vTier').textContent = 'seconds left'; $('vDetail').textContent = def.hint || HINTS[def.kind];
+}
+function drawReady(f) {
+  const cx = S / 2, cy = S / 2, r = S * .17;
+  g.save(); g.lineCap = 'round';
+  g.strokeStyle = C.line; g.lineWidth = LW; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.stroke();
+  if (f > 0) { g.strokeStyle = `rgb(${GOLD})`; g.lineWidth = LW * 1.5; g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + TAU * f); g.stroke(); }
+  g.fillStyle = C.ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `italic 400 ${S * .07}px ${FD}`; g.fillText('Ready', cx, cy);
+  g.restore();
 }
 function enterPlay(now) {
   const inst = game.inst, def = inst.def;
-  game.t0 = now; game.holdT = 0; game.deadline = def.clock && !inst.noClock ? now + def.clock * 1000 : 0;
+  const graceful = (def.kind === 'point' || def.kind === 'angle' || def.kind === 'level') && !(inst.stim || def.stim) && !!def.clock && !inst.noClock;
+  game.t0 = now; game.holdT = 0; game.grace = graceful ? now + GRACE : 0; game.deadline = def.clock && !inst.noClock && !graceful ? now + def.clock * 1000 : 0;
   if (def.kind === 'number') el.numRange.value = 80;
   if (def.kind === 'colour') { el.cH.value = inst.input.h; el.cS.value = inst.input.s; el.cL.value = inst.input.l; syncColour(); }
   setPhase('play');
@@ -1410,7 +1438,7 @@ function lock(timeout) {
     score = points(j.err, inst.tol || def.tol);
     detail = (timeout ? 'Out of time, so your last position counted. ' : '') + j.detail;
   } else detail = 'No answer before the clock ran out.';
-  game.res = { score, detail, answered }; game.revealAt = performance.now(); drag = null; game.holdT = 0;
+  game.res = { score, detail, answered }; game.revealAt = performance.now(); drag = null; game.holdT = 0; game.grace = 0;
   if (isExam()) {
     const rec = curRec();
     rec.rounds[game.idx] = { type: inst.type, score, detail };
@@ -1456,12 +1484,13 @@ function holdStart() { if (game.phase !== 'play' || game.inst.def.kind !== 'hold
 function holdEnd() { if (!game.holdT || game.phase !== 'play') return; game.inst.input = (performance.now() - game.holdT) / 1000; game.inst.holding = false; lock(false); }
 function primaryAction() {
   const now = performance.now(); if (now < guardUntil) return;
+  if (game.phase === 'brief') { startRound(); return; }
   if (game.phase === 'play') { const kind = game.inst.def.kind; if (kind === 'timing') stopTiming(now); else if (kind !== 'hold' && isTouched()) lock(false); }
   else if (game.phase === 'reveal') next();
 }
 
 /* ---------- input ---------- */
-const touched = () => { if (game.phase !== 'play') return; el.primary.disabled = false; if (game.mode === 'warm') el.hint.textContent = 'Good. Drag anywhere on the chart to nudge your mark. Lock in when it looks right.'; };
+const touched = () => { if (game.phase !== 'play') return; startClock(performance.now()); el.primary.disabled = false; if (game.mode === 'warm') el.hint.textContent = 'Good. Drag anywhere on the chart to nudge your mark. Lock in when it looks right.'; };
 function setPoint(p) { const i = game.inst; i.input = i.constrain ? i.constrain(p) : { x: clamp(p.x, .02, .98), y: clamp(p.y, .02, .98) }; touched(); }
 function setAngle(o) { const i = game.inst; i.input = i.line ? ((o % 180) + 180) % 180 : clamp(o, 0, 180); i.touched = true; touched(); }
 function setLevel(h) { const i = game.inst; i.input = clamp(h, 0, 1); i.touched = true; touched(); }
@@ -1476,7 +1505,7 @@ stage.addEventListener('pointerdown', e => {
   if (kind === 'timing') { e.preventDefault(); stopTiming(performance.now()); return; }
   if (kind === 'hold') { e.preventDefault(); try { stage.setPointerCapture(e.pointerId); } catch (err) {} holdStart(); return; }
   if (kind !== 'point' && kind !== 'angle' && kind !== 'level') return;
-  e.preventDefault();
+  e.preventDefault(); startClock(performance.now());
   try { stage.setPointerCapture(e.pointerId); } catch (err) {}
   const p = norm(e);
   drag = { id: e.pointerId, p0: p, moved: false, fresh: false };
@@ -1530,7 +1559,6 @@ el.primary.addEventListener('pointerdown', () => {
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.primary.addEventListener(ev, () => { if (game.holdT) holdEnd(); });
 el.primary.addEventListener('click', () => { if (skipClick) { skipClick = false; return; } primaryAction(); });
 document.addEventListener('pointerup', () => { if (skipClick) setTimeout(() => { skipClick = false; }, 120); });
-$('goBtn').addEventListener('click', startRound);
 el.back.addEventListener('click', () => show('practice'));
 
 document.addEventListener('keydown', e => {
@@ -1559,13 +1587,16 @@ document.addEventListener('keyup', e => {
 function frame(now) {
   if (current === 'play' && game.inst && S) {
     const inst = game.inst, def = inst.def;
-    if (game.phase === 'stim') {
+    if (game.phase === 'ready') {
+      if (now >= game.readyUntil) { if (game.afterReady === 'stim') { if (isExam()) { curRec().seen[game.idx] = true; persist(); } game.t0 = now; setPhase('stim'); } else enterPlay(now); }
+    } else if (game.phase === 'stim') {
       const t = now - game.t0, sm = inst.stim || def.stim;
       el.duoBar.style.transform = `scaleX(${clamp(1 - t / (inst.stimShow || sm), 0, 1)})`;
       if (t >= sm) enterPlay(now);
     } else if (game.phase === 'play') {
       if (def.kind === 'timing') { if ((now - game.t0) / 1000 >= inst.limit) lock(true); }
       else if (game.holdT) { if ((now - game.holdT) / 1000 >= inst.limit) holdEnd(); }
+      else if (game.grace) { if (now >= game.grace) startClock(now); }
       else if (game.deadline) {
         const left = (game.deadline - now) / (def.clock * 1000), secs = Math.max(0, Math.ceil(left * def.clock));
         el.duoBar.style.transform = `scaleX(${clamp(left, 0, 1)})`;
@@ -1582,6 +1613,8 @@ function frame(now) {
         const key = Math.round(p * 8);
         if (key !== readKey) { readKey = key; const s = sightParts(p); $('readV').textContent = s.v; $('readN').textContent = `${s.u}, ${s.exact && !s.i ? STOPS[0].name : whereText(s)}`; }
       }
+    } else if (game.phase === 'ready') {
+      drawReady(reduced ? 1 : clamp((game.readyUntil - now) / READY, 0, 1));
     } else if (game.phase !== 'idle') {
       const k = game.phase === 'reveal' ? (reduced ? 1 : ease(clamp((now - game.revealAt) / 750, 0, 1))) : 0;
       inst.draw(game.phase, k, Math.max(0, (now - game.t0) / 1000));
