@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eyeball</title>
+<meta name="description" content="A daily eye exam for your sense of proportion. The sharper your eye, the farther you see.">
+<meta name="theme-color" content="#070A1A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23070A1A'/%3E%3Ccircle cx='50' cy='50' r='40' fill='%23F4F1F8'/%3E%3Ccircle cx='50' cy='50' r='21' fill='%23E9B550'/%3E%3Ccircle cx='50' cy='50' r='9.5' fill='%230B0714'/%3E%3Ccircle cx='43' cy='43' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Fraunces";src:url("fonts/fraunces.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Fraunces";src:url("fonts/fraunces-italic.woff2") format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url("fonts/hanken.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root{
+  /* Layout: a night sky behind everything, one calm column of content, and a framed viewing plate for tests and journeys.
+     World: an observatory at dusk. Ivory serif figures, fine gold line work, one glossy amber eye. One theme, by choice. */
+  --night:#070A1A;--ink:#F2ECDD;--muted:#A4A8C4;--faint:#6B7195;--hair:rgba(242,236,221,.14);
+  --card:#0E1532;--wash:#1B2452;--line:#2C3462;--gold:#E9B550;--gold-hi:#F7D78C;--green:#E9B550;--red:#F0705A;
+  --display:"Fraunces","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{touch-action:manipulation;background:var(--night)}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;font-variant-numeric:lining-nums}
+h1,h2,p,ul,ol,dl,dd{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.backdrop{position:fixed;inset:0;z-index:-1;background:radial-gradient(130% 50% at 50% 112%,rgba(240,142,92,.32),rgba(158,74,140,.17) 42%,rgba(20,24,70,0) 72%),var(--stars-a,linear-gradient(transparent,transparent)),var(--stars-b,linear-gradient(transparent,transparent)),linear-gradient(180deg,#05071A 0%,#0A1030 62%,#15163F 100%)}
+.app{max-width:1040px;min-height:100%;margin:0 auto;padding:0 20px 28px;display:flex;flex-direction:column}
+main{flex:1;display:flex;flex-direction:column}
+.screen{flex:1;animation:screen-in .3s ease both}
+@keyframes screen-in{from{opacity:0}to{opacity:1}}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border:0;border-radius:999px;font:600 16px/1 var(--body);letter-spacing:.01em;color:#1B1304;background:linear-gradient(180deg,#F6D588,#E2A63C);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(120,70,0,.22),0 14px 34px -14px rgba(233,181,80,.7);transition:transform .12s ease,filter .12s ease}
+.btn:hover:not(:disabled){filter:brightness(1.06)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn:disabled{opacity:.3;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(242,236,221,.3)}
+.text-btn{background:none;border:0;padding:8px 0;color:var(--muted);font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(164,168,196,.4);align-self:flex-start}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.next{color:var(--faint);font-size:14px;font-variant-numeric:tabular-nums}
+.plate{position:relative;overflow:hidden;border-radius:24px;background:linear-gradient(180deg,#111838,#0C1230);box-shadow:0 40px 80px -44px rgba(0,0,0,.8);isolation:isolate}
+.plate::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--hair);pointer-events:none;z-index:5}
+.plate canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.eye-slot{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;z-index:1}
+.eye-slot .mascot{filter:drop-shadow(0 0 22px rgba(233,181,80,.32))}
+.mascot{display:block;width:100%;height:auto;overflow:visible}
+.mascot .m-fib{stroke:#7A4A0C;stroke-opacity:.42;stroke-width:1.1;stroke-linecap:round}
+.mascot .m-pupil{transform-origin:100px 100px;transition:transform .3s ease}
+.mascot .m-look{transform:translate(var(--lx,0px),var(--ly,0px));transition:transform .12s linear}
+.mascot .m-lid{transform:translateY(-200px);transition:transform .12s ease}
+.mascot.up{--lx:0px;--ly:-20px}
+.mascot.happy .m-pupil{transform:scale(1.1)}
+.mascot.wow .m-pupil{transform:scale(1.28)}
+.mascot.squint .m-lid{transform:translateY(-138px)}
+.mascot.dizzy .m-lid{transform:translateY(-128px)}
+.mascot.dizzy .m-pupil{transform:scale(.7)}
+.mascot.blink .m-lid{transform:translateY(0)}
+</style>
+</head>
+<body>
+<div class="backdrop" id="backdrop" aria-hidden="true"></div>
+<div class="app">
+
+<style>
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 12px}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;font:500 22px/1 var(--display);letter-spacing:-.01em}
+.brand-eye{width:28px;flex:none}
+.bar-note{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.bar-right{display:flex;align-items:center;gap:12px}
+.icon-btn{width:36px;height:36px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1px var(--hair);color:var(--faint)}
+.icon-btn[aria-pressed="true"]{color:var(--ink)}
+.icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<header class="bar">
+  <button class="brand" id="brand" type="button" aria-label="Eyeball, back to the start"><span class="brand-eye" id="brandEye"></span><span>Eyeball</span></button>
+  <div class="bar-right"><span class="bar-note" id="barNote"></span><button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound is on"></button></div>
+</header>
+
+<main>
+
+<style>
+.home{display:grid;grid-template-rows:auto minmax(320px,1fr)}
+.home-copy{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding-top:clamp(8px,4vh,44px)}
+.home h1{font:400 clamp(72px,21vw,124px)/.86 var(--display);letter-spacing:-.035em}
+.tagline{font:italic 400 clamp(19px,5.4vw,25px)/1.25 var(--display);color:var(--gold-hi)}
+.today{max-width:26em;color:var(--muted)}
+.home .actions{margin-top:10px;justify-content:center}
+.home-links{display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:center}
+.home-links .text-btn{align-self:auto}
+.how{max-width:30em;color:var(--muted);font-size:15px;list-style:none;padding:0;display:grid;gap:8px;text-align:left}
+.how li{position:relative;padding-left:18px}
+.how-wrap{display:grid;gap:12px;max-width:30em}
+.pref{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;text-align:left;font-size:15px;color:var(--muted);cursor:pointer}
+.pref input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--gold)}
+.how li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.home-sky{position:relative;overflow:hidden;margin:0 -20px -28px;--eye:min(60vw,250px)}
+.home-sky canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.home-sky .eye-slot{width:var(--eye);bottom:calc(var(--eye) * -.3)}
+@media (min-width:900px){
+  .home{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:40px}
+  .home-copy{align-items:flex-start;text-align:left;justify-content:center;padding:0 0 9vh}
+  .home .actions,.home-links{justify-content:flex-start}
+  .home h1{font-size:clamp(104px,11vw,156px)}
+  .home-sky{margin:0 0 -28px;min-height:540px;--eye:270px}
+}
+</style>
+<section id="home" class="screen home">
+  <div class="home-copy">
+    <h1>Eyeball</h1>
+    <p class="tagline">How far can you see today?</p>
+    <p class="today" id="homeToday" hidden></p>
+    <div class="actions">
+      <button class="btn" id="startBtn" type="button">Begin today's exam</button>
+      <button class="btn ghost" id="practiceBtn" type="button">Practice exam</button>
+    </div>
+    <div class="home-links">
+      <button class="text-btn" id="singleBtn" type="button">Single tests</button>
+      <button class="text-btn" id="archiveBtn" type="button" hidden>Archive</button>
+      <button class="text-btn" id="howBtn" type="button" aria-expanded="false" aria-controls="howList">How it works</button>
+    </div>
+    <div class="how-wrap" id="howList" hidden>
+    <ul class="how">
+      <li>Five quick tests a day, drawn from sixteen, the same five for everyone.</li>
+      <li>Judge a length, an angle, a count, a colour or a moment by eye. Each test is worth up to 100 points and scored strictly.</li>
+      <li>Every point sends your line of sight farther out: past the Moon and Saturn, up to the Andromeda Galaxy at 500 points.</li>
+      <li>Most tests run on a 20-second clock, so leave the ruler in the drawer.</li>
+      <li>After each test, the gold glow shows how close you had to be: the bright core is 90 points, the middle band 70, the outer edge 50.</li>
+      <li>A practice exam gives you five random tests, as often as you like. It never counts for the day or your streak.</li>
+    </ul>
+    <label class="pref"><input type="checkbox" id="prefColour"><span>Swap the Colour test for another one. For players who are colour-blind.</span></label>
+    <label class="pref" id="prefCompareRow" hidden><input type="checkbox" id="prefCompare"><span>Share my daily points, without my name, to compare with other players.</span></label>
+    </div>
+    <p class="next" id="homeNext" hidden>Next exam in <span id="homeCountdown"></span></p>
+  </div>
+  <div class="home-sky" id="homeSky">
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="eye-slot" id="heroEye"></div>
+  </div>
+</section>
+
+<style>
+.play{display:grid;gap:14px;align-content:start;grid-template-areas:"strip" "prompt" "stage" "dock";--chrome:424px;--zone:126px}
+.play.wide-dock{--chrome:452px;--zone:154px}
+.strip{grid-area:strip;list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.strip li{display:flex;flex-direction:column;gap:7px;min-height:26px;font-size:12px;line-height:1;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.strip li i{display:block;height:3px;border-radius:2px;background:rgba(242,236,221,.14);position:relative;overflow:hidden}
+.strip li i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--v,0) * 100%);border-radius:2px;background:var(--gold)}
+.strip li.now{color:var(--ink)}
+.strip li.now i{background:rgba(242,236,221,.55)}
+.strip li.done{color:var(--muted)}
+.strip li.done.lo i::after{background:var(--red)}
+.prompt{grid-area:prompt;font:400 clamp(19px,5.3vw,22px)/1.28 var(--display);letter-spacing:-.01em;min-height:2.56em;text-wrap:balance}
+.stage-wrap{grid-area:stage;justify-self:center;width:min(100%,max(236px,calc(100vh - var(--chrome))));width:min(100%,max(236px,calc(100dvh - var(--chrome))));aspect-ratio:1;container-type:inline-size;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage-wrap.live{touch-action:none;cursor:crosshair}
+.stage-wrap::before{content:"";position:absolute;inset:14px;z-index:1;pointer-events:none;opacity:.6;--g:linear-gradient(var(--gold),var(--gold));background:var(--g) left top/16px 1px no-repeat,var(--g) left top/1px 16px no-repeat,var(--g) right top/16px 1px no-repeat,var(--g) right top/1px 16px no-repeat,var(--g) left bottom/16px 1px no-repeat,var(--g) left bottom/1px 16px no-repeat,var(--g) right bottom/16px 1px no-repeat,var(--g) right bottom/1px 16px no-repeat}
+.stage-wrap.scene::before{opacity:0}
+.stage-wrap canvas:focus-visible{outline-offset:-8px}
+.duo{position:absolute;left:0;right:0;top:0;height:3px;background:rgba(242,236,221,.12);z-index:2}
+.duo i{display:block;height:100%;background:var(--gold);transform-origin:0 50%}
+.duo.low i{background:var(--red)}
+.brief{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:flex-end}
+.brief-read{position:absolute;left:20px;right:20px;top:18px;text-shadow:0 1px 14px rgba(5,6,20,.6)}
+.brief-read b{display:block;font:400 clamp(32px,11.5cqw,56px)/.92 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums lining-nums}
+.brief-read span{display:block;margin-top:5px;font:italic 400 clamp(14px,4.6cqw,19px)/1.2 var(--display);color:var(--gold-hi)}
+.brief .eye-slot{width:22cqw;bottom:calc(var(--panel,96px) - 7.5cqw)}
+.brief-panel{position:relative;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:14px 18px 16px;background:rgba(9,13,34,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -1px 0 var(--hair)}
+.brief-panel .demo{position:static;inset:auto;grid-column:1;grid-row:1 / span 3;width:54px;height:54px;align-self:center}
+.brief-no{grid-column:2;color:var(--muted);font-size:13px;line-height:1.3}
+.brief-name{grid-column:2;font:400 clamp(26px,8.6cqw,44px)/1 var(--display);letter-spacing:-.025em}
+.brief-note{grid-column:2;color:var(--muted);font-size:13px;line-height:1.3}
+.brief-panel .btn{grid-column:3;grid-row:1 / span 3}
+@container (max-width:340px){.brief-panel{gap:2px 10px;padding:12px 14px 13px}.brief-panel .demo{width:44px;height:44px}}
+@container (max-width:270px){.brief-panel .demo{display:none}}
+@container (max-width:290px){.brief-note{display:none}.brief-panel{padding:10px 12px 11px}.brief-panel .btn{min-height:44px;padding:0 18px}}
+.brief.plain{justify-content:center}
+.brief.plain .brief-read,.brief.plain .eye-slot{display:none}
+.brief.plain .brief-panel{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:8px;padding:20px}
+.brief.plain .demo{display:block;grid-column:1;grid-row:auto;width:92px;height:92px;margin-bottom:4px}
+.brief.plain .brief-no,.brief.plain .brief-name,.brief.plain .brief-note{grid-column:1}
+.brief.plain .brief-name{font-size:clamp(40px,14cqw,76px)}
+.brief.plain .brief-note{display:block;font-size:15px;max-width:22em;text-wrap:balance}
+.brief.plain .brief-panel .btn{grid-column:1;grid-row:auto;margin-top:12px}
+.dock{grid-area:dock;display:flex;flex-direction:column;gap:10px}
+.zone{display:flex;flex-direction:column;gap:8px;min-height:var(--zone)}
+.hint{color:var(--muted);font-size:14px;line-height:1.35;min-height:1.35em}
+.hint.coach{color:var(--ink);font-size:17px;line-height:1.4}
+.dock .btn{width:100%}
+.btn.huge{min-height:calc(var(--zone) + 62px);border-radius:28px;flex-direction:column;gap:8px;font:500 42px/1 var(--display);letter-spacing:-.02em}
+.btn.huge small{font:400 13px/1 var(--body);letter-spacing:0;opacity:.72}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;margin:0;background:transparent;--track:rgba(242,236,221,.2)}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--track)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border:0;border-radius:50%;background:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.55),0 0 0 4px rgba(242,236,221,.14)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.55),0 0 0 4px rgba(242,236,221,.14)}
+.ctl-number{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:center}
+.step{width:44px;height:44px;border:0;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1px rgba(242,236,221,.3);font:400 24px/1 var(--display)}
+.ctl-colour{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.ctl-colour label{font-size:14px;color:var(--muted)}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.v-score{font:400 74px/.8 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums lining-nums;min-width:1.42em;padding-bottom:.04em}
+.v-score.low{color:var(--red)}
+.v-text strong{display:block;font:italic 500 22px/1.1 var(--display);color:var(--gold-hi)}
+.v-text p{font-size:14px;line-height:1.35;color:var(--muted);margin-top:3px}
+.v-text .v-gain{color:var(--gold-hi)}
+.v-zones{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:12px;line-height:1.4;color:var(--faint);font-variant-numeric:tabular-nums}
+@media (min-width:900px){
+  .play{grid-template-columns:minmax(0,600px) minmax(300px,380px);grid-template-areas:"stage strip" "stage prompt" "stage dock";grid-template-rows:auto auto 1fr;column-gap:64px;row-gap:20px;justify-content:center;padding-top:14px}
+  .stage-wrap{width:min(100%,calc(100vh - 140px));width:min(100%,calc(100dvh - 140px))}
+  .prompt{font-size:27px;min-height:3.84em}
+}
+/* short phone screens, such as a browser with its toolbars showing: tighten everything around the chart */
+@media (max-width:899px) and (max-height:720px){
+  .app{padding-bottom:16px}
+  .bar{padding:10px 0 6px}
+  .play{gap:10px;--chrome:356px;--zone:114px}
+  .play.wide-dock{--chrome:384px;--zone:142px}
+  .strip li{min-height:21px;gap:5px;font-size:11px}
+  .prompt{font-size:17px;line-height:1.24;min-height:2.48em}
+  .stage-wrap{width:min(100%,max(212px,calc(100vh - var(--chrome))));width:min(100%,max(212px,calc(100dvh - var(--chrome))))}
+  .dock{gap:8px}
+  .zone{gap:6px}
+  .dock .btn{min-height:48px}
+  .btn.huge{min-height:calc(var(--zone) + 56px);font-size:36px}
+  .v-score{font-size:58px}
+  .v-text strong{font-size:19px}
+  .v-text p{font-size:13px;line-height:1.3;margin-top:2px}
+  .v-zones{font-size:11px;gap:0 12px}
+  .hint.coach{font-size:15px}
+}
+</style>
+<section id="play" class="screen play" hidden>
+  <ol class="strip" id="strip" aria-label="Today's five tests"></ol>
+  <p class="prompt" id="prompt"></p>
+  <div class="stage-wrap plate" id="stageWrap">
+    <div class="duo" id="duo" hidden><i></i></div>
+    <canvas id="stage" tabindex="0" role="img" aria-label="Test area"></canvas>
+    <div class="brief" id="brief">
+      <p class="brief-read" id="briefRead"><b id="readV"></b><span id="readN"></span></p>
+      <div class="eye-slot" id="briefEye"></div>
+      <div class="brief-panel" id="briefPanel">
+        <canvas class="demo" id="demoCv" width="128" height="128" aria-hidden="true"></canvas>
+        <p class="brief-no" id="briefNo"></p>
+        <h2 class="brief-name" id="briefName"></h2>
+        <p class="brief-note" id="briefNote"></p>
+        <button class="btn" id="goBtn" type="button">Start</button>
+      </div>
+    </div>
+  </div>
+  <div class="dock">
+    <div class="zone" id="zone">
+    <div class="ctl-number" id="ctlNumber" hidden>
+      <button class="step" id="numMinus" type="button" aria-label="One fewer">&minus;</button>
+      <input type="range" id="numRange" min="1" max="160" step="1" value="80" aria-label="How many dots">
+      <button class="step" id="numPlus" type="button" aria-label="One more">+</button>
+    </div>
+    <div class="ctl-colour" id="ctlColour" hidden>
+      <label for="cH">Hue</label><input type="range" id="cH" min="0" max="359" step="1" value="0">
+      <label for="cS">Saturation</label><input type="range" id="cS" min="0" max="100" step="1" value="50">
+      <label for="cL">Lightness</label><input type="range" id="cL" min="0" max="100" step="1" value="50">
+    </div>
+    <div class="verdict" id="verdict" hidden>
+      <div class="v-score" id="vScore">0</div>
+      <div class="v-text"><strong id="vTier"></strong><p id="vDetail"></p><p class="v-gain" id="vGain"></p></div>
+    </div>
+    <p class="v-zones" id="vZones" hidden><span></span><span></span><span></span></p>
+    <p class="hint" id="hint"></p>
+    </div>
+    <p class="vh" id="live" aria-live="polite"></p>
+    <button class="btn" id="primary" type="button" hidden>Lock in</button>
+    <button class="text-btn" id="backBtn" type="button" hidden>Back to the practice list</button>
+  </div>
+</section>
+
+<style>
+.result{display:grid;gap:22px;align-content:start;grid-template-areas:"head" "plate" "rest";padding-top:6px}
+.res-head{grid-area:head}
+.res-kicker{color:var(--muted);font-size:14px}
+.res-dist{font:400 clamp(76px,23vw,132px)/.8 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap;margin-top:10px}
+.res-dist.long{font-size:clamp(50px,14.6vw,98px)}
+.res-dist small{display:block;font:italic 400 clamp(22px,6.2vw,30px)/1.15 var(--display);letter-spacing:-.01em;color:var(--gold-hi);margin-top:10px;white-space:normal}
+.res-say{margin-top:14px;font-size:17px;line-height:1.5;max-width:32em;text-wrap:pretty}
+.res-say,.res-goal{transition:opacity .6s ease}
+.res-head.rolling .res-say,.res-head.rolling .res-goal{opacity:0}
+.res-goal{color:var(--muted);font-size:14px;margin-top:6px}
+.res-plate{grid-area:plate;aspect-ratio:4/5;max-height:76vh;justify-self:center;width:100%;container-type:inline-size}
+.res-plate .eye-slot{width:24cqw;bottom:-7cqw}
+.res-rest{grid-area:rest;display:flex;flex-direction:column;gap:22px}
+.recap{list-style:none;padding:0;border-top:1px solid var(--hair)}
+.recap li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--hair)}
+.recap b{font-weight:500}
+.recap p{grid-column:1;font-size:14px;line-height:1.35;color:var(--muted)}
+.recap .pts{grid-column:2;grid-row:1 / span 2;font:400 30px/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums}
+.cmp{display:grid;gap:10px;justify-items:start;border-top:1px solid var(--hair);padding-top:18px}
+.cmp-text{font-size:17px}
+.cmp-strip{position:relative;width:100%;height:20px}
+.cmp-strip::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--hair)}
+.cmp-strip i{position:absolute;top:50%;width:7px;height:7px;border-radius:50%;background:rgba(242,236,221,.5);transform:translate(-50%,-50%)}
+.cmp-strip i.me{width:12px;height:12px;background:var(--gold);box-shadow:0 0 0 3px rgba(233,181,80,.25)}
+.cmp-axis{display:flex;justify-content:space-between;width:100%;font-size:12px;color:var(--faint);margin-top:-6px}
+.cmp-note{font-size:13px;line-height:1.45;color:var(--faint);max-width:36em}
+.copy-box{width:100%;min-height:104px;font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:10px}
+.ladder summary{cursor:pointer;color:var(--muted);font-size:15px}
+.ladder ol{list-style:none;padding:0;margin-top:10px;border-top:1px solid var(--hair)}
+.ladder li{display:grid;grid-template-columns:minmax(0,1fr) auto 2.6em;gap:12px;padding:8px 0;border-bottom:1px solid var(--hair);color:var(--faint);font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums}
+.ladder li b{font:italic 400 17px/1.2 var(--display)}
+.ladder li span{text-align:right;align-self:center}
+.ladder li i{font-style:normal;text-align:right;align-self:center}
+.ladder li.got{color:var(--ink)}
+.ladder li.nxt{color:var(--gold-hi)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stats dt{font-size:12px;color:var(--faint)}
+.stats dd{font:400 28px/1.1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums}
+@media (min-width:900px){
+  .result{grid-template-columns:minmax(0,430px) minmax(0,1fr);grid-template-areas:"plate head" "plate rest";grid-template-rows:auto 1fr;column-gap:72px;align-items:start;padding-top:16px}
+  .res-plate{position:sticky;top:20px}
+  .res-rest{max-width:34em}
+}
+</style>
+<section id="result" class="screen result" hidden>
+  <div class="res-head" id="resHead">
+    <p class="res-kicker" id="resTitle"></p>
+    <h2 class="res-dist" id="resDist"><span id="resV">0</span><small id="resU"></small></h2>
+    <p class="res-say" id="resSay"></p>
+    <p class="res-goal" id="resLine"></p>
+  </div>
+  <div class="plate res-plate" id="resPlate">
+    <canvas id="resCanvas" aria-hidden="true"></canvas>
+    <div class="eye-slot" id="resEye"></div>
+  </div>
+  <div class="res-rest">
+    <ol class="recap" id="recap"></ol>
+    <div class="actions">
+      <button class="btn" id="copyBtn" type="button">Copy result</button>
+      <button class="btn" id="againBtn" type="button" hidden>Another practice exam</button>
+      <button class="btn ghost" id="resPractice" type="button">Practice exam</button>
+    </div>
+    <textarea class="copy-box" id="copyBox" readonly hidden aria-label="Your result as text"></textarea>
+    <div class="cmp" id="cmpBox" hidden>
+      <p class="cmp-text" id="cmpText"></p>
+      <div class="cmp-strip" id="cmpStrip" hidden></div>
+      <p class="cmp-axis" id="cmpAxis" hidden><span>Nose tip</span><span>Andromeda</span></p>
+      <button class="btn ghost" id="cmpBtn" type="button">Compare with other players</button>
+      <p class="cmp-note" id="cmpNote">This shares today's points with the other players, without your name. With only a few players, people may still guess whose result is whose. You can turn it off under How it works.</p>
+    </div>
+    <details class="ladder">
+      <summary>All 13 stops, and the points each one takes</summary>
+      <ol id="ladder"></ol>
+    </details>
+    <dl class="stats" id="resStats"></dl>
+    <p class="next" id="resNext">Next exam in <span id="resCountdown"></span></p>
+  </div>
+</section>
+
+<style>
+.practice{display:grid;gap:14px;align-content:start;padding-top:8px}
+.practice h2{font:400 clamp(48px,13vw,84px)/.92 var(--display);letter-spacing:-.035em}
+.practice>p{color:var(--muted);max-width:32em}
+.menu{display:grid;margin-top:6px;border-top:1px solid var(--hair)}
+.tile{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:16px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);padding:15px 4px;transition:background .15s ease}
+.tile:hover{background:rgba(242,236,221,.045)}
+.tile svg{width:28px;height:28px;fill:none;stroke:var(--gold);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tile b{display:block;font:400 22px/1.1 var(--display);letter-spacing:-.01em}
+.tile-text span{display:block;font-size:14px;line-height:1.35;color:var(--muted);margin-top:2px}
+.tile-best{font-size:13px;line-height:1.4;color:var(--faint);text-align:right;font-variant-numeric:tabular-nums}
+@media (min-width:760px){.menu{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;border-top:0}.tile{border-top:1px solid var(--hair);border-bottom:0}}
+</style>
+<section id="practice" class="screen practice" hidden>
+  <h2>Practice</h2>
+  <p>Run a full practice exam with five random tests, or pick a single test below. Practice never touches your daily result or your streak.</p>
+  <div class="actions"><button class="btn" id="freeBtn" type="button">Start a practice exam</button></div>
+  <div class="menu" id="menu"></div>
+</section>
+
+<style>
+.archive{display:grid;gap:14px;align-content:start;padding-top:8px}
+.archive h2{font:400 clamp(48px,13vw,84px)/.92 var(--display);letter-spacing:-.035em}
+.archive>p{color:var(--muted);max-width:32em}
+.arch{list-style:none;padding:0;margin-top:6px;border-top:1px solid var(--hair);max-width:36em}
+.arch-row{width:100%;display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:14px;align-items:baseline;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);padding:14px 4px;transition:background .15s ease}
+.arch-row:hover{background:rgba(242,236,221,.045)}
+.arch-row b{font:400 22px/1.1 var(--display);letter-spacing:-.01em}
+.arch-row span{color:var(--muted);font-size:14px}
+.arch-row i{font-style:normal;font-size:14px;color:var(--gold-hi)}
+.arch-row.done i{font:italic 400 17px/1.2 var(--display);color:var(--ink)}
+.arch-empty{padding:14px 4px;color:var(--muted)}
+</style>
+<section id="archive" class="screen archive" hidden>
+  <h2>Archive</h2>
+  <p>Exams you missed. Playing them does not change your streak or your stats.</p>
+  <ol class="arch" id="archList"></ol>
+  <div><button class="text-btn" id="archBack" type="button">Back to the start</button></div>
+</section>
+
+</main>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- small tools ---------- */
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2, DEG = Math.PI / 180;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+const along = (p, ang, d) => ({ x: p.x + Math.cos(ang) * d, y: p.y + Math.sin(ang) * d });
+const inBox = (p, m) => p.x >= m && p.x <= 1 - m && p.y >= m && p.y <= 1 - m;
+const ease = t => 1 - Math.pow(1 - t, 3);
+const fmt = (v, d = 1) => v.toFixed(d).replace(/\.0+$/, '');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function hash(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+function dice(seed) {
+  let a = hash(seed);
+  const next = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  return {
+    next,
+    f: (lo, hi) => lo + (hi - lo) * next(),
+    i: (lo, hi) => lo + Math.floor(next() * (hi - lo + 1)),
+    pick: arr => arr[Math.floor(next() * arr.length)],
+    sign: () => next() < .5 ? -1 : 1,
+    chance: p => next() < p,
+    shuffle(arr) { const out = arr.slice(); for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; } return out; }
+  };
+}
+
+/* Scoring: err is the miss, tol the miss that scores nothing. Strict curve, tiny perfect zone. */
+function points(err, tol) {
+  const e = Math.max(0, err / tol - .02) / .98;
+  return Math.round(100 * Math.pow(Math.max(0, 1 - e), 1.6));
+}
+const tier = s => s >= 95 ? 'Pin-sharp' : s >= 85 ? 'Sharp' : s >= 70 ? 'Clear' : s >= 50 ? 'Hazy' : s >= 25 ? 'Blurry' : 'Out of focus';
+
+/* colour maths */
+function hsl2rgb(h, s, l) { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return [f(0), f(8), f(4)]; }
+function oklab(rgb) {
+  const [r, gr, b] = rgb.map(c => c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4));
+  const l = Math.cbrt(.4122214708 * r + .5363325363 * gr + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * gr + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * gr + .6299787005 * b);
+  return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s];
+}
+const hslCss = c => `hsl(${c.h} ${c.s}% ${c.l}%)`;
+
+/* ---------- canvas ---------- */
+const stage = $('stage'), wrap = $('stageWrap'), g = stage.getContext('2d');
+let S = 0, LW = 3, dpr = 1, C = {};
+const FD = '"Fraunces", Georgia, serif', FB = '"Hanken Grotesk", system-ui, sans-serif';
+
+function readTokens() {
+  const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+  C = { ink: v('--ink'), stage: v('--card'), green: v('--green'), red: v('--red'), muted: v('--muted'), line: v('--line'), wash: v('--wash') };
+}
+function fit() {
+  const w = wrap.clientWidth; if (!w) return;
+  S = w; dpr = Math.min(window.devicePixelRatio || 1, 3); LW = Math.max(2, S * .0075);
+  stage.width = Math.round(S * dpr); stage.height = Math.round(S * dpr);
+}
+function seg(a, b, col, w, dash) { g.save(); g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; if (dash) g.setLineDash(dash.map(v => v * S)); g.beginPath(); g.moveTo(a.x * S, a.y * S); g.lineTo(b.x * S, b.y * S); g.stroke(); g.restore(); }
+function disc(p, r, col) { g.fillStyle = col; g.beginPath(); g.arc(p.x * S, p.y * S, r, 0, TAU); g.fill(); }
+function ring(p, r, col, w, fill) { g.beginPath(); g.arc(p.x * S, p.y * S, r, 0, TAU); if (fill) { g.fillStyle = fill; g.fill(); } g.strokeStyle = col; g.lineWidth = w; g.stroke(); }
+function arcStroke(c, r, a0, a1, col, w, dash, ccw) { g.save(); g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; if (dash) g.setLineDash(dash.map(v => v * S)); g.beginPath(); g.arc(c.x * S, c.y * S, r * S, a0, a1, !!ccw); g.stroke(); g.restore(); }
+function reticle(p, col) {
+  const x = p.x * S, y = p.y * S, r = Math.max(8, S * .026);
+  g.save(); g.strokeStyle = col; g.lineWidth = Math.max(1.6, S * .0055); g.lineCap = 'round';
+  g.beginPath(); g.arc(x, y, r, 0, TAU);
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(x + dx * r * .5, y + dy * r * .5); g.lineTo(x + dx * r * 1.55, y + dy * r * 1.55); }
+  g.stroke(); g.fillStyle = col; g.beginPath(); g.arc(x, y, Math.max(1.3, S * .0045), 0, TAU); g.fill(); g.restore();
+}
+function label(str, p, col, size = .045, font = FB, weight = 600, halo = true) {
+  g.save(); g.font = `${weight} ${Math.round(S * size)}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (halo) { g.lineJoin = 'round'; g.lineWidth = Math.max(3, S * .016); g.strokeStyle = C.stage; g.strokeText(str, p.x * S, p.y * S); }
+  g.fillStyle = col; g.fillText(str, p.x * S, p.y * S); g.restore();
+}
+const big = (str, p, col, size) => label(str, p, col, size, FD, 400, false);
+
+/* ---------- the ten tests ----------
+   Every test lives in a unit square (0..1), so a daily exam is identical on every screen.
+   make(d) gets a seeded dice and returns one instance: prompt, input, draw(), judge(), truth(). */
+const SHAPES = [
+  ['triangle', t => 1 - t, false],
+  ['funnel', t => t, false],
+  ['circle', t => 2 * Math.sqrt(Math.max(0, t * (1 - t))), true],
+  ['diamond', t => 1 - Math.abs(2 * t - 1), true],
+  ['glass', t => .42 + .58 * t, false],
+  ['flask', t => t < .7 ? 1 - t * (.8 / .7) : .2, false],
+  ['hourglass', t => .14 + .86 * Math.abs(2 * t - 1), true]
+];
+
+const CH = {
+  split: {
+    name: 'Split', blurb: 'Mark an exact share of a line.', kind: 'point', clock: 20, tol: .14,
+    make(d, o) {
+      const warm = !!(o && o.warm), mid = warm || d.chance(.3), len = mid ? d.f(.5, .64) : d.f(.56, .78), ang = warm ? -.35 : d.f(0, TAU);
+      const c = { x: d.f(.47, .53), y: d.f(.47, .53) }, a = along(c, ang, -len / 2), b = along(c, ang, len / 2);
+      let pct = 50; if (!mid) { do { pct = d.i(12, 88); } while (pct > 44 && pct < 56); }
+      const at = t => { const q = along(a, ang, len * t); q.t = t; return q; };
+      const T = at(pct / 100), nrm = ang + Math.PI / 2;
+      const side = (.5 - T.x) * Math.cos(nrm) + (.5 - T.y) * Math.sin(nrm) >= 0 ? 1 : -1;
+      const tick = (p, col, h) => seg(along(p, nrm, -h), along(p, nrm, h), col, LW);
+      return {
+        prompt: mid ? 'Mark the exact middle of the line.' : `Mark the point ${pct}% of the way along the line, starting from the dot.`,
+        input: null,
+        constrain: p => at(clamp(((p.x - a.x) * Math.cos(ang) + (p.y - a.y) * Math.sin(ang)) / len, 0, 1)),
+        truth: () => T,
+        zone: () => ({ type: 'line', at: T, dir: ang, unit: len }),
+        unit: e => `${fmt(e * 100)}%`,
+        draw(ph, k) {
+          seg(a, b, C.ink, LW);
+          if (mid && !warm) { for (const e of [a, b]) for (const s of [-1, 1]) seg(e, along(e, ang + s * 38 * DEG, .075), C.ink, LW); }
+          else if (mid) { disc(a, LW * 1.6, C.ink); disc(b, LW * 1.6, C.ink); }
+          else disc(a, LW * 2.1, C.ink);
+          if (ph === 'reveal') {
+            if (this.input) seg(this.input, at(lerp(this.input.t, pct / 100, k)), C.red, LW * 1.7);
+            tick(T, C.green, .02 + .04 * k);
+            label(pct + '%', along(T, nrm, side * .115), C.green);
+          }
+          if (this.input) tick(this.input, C.ink, .05);
+        },
+        judge() { const err = Math.abs(this.input.t - pct / 100), off = fmt(err * 100); return { err, detail: `Your mark sits at ${fmt(this.input.t * 100)}% of the line` + (off === '0' ? '. Dead on.' : `, ${off} points off.`) }; }
+      };
+    }
+  },
+
+  angle: {
+    name: 'Angle', blurb: 'Open an angle to an exact number of degrees.', kind: 'angle', clock: 20, tol: 25,
+    make(d) {
+      let target; do { target = d.i(11, 169); } while (target % 15 === 0);
+      const phi = d.f(0, TAU), dir = d.sign(), L = .36, nrm = phi + dir * Math.PI / 2;
+      const V = { x: .5 - Math.cos(nrm) * .15, y: .5 - Math.sin(nrm) * .15 };
+      let open; do { open = d.f(8, 172); } while (Math.abs(open - target) < 28);
+      return {
+        prompt: `Open the angle to exactly ${target}°.`,
+        V, phi, dir, input: open, touched: false,
+        truth: () => target,
+        zone: () => ({ type: 'arc', c: V, r: L * .8, a: phi + dir * target * DEG }),
+        unit: e => `${fmt(e)}°`,
+        draw(ph, k) {
+          const aM = phi + dir * this.input * DEG, tipM = along(V, aM, L);
+          g.beginPath(); g.moveTo(V.x * S, V.y * S); g.arc(V.x * S, V.y * S, .11 * S, phi, aM, dir < 0); g.closePath(); g.fillStyle = C.wash; g.fill();
+          if (ph === 'reveal') {
+            const aT = phi + dir * target * DEG, aK = lerp(aM, aT, k);
+            arcStroke(V, .22, aM, aK, C.red, LW * 1.7, null, aK < aM);
+            seg(V, along(V, aT, L * (.3 + .7 * k)), C.green, LW, [.022, .02]);
+            label(target + '°', along(V, aT, L + .075), C.green);
+          }
+          seg(V, along(V, phi, L), C.ink, LW); seg(V, tipM, C.ink, LW); disc(V, LW * 1.7, C.ink);
+          if (ph === 'play') ring(tipM, Math.max(7, S * .022), C.ink, LW * .8, C.stage);
+        },
+        judge() { const err = Math.abs(this.input - target), off = fmt(err); return { err, detail: `You opened it to ${fmt(this.input)}°` + (off === '0' ? '. Dead on.' : `, ${off}° off.`) }; }
+      };
+    }
+  },
+
+  centre: {
+    name: 'Centre', blurb: 'Find the centre of a circle from a single arc.', kind: 'point', clock: 20, tol: .45,
+    make(d) {
+      const r = d.f(.24, .34), m = .44 - r, c = { x: .5 + d.f(-m, m), y: .5 + d.f(-m, m) }, a0 = d.f(0, TAU), span = d.f(95, 150) * DEG;
+      return {
+        prompt: 'This arc is part of a circle. Mark the centre of that circle.',
+        input: null,
+        truth: () => c,
+        zone: () => ({ type: 'ring', at: c, unit: r }),
+        unit: e => `${fmt(e * 100)}%`,
+        draw(ph, k) {
+          if (ph === 'reveal') {
+            arcStroke(c, r, a0 + span, a0 + span + (TAU - span) * k, C.green, LW * .7, [.016, .02]);
+            if (this.input) seg(this.input, { x: lerp(this.input.x, c.x, k), y: lerp(this.input.y, c.y, k) }, C.red, LW * 1.4);
+            reticle(c, C.green);
+          }
+          arcStroke(c, r, a0, a0 + span, C.ink, LW * 1.15);
+          if (this.input) reticle(this.input, C.ink);
+        },
+        judge() { const err = dist(this.input, c) / r, off = fmt(err * 100); return { err, detail: off === '0' ? 'Dead centre.' : `You missed the centre by ${off}% of the radius.` }; }
+      };
+    }
+  },
+
+  corner: {
+    name: 'Corner', blurb: 'Complete a shape by placing its missing corner.', kind: 'point', clock: 20, tol: .25,
+    make(d) {
+      if (d.chance(.4)) {
+        let P, Q, T1, T2, s, ok = false;
+        for (let i = 0; i < 500 && !ok; i++) {
+          s = d.f(.3, .42); const ang = d.f(0, TAU), m = { x: d.f(.38, .62), y: d.f(.38, .62) }, h = s * Math.sqrt(3) / 2;
+          P = along(m, ang, -s / 2); Q = along(m, ang, s / 2); T1 = along(m, ang + Math.PI / 2, h); T2 = along(m, ang - Math.PI / 2, h);
+          ok = [P, Q, T1, T2].every(p => inBox(p, .07));
+        }
+        if (!ok) { s = .32; const m = { x: .5, y: .5 }, h = s * Math.sqrt(3) / 2; P = along(m, .4, -s / 2); Q = along(m, .4, s / 2); T1 = along(m, .4 + Math.PI / 2, h); T2 = along(m, .4 - Math.PI / 2, h); }
+        const near = p => dist(p, T1) <= dist(p, T2) ? T1 : T2;
+        return {
+          prompt: 'This line is one side of an equilateral triangle. Mark the third corner. Either side counts.',
+          input: null,
+          truth: () => T1,
+          zone() { return { type: 'ring', at: this.input ? near(this.input) : T1, unit: s }; },
+          unit: e => `${fmt(e * 100)}%`,
+          draw(ph, k) {
+            if (ph === 'reveal') {
+              const T = this.input ? near(this.input) : T1;
+              for (const e of [P, Q]) seg(e, { x: lerp(e.x, T.x, k), y: lerp(e.y, T.y, k) }, C.green, LW, [.022, .02]);
+              if (this.input) seg(this.input, { x: lerp(this.input.x, T.x, k), y: lerp(this.input.y, T.y, k) }, C.red, LW * 1.4);
+              reticle(T, C.green);
+            }
+            seg(P, Q, C.ink, LW); disc(P, LW * 1.9, C.ink); disc(Q, LW * 1.9, C.ink);
+            if (this.input) reticle(this.input, C.ink);
+          },
+          judge() { const err = dist(this.input, near(this.input)) / s, off = fmt(err * 100); return { err, detail: off === '0' ? 'Right on the corner.' : `You missed the corner by ${off}% of the side length.` }; }
+        };
+      }
+      let A, B, K, D, l1, l2, ok = false;
+      for (let i = 0; i < 800 && !ok; i++) {
+        B = { x: d.f(.15, .85), y: d.f(.15, .85) }; l1 = d.f(.26, .5); l2 = d.f(.26, .5);
+        const a1 = d.f(0, TAU), a2 = a1 + d.sign() * d.f(42, 138) * DEG;
+        A = along(B, a1, l1); K = along(B, a2, l2); D = { x: A.x + K.x - B.x, y: A.y + K.y - B.y };
+        ok = [A, B, K, D].every(p => inBox(p, .08));
+      }
+      if (!ok) { B = { x: .3, y: .7 }; l1 = .34; l2 = .4; A = along(B, -1.3, l1); K = along(B, -.2, l2); D = { x: A.x + K.x - B.x, y: A.y + K.y - B.y }; }
+      return {
+        prompt: 'Three corners of a parallelogram are marked. Place the fourth.',
+        input: null,
+        truth: () => D,
+        zone: () => ({ type: 'ring', at: D, unit: (l1 + l2) / 2 }),
+        unit: e => `${fmt(e * 100)}%`,
+        draw(ph, k) {
+          if (ph === 'reveal') {
+            for (const e of [A, K]) seg(e, { x: lerp(e.x, D.x, k), y: lerp(e.y, D.y, k) }, C.green, LW, [.022, .02]);
+            if (this.input) seg(this.input, { x: lerp(this.input.x, D.x, k), y: lerp(this.input.y, D.y, k) }, C.red, LW * 1.4);
+            reticle(D, C.green);
+          }
+          seg(A, B, C.ink, LW); seg(B, K, C.ink, LW); for (const p of [A, B, K]) disc(p, LW * 1.9, C.ink);
+          if (this.input) reticle(this.input, C.ink);
+        },
+        judge() { const err = dist(this.input, D) / ((l1 + l2) / 2), off = fmt(err * 100); return { err, detail: off === '0' ? 'Right on the corner.' : `You missed the corner by ${off}% of the side length.` }; }
+      };
+    }
+  },
+
+  crossing: {
+    name: 'Crossing', blurb: 'Find the point where two lines would meet.', kind: 'point', clock: 20, tol: .3,
+    make(d) {
+      let P, s1, s2, g1, g2, ok = false;
+      for (let i = 0; i < 1500 && !ok; i++) {
+        P = { x: d.f(.28, .72), y: d.f(.28, .72) };
+        const b1 = d.f(0, TAU), b2 = b1 + d.sign() * d.f(25, 155) * DEG;
+        g1 = d.f(.17, .3); g2 = d.f(.17, .3);
+        s1 = [along(P, b1, g1), along(P, b1, g1 + d.f(.2, .36)), b1]; s2 = [along(P, b2, g2), along(P, b2, g2 + d.f(.2, .36)), b2];
+        ok = [s1[0], s1[1], s2[0], s2[1]].every(p => inBox(p, .06));
+      }
+      if (!ok) { P = { x: .5, y: .34 }; g1 = g2 = .22; s1 = [along(P, 1.1, g1), along(P, 1.1, .5), 1.1]; s2 = [along(P, 2.2, g2), along(P, 2.2, .5), 2.2]; }
+      const gap = (g1 + g2) / 2;
+      return {
+        prompt: 'Extend both lines in your head. Mark the point where they cross.',
+        input: null,
+        truth: () => P,
+        zone: () => ({ type: 'ring', at: P, unit: gap }),
+        unit: e => `${fmt(e * 100)}%`,
+        draw(ph, k) {
+          if (ph === 'reveal') {
+            for (const s of [s1, s2]) seg(s[0], along(s[0], s[2] + Math.PI, (dist(s[0], P) + .07) * k), C.green, LW * .8, [.02, .02]);
+            if (this.input) seg(this.input, { x: lerp(this.input.x, P.x, k), y: lerp(this.input.y, P.y, k) }, C.red, LW * 1.4);
+            reticle(P, C.green);
+          }
+          seg(s1[0], s1[1], C.ink, LW); seg(s2[0], s2[1], C.ink, LW);
+          if (this.input) reticle(this.input, C.ink);
+        },
+        judge() { const err = dist(this.input, P) / gap, off = fmt(err * 100); return { err, detail: off === '0' ? 'Right on the crossing.' : `You missed the crossing by ${off}% of the gap the lines had to bridge.` }; }
+      };
+    }
+  },
+
+  fill: {
+    name: 'Fill', blurb: 'Fill a shape to an exact share of its area.', kind: 'level', clock: 20, tol: 30,
+    make(d) {
+      const [nm, w, sym] = d.pick(SHAPES);
+      let pct; do { pct = d.pick([15, 20, 25, 30, 35, 40, 50, 60, 65, 70, 75, 80, 85]); } while (sym && pct === 50);
+      const W = .62, H = nm === 'circle' ? .62 : .66, cx = .5, bottom = .5 + H / 2, N = 400, cum = [0];
+      for (let i = 1; i <= N; i++) cum[i] = cum[i - 1] + w((i - .5) / N);
+      const frac = h => { const x = clamp(h, 0, 1) * N, i = Math.floor(x); return (i >= N ? cum[N] : lerp(cum[i], cum[i + 1], x - i)) / cum[N]; };
+      let lo = 0, hi = 1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (frac(m) < pct / 100) lo = m; else hi = m; }
+      const hT = (lo + hi) / 2;
+      const path = () => { g.beginPath(); for (let i = 0; i <= 90; i++) { const t = i / 90, x = (cx - w(t) * W / 2) * S, y = (bottom - t * H) * S; if (i) g.lineTo(x, y); else g.moveTo(x, y); } for (let i = 90; i >= 0; i--) { const t = i / 90; g.lineTo((cx + w(t) * W / 2) * S, (bottom - t * H) * S); } g.closePath(); };
+      return {
+        prompt: `Fill the shape until exactly ${pct}% of its area is covered.`,
+        input: 0, touched: false, H, bottom,
+        truth: () => hT,
+        unit: e => `${fmt(e)}%`,
+        draw(ph, k) {
+          const yL = (bottom - this.input * H) * S, yT = (bottom - hT * H) * S;
+          g.save(); path(); g.clip(); g.fillStyle = C.ink; g.fillRect(0, yL, S, S);
+          if (ph === 'reveal') { g.globalAlpha = k; g.fillStyle = C.red; g.fillRect(0, Math.min(yL, yT), S, Math.abs(yL - yT)); }
+          g.restore();
+          g.save(); path(); g.strokeStyle = C.ink; g.lineWidth = LW; g.lineJoin = 'round'; g.stroke(); g.restore();
+          if (ph === 'play') { for (const s of [-1, 1]) { const x = (cx + s * (W / 2 + .05)) * S, a = S * .022; g.fillStyle = C.ink; g.beginPath(); g.moveTo(x - s * a, yL); g.lineTo(x + s * a * .6, yL - a); g.lineTo(x + s * a * .6, yL + a); g.closePath(); g.fill(); } }
+          if (ph === 'reveal') {
+            const x0 = cx - W / 2 - .06;
+            seg({ x: x0, y: yT / S }, { x: x0 + (W + .09) * k, y: yT / S }, C.green, LW, [.022, .02]);
+            label(pct + '%', { x: cx + W / 2 + .1, y: yT / S }, C.green);
+          }
+        },
+        judge() { const got = frac(this.input) * 100, err = Math.abs(got - pct), off = fmt(err); return { err, detail: `You covered ${fmt(got)}% of the area` + (off === '0' ? '. Dead on.' : `, ${off} points off.`) }; }
+      };
+    }
+  },
+
+  count: {
+    name: 'Count', blurb: 'Dots flash up. Say how many there were.', kind: 'number', clock: 12, tol: .6, stim: 1500, go: 'Show the dots', note: 'One look, then 12 seconds to answer.',
+    make(d) {
+      const want = d.i(24, 96), pts = []; let guard = 0;
+      while (pts.length < want && guard++ < 30000) { const a = d.f(0, TAU), rr = .4 * Math.sqrt(d.next()), p = { x: .5 + Math.cos(a) * rr, y: .47 + Math.sin(a) * rr }; if (pts.every(q => dist(p, q) > .036)) pts.push(p); }
+      const n = pts.length;
+      return {
+        prompt: 'The dots show for a second and a half. Then say how many there were.',
+        input: null,
+        truth: () => n,
+        unit: e => { const k = Math.max(1, Math.round(e * n)); return `${k} dot${k > 1 ? 's' : ''}`; },
+        draw(ph, k) {
+          const show = ph === 'stim' ? n : ph === 'reveal' ? Math.round(n * k) : 0;
+          for (let i = 0; i < show; i++) disc(pts[i], S * .0125, C.ink);
+          if (ph === 'play') { big(this.input == null ? '?' : String(this.input), { x: .5, y: .47 }, this.input == null ? C.line : C.ink, .36); label('dots', { x: .5, y: .72 }, C.muted, .05, FB, 400, false); }
+          if (ph === 'reveal') label(`${show} dots`, { x: .5, y: .945 }, C.green, .05);
+        },
+        judge() { const err = Math.abs(this.input - n) / n; return { err, detail: this.input === n ? `There were ${n}, and that is exactly what you said.` : `There were ${n}. You said ${this.input}, which is ${fmt(err * 100)}% off.` }; }
+      };
+    }
+  },
+
+  clock: {
+    name: 'Clock', blurb: 'Stop a hidden stopwatch at an exact time.', kind: 'timing', go: 'Start the clock', stop: 'Stop',
+    make(d) {
+      const T = d.i(56, 124) / 10, vis = 2, c = { x: .5, y: .42 };
+      return {
+        prompt: `Stop the clock at exactly ${T.toFixed(1)} seconds. The display goes dark after ${vis} seconds.`,
+        input: null, limit: T * 2, tol: .22 * T,
+        truth: () => T,
+        unit: e => `${e.toFixed(2)} s`,
+        draw(ph, k, el) {
+          arcStroke(c, .3, 0, TAU, C.line, LW);
+          if (ph === 'play') arcStroke(c, .3, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, el / vis), C.ink, LW);
+          const shown = ph === 'reveal' ? this.input.toFixed(2) : el < vis ? el.toFixed(2) : null;
+          big(shown || '?.??', c, shown ? C.ink : C.line, .17);
+          label('seconds', { x: .5, y: .55 }, C.muted, .042, FB, 400, false);
+          if (ph === 'play') label(`Stop at ${T.toFixed(1)}`, { x: .5, y: .86 }, C.muted, .05, FB, 600, false);
+          if (ph === 'reveal') {
+            const x0 = .1, x1 = .9, y = .85, tmax = Math.max(T, this.input) * 1.12, X = t => x0 + (x1 - x0) * t / tmax;
+            seg({ x: x0, y }, { x: x1, y }, C.line, LW * .8);
+            seg({ x: X(this.input), y }, { x: X(lerp(this.input, T, k)), y }, C.red, LW * 1.7);
+            seg({ x: X(T), y: y - .035 }, { x: X(T), y: y + .035 }, C.green, LW);
+            seg({ x: X(this.input), y: y - .035 }, { x: X(this.input), y: y + .035 }, C.ink, LW);
+            label(T.toFixed(1) + ' s', { x: clamp(X(T), .12, .88), y: y + .085 }, C.green, .042);
+          }
+        },
+        judge() { const err = Math.abs(this.input - T); return { err, detail: `You stopped at ${this.input.toFixed(2)} s` + (err < .005 ? '. Dead on.' : `, which is ${err.toFixed(2)} s too ${this.input < T ? 'early' : 'late'}.`) }; }
+      };
+    }
+  },
+
+  colour: {
+    name: 'Colour', blurb: 'See a colour for three seconds. Mix it from memory.', kind: 'colour', clock: 25, tol: .28, stim: 3500, go: 'Show the colour', note: 'One look, then 25 seconds to mix it.',
+    make(d) {
+      const tgt = { h: d.i(0, 359), s: d.i(40, 92), l: d.i(30, 68) }, init = { h: d.i(0, 359), s: d.i(25, 75), l: d.i(35, 65) };
+      const mask = Array.from({ length: 64 }, () => `hsl(${d.i(0, 359)} ${d.i(30, 90)}% ${d.i(25, 75)}%)`);
+      const x = .13, y = .1, w = .74;
+      const box = (col, fx, fw) => { g.fillStyle = col; g.fillRect((x + fx * w) * S, y * S, fw * w * S, w * S); };
+      return {
+        prompt: 'Memorise the colour. You see it for 3 seconds, then you mix it from memory.',
+        input: { h: init.h, s: init.s, l: init.l }, touched: false, stimShow: 3000,
+        truth: () => tgt,
+        draw(ph, k, el) {
+          if (ph === 'stim') {
+            if (el < 3) box(hslCss(tgt), 0, 1);
+            else mask.forEach((col, i) => { g.fillStyle = col; g.fillRect((x + (i % 8) * w / 8) * S, (y + Math.floor(i / 8) * w / 8) * S, w / 8 * S + 1, w / 8 * S + 1); });
+          } else if (ph === 'play') box(hslCss(this.input), 0, 1);
+          else {
+            box(hslCss(this.input), 0, 1); box(hslCss(tgt), 1 - .5 * k, .5 * k);
+            label('Yours', { x: x + w * .25, y: .9 }, C.ink, .045); label('Target', { x: x + w * .75, y: .9 }, C.green, .045);
+          }
+          g.strokeStyle = C.line; g.lineWidth = 1; g.strokeRect(x * S + .5, y * S + .5, w * S - 1, w * S - 1);
+        },
+        judge() {
+          const i = this.input, a = oklab(hsl2rgb(i.h, i.s, i.l)), b = oklab(hsl2rgb(tgt.h, tgt.s, tgt.l));
+          let dh = Math.abs(i.h - tgt.h); if (dh > 180) dh = 360 - dh;
+          const ds = Math.abs(i.s - tgt.s), dl = Math.abs(i.l - tgt.l);
+          return { err: Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), detail: dh + ds + dl === 0 ? 'An exact match.' : `Hue off by ${dh}°, saturation by ${ds}, lightness by ${dl}.` };
+        }
+      };
+    }
+  },
+
+  tunnel: {
+    name: 'Tunnel', blurb: 'A ball rolls out of sight. Tap when it reaches the line.', kind: 'timing', go: 'Release the ball', stop: 'Now',
+    make(d) {
+      const way = d.pick(['lr', 'rl', 'tb', 'bt']), sc = d.f(.3, .42), sf = d.f(.66, .86), th = d.f(1.3, 3.3), v = (sf - sc) / th, s0 = -.06;
+      const pt = (s, c) => way === 'lr' ? { x: s, y: c } : way === 'rl' ? { x: 1 - s, y: c } : way === 'tb' ? { x: c, y: s } : { x: c, y: 1 - s };
+      const cover = alpha => { const p = pt(sc, .26), q = pt(1.02, .74); g.save(); g.globalAlpha = alpha; g.fillStyle = C.line; g.fillRect(Math.min(p.x, q.x) * S, Math.min(p.y, q.y) * S, Math.abs(p.x - q.x) * S, Math.abs(p.y - q.y) * S); g.restore(); };
+      return {
+        prompt: 'The ball keeps its speed behind the screen. Tap the moment it reaches the line.',
+        input: null, limit: (sf + (sf - sc) * .7 - s0) / v, tol: .3 + .3 * th,
+        truth: () => (sf - s0) / v,
+        unit: e => `${e.toFixed(2)} s`,
+        draw(ph, k, el) {
+          seg(pt(0, .5), pt(1, .5), C.line, LW * .6);
+          const sNow = s0 + v * (ph === 'reveal' ? this.input : el), r = S * .032;
+          if (ph === 'play') {
+            disc(pt(sNow, .5), r, C.ink); cover(1);
+            seg(pt(sf, .27), pt(sf, .73), C.ink, LW);
+          } else if (ph === 'reveal') {
+            cover(lerp(1, .4, k));
+            seg(pt(sNow, .5), pt(lerp(sNow, sf, k), .5), C.red, LW * 1.7);
+            ring(pt(sf, .5), r, C.green, LW);
+            disc(pt(clamp(sNow, -.1, 1.1), .5), r, C.ink);
+          }
+          seg(pt(sf, .19), pt(sf, .26), ph === 'reveal' ? C.green : C.ink, LW); seg(pt(sf, .74), pt(sf, .81), ph === 'reveal' ? C.green : C.ink, LW);
+          if (ph === 'reveal') seg(pt(sf, .27), pt(sf, .73), C.green, LW * .8, [.02, .02]);
+        },
+        judge() {
+          const sTap = s0 + v * this.input, share = Math.abs(sTap - sf) / (sf - sc), err = Math.abs(this.input - (sf - s0) / v), early = sTap < sf;
+          return { err, detail: err < .005 ? 'You tapped at the exact moment.' : `You tapped ${err.toFixed(2)} s too ${early ? 'early' : 'late'}. The ball was ${fmt(share * 100)}% of the hidden stretch ${early ? 'short of' : 'past'} the line.` };
+        }
+      };
+    }
+  },
+
+  level: {
+    name: 'Level', blurb: 'Turn a line until it is perfectly level, inside a frame that fools you.', kind: 'angle', clock: 20, tol: 8, hint: 'Drag anywhere to turn the line.',
+    make(d) {
+      const vert = d.chance(.3), target = vert ? 0 : 90, tilt = d.sign() * d.f(11, 24) * DEG, V = { x: .5, y: .5 }, phi = -Math.PI / 2, dir = 1, L = .27;
+      const off = t => Math.abs(((t - target + 90) % 180 + 180) % 180 - 90);
+      let open; do { open = d.f(0, 180); } while (off(open) < 9 || off(open) > 40);
+      return {
+        prompt: `Turn the line until it is perfectly ${vert ? 'vertical' : 'horizontal'}. The frame is not.`,
+        V, phi, dir, line: true, input: open, touched: false,
+        truth: () => target,
+        zone: () => ({ type: 'arc', c: V, r: L + .05, a: phi + target * DEG, both: true }),
+        unit: e => `${fmt(e)}°`,
+        draw(ph, k) {
+          g.save(); g.translate(.5 * S, .5 * S); g.rotate(tilt); g.strokeStyle = C.muted; g.lineWidth = Math.max(1, LW * .5); g.strokeRect(-.34 * S, -.34 * S, .68 * S, .68 * S); g.restore();
+          const a = phi + this.input * DEG;
+          if (ph === 'reveal') { const aT = phi + target * DEG; seg(along(V, aT, -L * 1.2), along(V, aT, L * 1.2), C.green, LW * .8, [.022, .02]); }
+          seg(along(V, a, -L), along(V, a, L), C.ink, LW);
+          if (ph === 'play') for (const s of [-1, 1]) ring(along(V, a, s * L), Math.max(6, S * .018), C.ink, LW * .8, C.stage);
+        },
+        judge() { const err = off(this.input), o = fmt(err); return { err, detail: o === '0' ? 'Perfectly level.' : `Your line was ${o}° off.` }; }
+      };
+    }
+  },
+
+  halve: {
+    name: 'Halve', blurb: 'Place the ray that cuts an angle exactly in half.', kind: 'angle', clock: 20, tol: 14, hint: 'Drag anywhere to swing the thin ray.',
+    make(d) {
+      const A = d.i(34, 156), phi = d.f(0, TAU), dir = d.sign(), L = .36, nrm = phi + dir * Math.PI / 2;
+      const V = { x: .5 - Math.cos(nrm) * .15, y: .5 - Math.sin(nrm) * .15 };
+      let open; do { open = d.f(3, A - 3); } while (Math.abs(open - A / 2) < Math.max(8, A * .14));
+      return {
+        prompt: 'Swing the thin ray until it cuts the angle exactly in half.',
+        V, phi, dir, input: open, touched: false,
+        truth: () => A / 2,
+        zone: () => ({ type: 'arc', c: V, r: L * .8, a: phi + dir * A / 2 * DEG }),
+        unit: e => `${fmt(e)}°`,
+        draw(ph, k) {
+          const aM = phi + dir * this.input * DEG;
+          if (ph === 'reveal') { const aT = phi + dir * A / 2 * DEG, aK = lerp(aM, aT, k); arcStroke(V, .2, aM, aK, C.red, LW * 1.7, null, aK < aM); seg(V, along(V, aT, L * (.3 + .7 * k)), C.green, LW, [.022, .02]); }
+          seg(V, along(V, phi, L), C.ink, LW); seg(V, along(V, phi + dir * A * DEG, L), C.ink, LW); disc(V, LW * 1.7, C.ink);
+          seg(V, along(V, aM, L * .92), C.ink, LW * .6);
+          if (ph === 'play') ring(along(V, aM, L * .92), Math.max(6, S * .02), C.ink, LW * .8, C.stage);
+        },
+        judge() { const err = Math.abs(this.input - A / 2); return { err, detail: fmt(err) === '0' ? 'Cut exactly in half.' : `You cut it into ${fmt(this.input)}° and ${fmt(Math.abs(A - this.input))}°. Half is ${fmt(A / 2)}°.` }; }
+      };
+    }
+  },
+
+  match: {
+    name: 'Match', blurb: 'Resize a circle until it covers the same area as another shape.', kind: 'level', clock: 20, tol: .5, hint: 'Drag up or down to resize the circle.',
+    make(d) {
+      const shape = d.pick(['square', 'triangle', 'rectangle']), s = d.f(.2, .29), cA = { x: .27, y: .5 }, cB = { x: .71, y: .5 };
+      const area = shape === 'square' ? s * s : shape === 'triangle' ? Math.sqrt(3) / 4 * (s * 1.3) * (s * 1.3) : s * 1.5 * s * .6;
+      const rT = Math.sqrt(area / Math.PI), rMin = .03, rMax = .26, toR = h => rMin + h * (rMax - rMin), hT = (rT - rMin) / (rMax - rMin);
+      let h0; do { h0 = d.f(.05, .95); } while (Math.abs(toR(h0) - rT) < rT * .3);
+      const ref = () => {
+        g.strokeStyle = C.ink; g.lineWidth = LW; g.lineJoin = 'round'; g.beginPath();
+        if (shape === 'square') g.rect((cA.x - s / 2) * S, (cA.y - s / 2) * S, s * S, s * S);
+        else if (shape === 'rectangle') g.rect((cA.x - s * .3) * S, (cA.y - s * .75) * S, s * .6 * S, s * 1.5 * S);
+        else { const a = s * 1.3, hh = a * Math.sqrt(3) / 2; g.moveTo(cA.x * S, (cA.y - hh * 2 / 3) * S); g.lineTo((cA.x + a / 2) * S, (cA.y + hh / 3) * S); g.lineTo((cA.x - a / 2) * S, (cA.y + hh / 3) * S); g.closePath(); }
+        g.stroke();
+      };
+      return {
+        prompt: `Resize the circle until it covers exactly the same area as the ${shape}.`,
+        input: h0, touched: false, H: .7, bottom: .85,
+        tapLevel: p => (dist(p, cB) - rMin) / (rMax - rMin),
+        truth: () => hT,
+        unit: e => `${fmt(e * 100)}%`,
+        draw(ph, k) {
+          ref(); const r = toR(this.input);
+          if (ph === 'reveal') { g.save(); g.strokeStyle = C.red; g.globalAlpha = .9 * k; g.lineWidth = Math.max(1, Math.abs(r - rT) * S); g.beginPath(); g.arc(cB.x * S, cB.y * S, (r + rT) / 2 * S, 0, TAU); g.stroke(); g.restore(); arcStroke(cB, rT, -Math.PI / 2, -Math.PI / 2 + TAU * k, C.green, LW * .8, [.018, .018]); }
+          arcStroke(cB, r, 0, TAU, C.ink, LW);
+        },
+        judge() { const r = toR(this.input), ratio = r * r * Math.PI / area, err = Math.abs(ratio - 1); return { err, detail: fmt(err * 100) === '0' ? 'The same area exactly.' : `Your circle covers ${fmt(ratio * 100)}% of the ${shape}'s area.` }; }
+      };
+    }
+  },
+
+  landing: {
+    name: 'Landing', blurb: 'A ball flies in an arc and vanishes. Mark where it lands.', kind: 'point', clock: 12, tol: .3, stim: 1, note: 'One look, then 12 seconds to answer.', stimHint: 'Follow the ball.', hint: 'Tap the ground where the ball lands. Drag anywhere to fine-tune.',
+    make(d) {
+      const flip = d.chance(.5), R = d.f(.5, .74), x0 = d.f(.07, .93 - R), yG = .84, h = d.f(.3, .58), cut = d.f(.36, .48), T = 1100;
+      const P = t => { const x = x0 + R * t; return { x: flip ? 1 - x : x, y: yG - 4 * h * t * (1 - t) }; }, land = P(1);
+      const path = (t0, t1, col, w, dash) => { g.save(); g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; if (dash) g.setLineDash(dash.map(v => v * S)); g.beginPath(); for (let i = 0; i <= 40; i++) { const p = P(lerp(t0, t1, i / 40)); if (i) g.lineTo(p.x * S, p.y * S); else g.moveTo(p.x * S, p.y * S); } g.stroke(); g.restore(); };
+      return {
+        prompt: 'The ball flies in an arc and vanishes. Mark the spot on the ground where it lands.',
+        input: null, stim: T + 350,
+        constrain: p => ({ x: clamp(p.x, .03, .97), y: yG }),
+        truth: () => land,
+        zone: () => ({ type: 'line', at: land, dir: 0, unit: R }),
+        unit: e => `${fmt(e * 100)}%`,
+        draw(ph, k, el) {
+          seg({ x: .03, y: yG }, { x: .97, y: yG }, C.muted, LW * .6); disc(P(0), LW * 1.5, C.muted);
+          if (ph === 'stim') { const t = Math.min(el * 1000 / T, 1) * cut; path(0, t, C.line, LW * .7); if (el * 1000 < T) disc(P(t), S * .028, C.ink); return; }
+          path(0, cut, C.line, LW * .7);
+          if (ph === 'reveal') { path(cut, cut + (1 - cut) * k, C.green, LW * .8, [.02, .02]); if (this.input) seg(this.input, { x: lerp(this.input.x, land.x, k), y: yG }, C.red, LW * 1.7); ring(land, S * .028, C.green, LW); }
+          if (this.input) seg({ x: this.input.x, y: yG - .045 }, { x: this.input.x, y: yG + .045 }, C.ink, LW);
+        },
+        judge() { const err = Math.abs(this.input.x - land.x) / R, o = fmt(err * 100), short = (this.input.x - land.x) * (flip ? -1 : 1) < 0; return { err, detail: o === '0' ? 'Right where it landed.' : `You marked ${o}% of the throw ${short ? 'too short' : 'too far'}.` }; }
+      };
+    }
+  },
+
+  recall: {
+    name: 'Recall', blurb: 'Three dots show for a moment. Then one is gone. Mark where it was.', kind: 'point', clock: 12, tol: .17, stim: 1, note: 'One look, then 12 seconds to answer.', stimHint: 'Memorise all three.', hint: 'Tap where the third dot was. Drag anywhere to fine-tune.',
+    make(d) {
+      let pts, ok = false;
+      for (let i = 0; i < 400 && !ok; i++) { pts = [0, 1, 2].map(() => ({ x: d.f(.14, .86), y: d.f(.14, .86) })); ok = dist(pts[0], pts[1]) > .26 && dist(pts[0], pts[2]) > .26 && dist(pts[1], pts[2]) > .26; }
+      if (!ok) pts = [{ x: .25, y: .3 }, { x: .75, y: .28 }, { x: .55, y: .76 }];
+      const gone = pts[2], r = () => Math.max(5, S * .02);
+      return {
+        prompt: 'Three dots show for a moment. Then two come back. Mark where the third one was.',
+        input: null, stim: 1700,
+        truth: () => gone,
+        zone: () => ({ type: 'ring', at: gone, unit: 1 }),
+        unit: e => `${fmt(e * 100)}%`,
+        draw(ph, k, el) {
+          if (ph === 'stim') { if (el < 1.2) pts.forEach(p => disc(p, r(), C.ink)); return; }
+          disc(pts[0], r(), C.ink); disc(pts[1], r(), C.ink);
+          if (ph === 'reveal') { if (this.input) seg(this.input, { x: lerp(this.input.x, gone.x, k), y: lerp(this.input.y, gone.y, k) }, C.red, LW * 1.4); disc(gone, r(), C.green); }
+          if (this.input) reticle(this.input, C.ink);
+        },
+        judge() { const err = dist(this.input, gone), o = fmt(err * 100); return { err, detail: o === '0' ? 'Exactly where it was.' : `You were ${o}% of the chart's width away.` }; }
+      };
+    }
+  },
+
+  hold: {
+    name: 'Hold', blurb: 'A light glows for a moment. Hold the button for exactly as long.', kind: 'hold', clock: 8, stim: 1, note: 'One look, then press and hold.', stimHint: 'Feel how long the light stays on.',
+    make(d) {
+      const D = d.i(12, 40) / 10, lead = 700, c = { x: .5, y: .42 };
+      const lamp = on => {
+        if (!on) { ring(c, .15 * S, C.line, LW); return; }
+        g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(c.x * S, c.y * S, 0, c.x * S, c.y * S, .4 * S); gr.addColorStop(0, 'rgba(233,181,80,.55)'); gr.addColorStop(1, 'rgba(233,181,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); g.restore(); disc(c, .15 * S, C.green);
+      };
+      return {
+        prompt: 'A light glows, then goes out. Press and hold for exactly as long as it glowed.',
+        input: null, stim: lead + D * 1000 + 500, noStimBar: true, limit: D * 3 + 1, tol: .25 + .32 * D, holding: false,
+        truth: () => D,
+        unit: e => `${e.toFixed(2)} s`,
+        draw(ph, k, el) {
+          if (ph === 'stim') { lamp(el * 1000 >= lead && el * 1000 < lead + D * 1000); return; }
+          if (ph === 'play') { lamp(this.holding); label(this.holding ? 'Holding' : 'Press and hold', { x: .5, y: .8 }, C.muted, .05, FB, 500, false); return; }
+          lamp(false);
+          const x0 = .14, w = .72, max = Math.max(D, this.input || 0) * 1.1, bar = (y, v, col) => { g.fillStyle = C.line; g.fillRect(x0 * S, y * S, w * S, .028 * S); g.fillStyle = col; g.fillRect(x0 * S, y * S, w * S * v / max * k, .028 * S); };
+          label(`The light: ${D.toFixed(2)} s`, { x: .5, y: .71 }, C.green, .042); bar(.75, D, C.green);
+          if (this.input != null) { label(`Your hold: ${this.input.toFixed(2)} s`, { x: .5, y: .84 }, C.ink, .042); bar(.88, this.input, C.ink); }
+        },
+        judge() { const err = Math.abs(this.input - D); return { err, detail: err < .005 ? 'The same length exactly.' : `You held for ${this.input.toFixed(2)} s. The light glowed for ${D.toFixed(2)} s.` }; }
+      };
+    }
+  }
+};
+
+const SPATIAL = ['split', 'angle', 'centre', 'corner', 'crossing', 'fill', 'level', 'halve', 'match'], EVENT = ['count', 'clock', 'colour', 'tunnel', 'landing', 'recall', 'hold'], ORDER = SPATIAL.concat(EVENT);
+const HINTS = {
+  point: 'Tap to place your mark. Drag anywhere to fine-tune it.',
+  angle: 'Drag anywhere to swing the arm.',
+  level: 'Drag up or down to set the level.',
+  number: 'Slide to your estimate. The buttons move it by one.',
+  colour: 'Mix until it matches what you remember.'
+};
+const ICON = {
+  split: '<svg viewBox="0 0 28 28"><path d="M3 21 25 7M9.7 12l4.2 6.8"/><circle cx="3" cy="21" r="1.6" fill="currentColor"/></svg>',
+  angle: '<svg viewBox="0 0 28 28"><path d="M4 23h20M4 23 19 6"/><path d="M13 23a9 9 0 0 0-3-6.8"/></svg>',
+  centre: '<svg viewBox="0 0 28 28"><path d="M4 21A12 12 0 0 1 21 4"/><circle cx="17" cy="17" r="1.6" fill="currentColor"/></svg>',
+  corner: '<svg viewBox="0 0 28 28"><path d="M5 22 10 7h14"/><circle cx="19" cy="22" r="2.6" stroke-dasharray="2 2.4"/></svg>',
+  crossing: '<svg viewBox="0 0 28 28"><path d="M3 24l8-8M26 24l-6-7"/><circle cx="15.5" cy="11.5" r="2.6" stroke-dasharray="2 2.4"/></svg>',
+  fill: '<svg viewBox="0 0 28 28"><path d="M14 4 25 24H3z"/><path d="M6.3 18h15.4L25 24H3z" fill="currentColor"/></svg>',
+  count: '<svg viewBox="0 0 28 28" fill="currentColor" stroke="none"><circle cx="7" cy="8" r="2"/><circle cx="16" cy="6" r="2"/><circle cx="22" cy="12" r="2"/><circle cx="11" cy="15" r="2"/><circle cx="19" cy="20" r="2"/><circle cx="7" cy="22" r="2"/></svg>',
+  clock: '<svg viewBox="0 0 28 28"><circle cx="14" cy="16" r="9"/><path d="M14 16v-5M11 3h6"/></svg>',
+  colour: '<svg viewBox="0 0 28 28"><path d="M5 5h9v18H5z" fill="currentColor"/><rect x="5" y="5" width="18" height="18"/></svg>',
+  tunnel: '<svg viewBox="0 0 28 28"><circle cx="6" cy="14" r="3" fill="currentColor"/><path d="M13 7h12v14H13z" fill="currentColor" stroke="none" opacity=".3"/><path d="M13 7v14M21 4v20"/></svg>',
+  level: '<svg viewBox="0 0 28 28"><rect x="6.5" y="6.5" width="15" height="15" transform="rotate(14 14 14)" opacity=".55"/><path d="M4 14h20" stroke="currentColor"/></svg>',
+  halve: '<svg viewBox="0 0 28 28"><path d="M4 23h20M4 23 15 5"/><path d="M4 23 23 9" stroke="currentColor" stroke-dasharray="2 2.6"/></svg>',
+  match: '<svg viewBox="0 0 28 28"><rect x="3" y="9" width="10" height="10"/><circle cx="20.5" cy="14" r="5.5" stroke="currentColor"/></svg>',
+  landing: '<svg viewBox="0 0 28 28"><path d="M3 23h22"/><path d="M5 23C8 9 13 5 16 9"/><circle cx="22" cy="23" r="2.4" stroke="currentColor" stroke-dasharray="2 2.2"/></svg>',
+  recall: '<svg viewBox="0 0 28 28"><circle cx="7" cy="8" r="1.8" fill="currentColor" stroke="none"/><circle cx="21" cy="7" r="1.8" fill="currentColor" stroke="none"/><circle cx="16" cy="21" r="2.8" stroke-dasharray="2 2.4"/></svg>',
+  hold: '<svg viewBox="0 0 28 28"><circle cx="14" cy="10" r="5" fill="currentColor" stroke="none"/><path d="M5 22h18" opacity=".5"/><path d="M5 22h11" stroke-width="3"/></svg>'
+};
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ---------- the journey: points become how far the eye can see ----------
+   Every stop is something a naked eye really can see. Between two stops the distance grows on a log scale. */
+const LY = 9.4607e15; // metres in a light-year
+const STOPS = [
+  { at: 0, name: 'the tip of your nose', short: 'Nose tip', d: .03, v: '3', u: 'cm', icon: 'nose', fact: 'That is as short-sighted as it gets.' },
+  { at: 40, name: 'your phone', short: 'Your phone', d: .3, v: '30', u: 'cm', icon: 'phone', fact: 'That is about where you hold it. Look up now and then.' },
+  { at: 80, name: 'the house across the street', short: 'House opposite', d: 20, v: '20', u: 'm', icon: 'house', fact: 'A start. There is a lot more out there.' },
+  { at: 120, name: 'the horizon at sea', short: 'The horizon', d: 5e3, v: '5', u: 'km', icon: 'boat', fact: 'From the beach, the horizon is only about 5 km away.' },
+  { at: 160, name: 'the Space Station', short: 'Space Station', d: 4e5, v: '400', u: 'km', icon: 'iss', fact: 'It circles the Earth about every 90 minutes, and you can spot it without a telescope.' },
+  { at: 210, name: 'the Moon', short: 'The Moon', d: 3.844e8, v: '384,400', u: 'km', icon: 'moon', fact: 'Its light takes 1.3 seconds to reach your eye.' },
+  { at: 260, name: 'the Sun', short: 'The Sun', d: 1.496e11, v: '150 million', u: 'km', icon: 'sun', fact: 'Its light is 8 minutes old when it arrives. Never look straight at it.' },
+  { at: 300, name: 'Saturn', short: 'Saturn', d: 1.4e12, v: '1.4 billion', u: 'km', icon: 'saturn', fact: 'It is the farthest planet that is easy to see without a telescope.' },
+  { at: 340, name: 'Sirius', short: 'Sirius', d: 8.6 * LY, v: '8.6', u: 'light-years', icon: 'sirius', fact: 'It is the brightest star in the night sky.' },
+  { at: 380, name: 'the North Star', short: 'North Star', d: 430 * LY, v: '430', u: 'light-years', icon: 'polaris', fact: 'It sits almost exactly above the North Pole.' },
+  { at: 420, name: 'the Orion Nebula', short: 'Orion Nebula', d: 1300 * LY, v: '1,300', u: 'light-years', icon: 'orion', fact: 'New stars are born in this cloud. It shows up as the fuzzy star in Orion\'s sword.' },
+  { at: 460, name: 'the Large Magellanic Cloud', short: 'Magellanic Cloud', d: 160000 * LY, v: '160,000', u: 'light-years', icon: 'lmc', fact: 'It is a small galaxy next door, visible from the southern half of the world.' },
+  { at: 500, name: 'the Andromeda Galaxy', short: 'Andromeda', d: 2.5e6 * LY, v: '2.5 million', u: 'light-years', icon: 'andromeda', fact: 'It is the farthest thing most people can ever see with the naked eye. Its light left 2.5 million years ago.' }
+];
+function fmtDist(m) {
+  const sig = v => (+v.toPrecision(2)).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  if (m < 1) return [sig(m * 100), 'cm'];
+  if (m < 1e3) return [sig(m), 'm'];
+  const km = m / 1e3, ly = m / LY;
+  if (km < 1e6) return [sig(km), 'km'];
+  if (km < 1e9) return [sig(km / 1e6) + ' million', 'km'];
+  if (ly < .1) return [sig(km / 1e9) + ' billion', 'km'];
+  if (ly < 1e6) return [sig(ly), ly > .95 && ly < 1.05 ? 'light-year' : 'light-years'];
+  return [sig(ly / 1e6) + ' million', 'light-years'];
+}
+/* What the eye reaches at p points: stop index i, and the distance as value and unit. */
+function sightParts(p) {
+  p = clamp(p, 0, 500); let i = 0; STOPS.forEach((s, j) => { if (p >= s.at) i = j; });
+  const a = STOPS[i], b = STOPS[Math.min(i + 1, STOPS.length - 1)], f = b.at > a.at ? (p - a.at) / (b.at - a.at) : 0;
+  if (f < 1e-6) return { i, exact: true, v: a.v, u: a.u };
+  const [v, u] = fmtDist(Math.exp(lerp(Math.log(a.d), Math.log(b.d), f)));
+  return { i, exact: false, v, u };
+}
+const whereText = s => s.exact ? (s.i ? 'as far as ' : 'no farther than ') + STOPS[s.i].name : 'past ' + STOPS[s.i].name;
+
+/* ---------- the sky: dusk on the ground, deep space at the top ---------- */
+const SKY = [[-60, [247, 178, 98]], [-22, [240, 138, 92]], [8, [204, 94, 114]], [42, [126, 70, 150]], [82, [60, 50, 130]], [128, [27, 34, 96]], [178, [13, 20, 62]], [260, [9, 13, 40]], [420, [6, 8, 27]], [560, [13, 7, 27]]];
+function skyRGB(q) {
+  q = clamp(q, -60, 560);
+  for (let i = 1; i < SKY.length; i++) if (q <= SKY[i][0]) { const a = SKY[i - 1], b = SKY[i], f = (q - a[0]) / (b[0] - a[0]); return a[1].map((v, k) => Math.round(lerp(v, b[1][k], f))); }
+  return SKY[SKY.length - 1][1];
+}
+const lum = k => (.2126 * k[0] + .7152 * k[1] + .0722 * k[2]) / 255;
+const STARS = (() => { const d = dice('eyeball-stars-2'); return Array.from({ length: 240 }, (_, i) => ({ z: [.45, .7, 1][i % 3], q: d.f(10, 640), x: d.next(), r: d.f(.35, 1.2), a: d.f(.35, 1), ph: d.f(0, TAU), col: d.chance(.15) ? '191,208,255' : d.chance(.15) ? '255,226,184' : '242,236,221', big: d.chance(.06) })); })();
+const WISPS = [[52, .22, .5], [68, .78, .62], [86, .4, .7], [103, .86, .46]];
+const GOLD = '233,181,80', IVORY = '242,236,221', DUSK_INK = '22,14,38';
+const circ = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
+const rrect = (c, x, y, w, h, r, f) => { c.fillStyle = f; c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); c.fill(); };
+const poly = (c, pts, f) => { c.fillStyle = f; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill(); };
+const glow = (c, x, y, r, rgb, a) => { const gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(.45, `rgba(${rgb},${a * .32})`); gr.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
+const lighter = (c, fn) => { c.save(); c.globalCompositeOperation = 'lighter'; fn(); c.restore(); };
+function spikes(c, x, y, len, rgb, w) { for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const gr = c.createLinearGradient(x, y, x + dx * len, y + dy * len); gr.addColorStop(0, `rgba(${rgb},.95)`); gr.addColorStop(1, `rgba(${rgb},0)`); c.strokeStyle = gr; c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.lineTo(x + dx * len, y + dy * len); c.stroke(); } }
+function sphere(c, x, y, r, stops) { const gr = c.createRadialGradient(x - r * .38, y - r * .4, r * .08, x, y, r); stops.forEach(s => gr.addColorStop(s[0], s[1])); c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+function hills(c, W, H, y0) {
+  [['#3B2150', 0, 1.7], ['#22143A', 2.1, 1.25], ['#110B20', 4.4, .9]].forEach(([col, ph, k], i) => {
+    const base = y0 + i * H * .05; c.fillStyle = col; c.beginPath(); c.moveTo(0, H + 2);
+    for (let j = 0; j <= 48; j++) { const t = j / 48; c.lineTo(t * W, base - H * .03 * k * (Math.sin(t * 4.6 + ph) + .55 * Math.sin(t * 10.7 + ph * 2.3))); }
+    c.lineTo(W, H + 2); c.closePath(); c.fill();
+  });
+}
+/* One small picture per stop, centred on the line of sight in a box of size u. */
+const IC = {
+  nose(c, x, y, u) { c.strokeStyle = `rgba(${DUSK_INK},.85)`; c.lineWidth = 1.4; c.beginPath(); c.arc(x, y, u * .2, 0, TAU); c.stroke(); circ(c, x, y, u * .07, `rgb(${DUSK_INK})`); },
+  phone(c, x, y, u) { glow(c, x, y, u * .8, '214,228,255', .34); rrect(c, x - u * .19, y - u * .36, u * .38, u * .72, u * .08, '#120C22'); const gr = c.createLinearGradient(0, y - u * .3, 0, y + u * .3); gr.addColorStop(0, '#F3F7FF'); gr.addColorStop(1, '#A9C2FF'); rrect(c, x - u * .145, y - u * .3, u * .29, u * .6, u * .04, gr); },
+  house(c, x, y, u) { glow(c, x + u * .1, y + u * .14, u * .6, '255,205,130', .45); const d = '#120C22'; poly(c, [[x - u * .42, y - u * .02], [x, y - u * .4], [x + u * .42, y - u * .02]], d); c.fillStyle = d; c.fillRect(x - u * .32, y - u * .04, u * .64, u * .42); c.fillRect(x + u * .17, y - u * .36, u * .09, u * .22); c.fillStyle = '#FFD98A'; c.fillRect(x + u * .03, y + u * .07, u * .16, u * .15); c.fillStyle = d; c.fillRect(x + u * .105, y + u * .07, u * .012, u * .15); },
+  boat(c, x, y, u) { c.save(); c.translate(x, y + u * .24); c.scale(1, .1); glow(c, 0, 0, u * 1.25, '255,196,130', .75); c.restore(); c.fillStyle = 'rgba(255,214,160,.75)'; c.fillRect(x - u * .9, y + u * .235, u * 1.8, 1); const d = '#0C0A1C'; poly(c, [[x - u * .26, y + u * .1], [x + u * .26, y + u * .1], [x + u * .17, y + u * .23], [x - u * .19, y + u * .23]], d); poly(c, [[x - u * .02, y - u * .4], [x - u * .02, y + u * .05], [x + u * .26, y + u * .05]], d); poly(c, [[x - u * .06, y - u * .26], [x - u * .06, y + u * .05], [x - u * .22, y + u * .05]], d); },
+  iss(c, x, y, u) { lighter(c, () => glow(c, x, y, u * .6, '200,215,255', .22)); c.save(); c.translate(x, y); c.rotate(-.3); for (const s of [-1, 1]) { c.fillStyle = '#6F8FEA'; c.fillRect(s * u * .3 - u * .11, -u * .17, u * .22, u * .34); c.fillStyle = 'rgba(8,10,30,.6)'; c.fillRect(s * u * .3 - u * .005, -u * .17, u * .01, u * .34); c.fillRect(s * u * .3 - u * .11, -u * .005, u * .22, u * .01); } c.fillStyle = '#CDD3E6'; c.fillRect(-u * .2, -u * .015, u * .4, u * .03); rrect(c, -u * .09, -u * .07, u * .18, u * .14, u * .04, '#F2ECDD'); c.restore(); },
+  moon(c, x, y, u) { const r = u * .4; lighter(c, () => glow(c, x, y, r * 2.2, '205,215,255', .2)); sphere(c, x, y, r, [[0, '#FFFDF4'], [.55, '#DDD9CC'], [1, '#8C8885']]); c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); for (const [dx, dy, k] of [[-.3, -.22, .26], [.22, -.34, .16], [.08, .2, .3], [-.36, .3, .14], [.42, .1, .12]]) circ(c, x + dx * r, y + dy * r, k * r, 'rgba(96,94,110,.2)'); c.restore(); },
+  sun(c, x, y, u) { lighter(c, () => { glow(c, x, y, u * 1.25, '255,150,60', .38); glow(c, x, y, u * .66, '255,200,105', .9); }); const gr = c.createRadialGradient(x - u * .07, y - u * .08, 0, x, y, u * .28); gr.addColorStop(0, '#FFFDF2'); gr.addColorStop(.65, '#FFE9A8'); gr.addColorStop(1, '#FFC25A'); circ(c, x, y, u * .28, gr); },
+  saturn(c, x, y, u) { const r = u * .25; c.save(); c.translate(x, y); c.rotate(-.42); const ring = (a0, a1) => { for (const [rx, w, al] of [[.56, .07, .85], [.44, .035, .5]]) { c.strokeStyle = `rgba(226,196,140,${al})`; c.lineWidth = u * w; c.beginPath(); c.ellipse(0, 0, u * rx, u * rx * .3, 0, a0, a1); c.stroke(); } }; ring(Math.PI, TAU); sphere(c, 0, 0, r, [[0, '#FFEFC4'], [.55, '#DDAF62'], [1, '#7B5524']]); c.save(); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip(); c.fillStyle = 'rgba(120,78,28,.22)'; c.fillRect(-r, -r * .28, r * 2, r * .16); c.fillRect(-r, r * .18, r * 2, r * .2); c.restore(); ring(0, Math.PI); c.restore(); },
+  sirius(c, x, y, u) { lighter(c, () => { glow(c, x, y, u * .85, '140,185,255', .44); spikes(c, x, y, u * .9, '205,226,255', 1.3); glow(c, x, y, u * .2, '255,255,255', 1); }); },
+  polaris(c, x, y, u) { const pts = [[0, 0], [-.34, -.12], [-.62, -.1], [-.9, -.24], [-.86, -.5], [-1.14, -.6], [-1.2, -.36]].map(q => [x + q[0] * u * .8, y + q[1] * u * .8]); c.strokeStyle = `rgba(${IVORY},.34)`; c.lineWidth = 1; c.beginPath(); [0, 1, 2, 3, 4, 5, 6, 3].forEach((i, k) => k ? c.lineTo(pts[i][0], pts[i][1]) : c.moveTo(pts[i][0], pts[i][1])); c.stroke(); pts.slice(1).forEach(q => circ(c, q[0], q[1], 1.5, `rgba(${IVORY},.9)`)); lighter(c, () => { glow(c, x, y, u * .6, '255,225,170', .42); spikes(c, x, y, u * .6, '255,236,200', 1.1); glow(c, x, y, u * .15, '255,255,255', 1); }); },
+  orion(c, x, y, u) { lighter(c, () => { glow(c, x - u * .14, y + u * .06, u * .64, '255,92,168', .52); glow(c, x + u * .18, y - u * .1, u * .52, '128,108,255', .52); glow(c, x + u * .02, y + u * .02, u * .26, '255,226,238', .85); }); for (const [dx, dy] of [[-.05, -.03], [.05, -.01], [0, .06], [.07, .07]]) circ(c, x + dx * u, y + dy * u, 1.2, '#fff'); },
+  lmc(c, x, y, u) { lighter(c, () => { c.save(); c.translate(x, y); c.rotate(.5); c.scale(1, .5); glow(c, 0, 0, u * .75, '150,186,255', .55); c.restore(); glow(c, x + u * .16, y - u * .08, u * .2, '255,150,205', .42); }); for (const [dx, dy] of [[-.2, .08], [.04, .16], [.24, .04], [-.08, -.16], [.18, -.2], [-.3, -.06], [0, 0], [.1, .05], [-.14, 0]]) circ(c, x + dx * u, y + dy * u, 1, 'rgba(255,255,255,.85)'); },
+  andromeda(c, x, y, u) { lighter(c, () => { c.save(); c.translate(x, y); c.rotate(-.55); c.scale(1, .32); glow(c, 0, 0, u, '168,158,255', .55); glow(c, 0, 0, u * .6, '226,214,255', .62); glow(c, 0, 0, u * .2, '255,246,228', 1); c.restore(); glow(c, x + u * .34, y + u * .26, u * .1, '226,214,255', .6); glow(c, x - u * .1, y - u * .34, u * .08, '226,214,255', .6); }); }
+};
+/* p = points seen so far. The eye sits at the bottom, the reticle marks how far it sees, and the stops scroll past on a graduated line.
+   o.eyeTop: y of the top of the eye. o.aim: where the reticle sits between top and eye. o.fade: top share kept clear of labels.
+   o.bare: draw only the line and the stops, for use over the page's own sky. */
+function drawScene(c, W, H, p, now, o) {
+  const x0 = W / 2, eyeTop = o.eyeTop || H * .8, yR = eyeTop * (o.aim || .44), pp = eyeTop / 105;
+  const qAt = y => p + (yR - y) / pp, yAt = q => yR + (p - q) * pp;
+  c.clearRect(0, 0, W, H);
+  if (!o.bare) {
+    const gr = c.createLinearGradient(0, 0, 0, H);
+    for (let i = 0; i <= 12; i++) { const k = skyRGB(qAt(H * i / 12)); gr.addColorStop(i / 12, `rgb(${k[0]},${k[1]},${k[2]})`); }
+    c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    for (const s of STARS) {
+      const y = yR + (p - s.q) * pp * s.z; if (y < -3 || y > H + 3) continue;
+      const a = s.a * clamp((.2 - lum(skyRGB(qAt(y)))) / .12, 0, 1) * (reduced ? .9 : .7 + .3 * Math.sin(now / 700 + s.ph)); if (a < .03) continue;
+      const x = s.x * W, r = s.r * (.6 + W / 900);
+      if (s.big) glow(c, x, y, r * 5, s.col, a * .3);
+      circ(c, x, y, r, `rgba(${s.col},${a})`);
+    }
+    for (const [q, x, k] of WISPS) { const y = yAt(q); if (y < -30 || y > H + 30) continue; c.save(); c.translate(x * W, y); c.scale(1, .06); glow(c, 0, 0, W * k, '255,200,176', .24); c.restore(); }
+    const yH = yAt(-30); if (yH < H + 40) hills(c, W, H, yH);
+  }
+  const r = Math.max(10, W * .042);
+  c.lineCap = 'butt'; c.lineWidth = 1; c.strokeStyle = `rgba(${GOLD},.26)`; c.setLineDash([2, 6]);
+  c.beginPath(); c.moveTo(x0 + .5, 0); c.lineTo(x0 + .5, yR - r * 2.1); c.stroke(); c.setLineDash([]);
+  const gl = c.createLinearGradient(0, yR, 0, eyeTop); gl.addColorStop(0, `rgba(${GOLD},.95)`); gl.addColorStop(1, `rgba(${GOLD},.4)`);
+  c.strokeStyle = gl; c.lineWidth = 1.25; c.beginPath(); c.moveTo(x0 + .5, yR + r * 2.1); c.lineTo(x0 + .5, eyeTop); c.stroke();
+  c.lineWidth = 1;
+  for (let q = Math.max(0, Math.ceil(qAt(eyeTop) / 10) * 10); q <= Math.min(500, qAt(0)); q += 10) {
+    const y = Math.round(yAt(q)) + .5; if (Math.abs(y - yR) < r * 2.1) continue;
+    const len = q % 50 === 0 ? 8 : 4; c.strokeStyle = `rgba(${GOLD},${q <= p ? .7 : .28})`; c.beginPath(); c.moveTo(x0 - len, y); c.lineTo(x0 + len + 1, y); c.stroke();
+  }
+  const u = clamp(W * .13, 34, 64), fs = clamp(W * .05, 15, 21), fadeY = H * (o.fade || .04), tx = x0 + u * .78, room = W - tx - 12;
+  for (const s of STOPS) {
+    const y = yAt(s.at); if (y < -u || y > eyeTop) continue;
+    const reached = p >= s.at - .001, a = (reached ? 1 : .5) * clamp((y - fadeY) / (H * .06), 0, 1) * clamp((eyeTop - u * .55 - y) / (u * .6), 0, 1);
+    if (a <= .01) continue;
+    c.globalAlpha = a; IC[s.icon](c, x0, y, u);
+    const onDusk = !o.bare && lum(skyRGB(qAt(y))) > .3, txt = onDusk ? DUSK_INK : IVORY;
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = `rgb(${txt})`;
+    let f = fs; c.font = `italic 500 ${f}px ${FD}`; const wn = c.measureText(s.short).width; if (wn > room) { f *= room / wn; c.font = `italic 500 ${f}px ${FD}`; }
+    c.fillText(s.short, tx, y - fs * .02);
+    c.globalAlpha = a * .74; let f2 = fs * .68; const dist = `${s.v} ${s.u}`; c.font = `400 ${f2}px ${FB}`; const wd = c.measureText(dist).width; if (wd > room) { f2 *= room / wd; c.font = `400 ${f2}px ${FB}`; }
+    c.fillText(dist, tx, y + fs * .9);
+    c.textAlign = 'right'; c.globalAlpha = a * .7; c.fillStyle = `rgb(${onDusk ? DUSK_INK : GOLD})`; c.font = `500 ${fs * .62}px ${FB}`; c.fillText(`${s.at} pts`, x0 - u * .78, y + fs * .22);
+  }
+  c.globalAlpha = 1;
+  lighter(c, () => glow(c, x0, yR, r * 2.8, GOLD, .2));
+  const rr = r * (reduced ? 1 : 1 + .04 * Math.sin(now / 420));
+  c.strokeStyle = `rgb(${GOLD})`; c.lineWidth = 1.4; c.beginPath(); c.arc(x0 + .5, yR, rr, 0, TAU); c.stroke();
+  c.lineWidth = 1.1; c.beginPath(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.moveTo(x0 + .5 + dx * r * .42, yR + dy * r * .42); c.lineTo(x0 + .5 + dx * r * 1.95, yR + dy * r * 1.95); } c.stroke();
+  circ(c, x0 + .5, yR, 1.7, `rgb(${GOLD})`);
+}
+function surface(id) {
+  const cv = $(id), c = cv.getContext('2d'), sf = { c, w: 0, h: 0 };
+  const fitIt = () => { const w = cv.parentElement.clientWidth, h = cv.parentElement.clientHeight; if (!w || !h) return; const d = Math.min(window.devicePixelRatio || 1, 2.5); sf.w = w; sf.h = h; cv.width = Math.round(w * d); cv.height = Math.round(h * d); c.setTransform(d, 0, 0, d, 0, 0); };
+  new ResizeObserver(fitIt).observe(cv.parentElement);
+  return sf;
+}
+const eyeTopOf = id => { const s = $(id); return s.offsetTop + s.offsetWidth * .05; };
+
+/* Scores map back to misses: the miss that still earns a given score. Used for the zones drawn on the reveal. */
+const errFor = (score, tol) => tol * (.02 + .98 * (1 - Math.pow(score / 100, 1 / 1.6)));
+function drawZone(z, tol, k) {
+  if (!z) return;
+  g.save(); g.lineWidth = 1;
+  [50, 70, 90].forEach((sc, i) => {
+    const e = errFor(sc, tol); g.fillStyle = `rgba(${GOLD},${(.08 + i * .04) * k})`; g.strokeStyle = `rgba(${GOLD},${.28 * k})`;
+    g.beginPath();
+    if (z.type === 'ring') { const r = e * z.unit * S; if (r > S * .7) return; g.arc(z.at.x * S, z.at.y * S, Math.max(r, 1.5), 0, TAU); }
+    else if (z.type === 'line') {
+      const n = z.dir + Math.PI / 2, h = .04, a = along(z.at, z.dir, -e * z.unit), b = along(z.at, z.dir, e * z.unit);
+      [along(a, n, h), along(b, n, h), along(b, n, -h), along(a, n, -h)].forEach((p, q) => q ? g.lineTo(p.x * S, p.y * S) : g.moveTo(p.x * S, p.y * S)); g.closePath();
+    } else if (z.type === 'arc') {
+      for (const add of z.both ? [0, Math.PI] : [0]) { const a0 = z.a + add - e * DEG, a1 = z.a + add + e * DEG, r0 = (z.r - .035) * S, r1 = (z.r + .035) * S; g.moveTo(z.c.x * S + Math.cos(a0) * r1, z.c.y * S + Math.sin(a0) * r1); g.arc(z.c.x * S, z.c.y * S, r1, a0, a1); g.arc(z.c.x * S, z.c.y * S, r0, a1, a0, true); g.closePath(); }
+    }
+    g.fill(); if (!i && z.type === 'ring') g.stroke();
+  });
+  g.restore();
+}
+
+/* A tiny looping picture of each test, for the briefing card. Drawn in a unit box of s pixels; t runs 0..1. */
+const DEMO = (() => {
+  const I = `rgba(${IVORY},.92)`, G = `rgb(${GOLD})`, M = `rgba(${IVORY},.34)`;
+  const ez = t => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t), ph = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+  let c, s;
+  const W = w => Math.max(1.2, w * s);
+  const L = (x1, y1, x2, y2, col = I, w = .035) => { c.strokeStyle = col; c.lineWidth = W(w); c.lineCap = 'round'; c.beginPath(); c.moveTo(x1 * s, y1 * s); c.lineTo(x2 * s, y2 * s); c.stroke(); };
+  const O = (x, y, r, col = I, fill = true) => { c.beginPath(); c.arc(x * s, y * s, r * s, 0, TAU); if (fill) { c.fillStyle = col; c.fill(); } else { c.strokeStyle = col; c.lineWidth = W(.035); c.stroke(); } };
+  const mark = (x, y) => { O(x, y, .1, G, false); O(x, y, .03, G); };
+  const D = {
+    split(t) { L(.12, .78, .88, .22); O(.12, .78, .05); const k = lerp(.2, .62, ez(ph(t, .1, .7))), x = lerp(.12, .88, k), y = lerp(.78, .22, k); L(x - .07, y - .1, x + .07, y + .1, G); },
+    angle(t) { const a = lerp(.25, 1.15, ez(ph(t, .1, .7))); L(.15, .8, .88, .8); L(.15, .8, .15 + .7 * Math.cos(a), .8 - .7 * Math.sin(a), G); O(.15, .8, .05); },
+    centre(t) { c.strokeStyle = I; c.lineWidth = W(.035); c.lineCap = 'round'; c.beginPath(); c.arc(.5 * s, .52 * s, .36 * s, Math.PI * .75, Math.PI * 1.55); c.stroke(); const k = ez(ph(t, .1, .7)); mark(lerp(.8, .5, k), lerp(.8, .52, k)); },
+    corner(t) { L(.18, .74, .32, .28); L(.32, .28, .8, .28); const k = ez(ph(t, .1, .7)); mark(lerp(.48, .66, k), lerp(.5, .74, k)); },
+    crossing(t) { L(.1, .88, .34, .6); L(.9, .88, .7, .62); const k = ez(ph(t, .1, .7)); mark(lerp(.28, .52, k), lerp(.18, .38, k)); },
+    fill(t) { const h = lerp(.05, .5, ez(ph(t, .1, .7))); c.beginPath(); c.moveTo(.5 * s, .14 * s); c.lineTo(.86 * s, .86 * s); c.lineTo(.14 * s, .86 * s); c.closePath(); c.save(); c.clip(); c.fillStyle = G; c.fillRect(0, (.86 - h * .72) * s, s, s); c.restore(); c.strokeStyle = I; c.lineWidth = W(.035); c.lineJoin = 'round'; c.stroke(); },
+    count(t) { if (t < .45) for (const [x, y] of [[.2, .25], [.5, .18], [.78, .3], [.32, .5], [.62, .52], [.84, .66], [.18, .76], [.46, .8], [.7, .84]]) O(x, y, .045); else { c.fillStyle = G; c.font = `500 ${s * .62}px ${FD}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', s * .5, s * .54); } },
+    clock(t) { O(.5, .5, .38, M, false); c.strokeStyle = t > .78 ? G : I; c.lineWidth = W(.04); c.lineCap = 'round'; c.beginPath(); c.arc(.5 * s, .5 * s, .38 * s, -Math.PI / 2, -Math.PI / 2 + TAU * .8 * Math.min(t, .78) / .78); c.stroke(); if (t > .78) O(.5, .5, .1, G); },
+    colour(t) { c.fillStyle = `hsl(${t < .4 ? 20 : lerp(200, 20, ez(ph(t, .45, .85)))} 80% 58%)`; c.fillRect(.16 * s, .16 * s, .68 * s, .68 * s); },
+    tunnel(t) { const x = lerp(.05, .78, ph(t, 0, .8)); if (x < .42) O(x, .5, .07); c.fillStyle = M; c.fillRect(.4 * s, .22 * s, .6 * s, .56 * s); L(.78, .14, .78, .86, t > .8 ? G : I, .03); if (t > .8) O(.78, .5, .07, G); },
+    level(t) { c.save(); c.translate(.5 * s, .5 * s); c.rotate(.3); c.strokeStyle = M; c.lineWidth = W(.025); c.strokeRect(-.34 * s, -.34 * s, .68 * s, .68 * s); c.restore(); const a = lerp(.5, 0, ez(ph(t, .1, .7))); L(.5 - .3 * Math.cos(a), .5 - .3 * Math.sin(a), .5 + .3 * Math.cos(a), .5 + .3 * Math.sin(a), G); },
+    halve(t) { L(.14, .82, .9, .82); L(.14, .82, .5, .16); const a = lerp(.15, .53, ez(ph(t, .1, .7))); L(.14, .82, .14 + .72 * Math.cos(a), .82 - .72 * Math.sin(a), G); O(.14, .82, .05); },
+    match(t) { c.strokeStyle = I; c.lineWidth = W(.035); c.strokeRect(.08 * s, .32 * s, .36 * s, .36 * s); O(.72, .5, lerp(.08, .2, ez(ph(t, .1, .7))), G, false); },
+    landing(t) { L(.06, .84, .94, .84, M, .025); O(.12, .84, .035, M); const k = ph(t, 0, .45) * .45; if (t < .45) O(.12 + .76 * k, .84 - 2.6 * k * (1 - k), .06); if (t > .5) mark(lerp(.6, .88, ez(ph(t, .5, .85))), .84); },
+    recall(t) { const P = [[.24, .3], [.74, .24], [.56, .76]]; if (t < .35) P.forEach(p => O(p[0], p[1], .06)); else if (t > .45) { O(P[0][0], P[0][1], .06); O(P[1][0], P[1][1], .06); const q = ez(ph(t, .5, .85)); mark(lerp(.3, .56, q), lerp(.6, .76, q)); } },
+    hold(t) { const on = t < .4; O(.5, .36, .2, on ? G : M, on); c.fillStyle = M; c.fillRect(.14 * s, .74 * s, .72 * s, .1 * s); c.fillStyle = G; c.fillRect(.14 * s, .74 * s, .72 * s * ph(t, .5, .9), .1 * s); }
+  };
+  return (ctx, size, type, t) => { c = ctx; s = size; c.clearRect(0, 0, s, s); if (D[type]) D[type](t); };
+})();
+const demoCtx = $('demoCv').getContext('2d'); demoCtx.scale(2, 2);
+
+
+/* ---------- the mascot: one glossy eye. The lid is night itself, so a squint reads like a moon phase. ---------- */
+let mascotN = 0;
+function mascotSVG(cls) {
+  const id = 'eye' + (++mascotN); let fib = '';
+  for (let i = 0; i < 44; i++) { const a = i / 44 * TAU, r1 = 21 + (i % 3) * 2.4, r2 = 42 - (i % 4) * 1.8; fib += `<line x1="${(100 + Math.cos(a) * r1).toFixed(1)}" y1="${(100 + Math.sin(a) * r1).toFixed(1)}" x2="${(100 + Math.cos(a) * r2).toFixed(1)}" y2="${(100 + Math.sin(a) * r2).toFixed(1)}"/>`; }
+  return `<svg class="mascot ${cls || ''}" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="${id}s" cx="40%" cy="32%" r="78%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEEAF4"/><stop offset="1" stop-color="#A29FC2"/></radialGradient><radialGradient id="${id}i"><stop offset="0" stop-color="#FFE9AE"/><stop offset=".4" stop-color="#F3BD55"/><stop offset=".82" stop-color="#C6832A"/><stop offset="1" stop-color="#75420F"/></radialGradient><radialGradient id="${id}p"><stop offset="0" stop-color="#1B1030"/><stop offset="1" stop-color="#05030B"/></radialGradient><clipPath id="${id}c"><circle cx="100" cy="100" r="92"/></clipPath></defs><circle cx="100" cy="100" r="92" fill="url(#${id}s)"/><g clip-path="url(#${id}c)"><g class="m-look"><circle cx="100" cy="100" r="44" fill="url(#${id}i)"/><g class="m-fib">${fib}</g><circle cx="100" cy="100" r="43" fill="none" stroke="#4A2A08" stroke-opacity=".5" stroke-width="3"/><circle class="m-pupil" cx="100" cy="100" r="19" fill="url(#${id}p)"/><ellipse cx="85" cy="83" rx="9.5" ry="6.5" fill="#fff" fill-opacity=".95" transform="rotate(-28 85 83)"/><circle cx="114" cy="117" r="3.6" fill="#fff" fill-opacity=".42"/></g><g class="m-lid"><rect x="0" y="-4" width="200" height="204" fill="#070A1A"/><rect x="0" y="198.5" width="200" height="2" fill="#E9B550" fill-opacity=".55"/></g></g><circle cx="100" cy="100" r="92" fill="none" stroke="#05030B" stroke-opacity=".35" stroke-width="2"/></svg>`;
+}
+const MOODS = ['happy', 'wow', 'squint', 'dizzy'];
+const moodOf = s => s >= 95 ? 'wow' : s >= 70 ? 'happy' : s >= 50 ? '' : s >= 25 ? 'squint' : 'dizzy';
+function setMood(m) { for (const id of ['brandEye', 'briefEye']) { const e = $(id).firstElementChild; if (!e) continue; e.classList.remove(...MOODS); if (m) e.classList.add(m); } }
+
+/* ---------- days and saved state ---------- */
+const EPOCH = Date.UTC(2026, 11, 7); // exam No. 1
+function todayNo() { const d = new Date(); return Math.max(1, Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5) + 1); }
+/* Exam No. 1 keeps the ten tests it launched with. From No. 2 on, three days share one shuffle of the nine
+   spatial tests and seven days share two shuffles of the seven timed and memory tests, so every test comes round. */
+function lineup(day) {
+  if (day < 2) { const db = dice('eyeball-block-0'), sp = db.shuffle(SPATIAL.slice(0, 6)), ev = db.shuffle(EVENT.slice(0, 4)); return dice('eyeball-order-' + day).shuffle(sp.slice(0, 3).concat(ev.slice(0, 2))); }
+  const n = day - 2, sp = dice('eyeball2-s-' + Math.floor(n / 3)).shuffle(SPATIAL).slice(n % 3 * 3, n % 3 * 3 + 3);
+  const de = dice('eyeball2-e-' + Math.floor(n / 7)), a = de.shuffle(EVENT), b = de.shuffle(EVENT); if (b[0] === a[6]) [b[0], b[1]] = [b[1], b[0]];
+  const seq = a.concat(b), h = n % 7;
+  return dice('eyeball-order-' + day).shuffle(sp.concat([seq[h * 2], seq[h * 2 + 1]]));
+}
+
+const KEY = 'eyeball.v1';
+let save;
+const blank = () => ({ v: 1, days: {}, stats: { played: 0, sum: 0, best: 0, streak: 0, max: 0, last: 0 }, practice: {}, warm: false });
+/* Older saves get the newer fields. Anyone who has already played skips the warm-up. */
+function upgrade(s) { s.settings = Object.assign({ sound: true, noColour: false, compare: false }, s.settings); if (s.warm === undefined) s.warm = !!(s.stats.played || s.free || Object.keys(s.days).length || Object.keys(s.practice || {}).length); return s; }
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1 && s.days && s.stats) return upgrade(s); } catch (e) {} return upgrade(blank()); }
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+const totalOf = rec => rec.rounds.reduce((a, r) => a + r.score, 0);
+const streakNow = () => save.stats.last >= todayNo() - 1 ? save.stats.streak : 0;
+
+const hero = surface('heroCanvas'), resS = surface('resCanvas');
+
+/* ---------- game state ---------- */
+const game = { mode: null, day: 0, idx: 0, types: [], inst: null, phase: 'idle', t0: 0, deadline: 0, revealAt: 0, res: null, holdT: 0, after: null };
+let current = 'home', viewDay = 0, viewRec = null, viewFree = false, guardUntil = 0, swallowKey = false, skipClick = false, drag = null, lastSecs = -1, panelH = 0, readKey = -1, resAnim = null;
+const journey = { from: 0, to: 0, t0: 0 };
+/* Three modes: 'daily' is the day's exam, 'free' is a practice exam with five random tests, 'practice' repeats one test. */
+const isExam = () => game.mode === 'daily' || game.mode === 'free';
+const curRec = () => game.mode === 'daily' ? save.days[game.day] : game.free;
+const el = { play: $('play'), strip: $('strip'), prompt: $('prompt'), duo: $('duo'), duoBar: $('duo').firstElementChild, brief: $('brief'), ctlNumber: $('ctlNumber'), ctlColour: $('ctlColour'), zone: $('zone'), verdict: $('verdict'), vScore: $('vScore'), hint: $('hint'), primary: $('primary'), back: $('backBtn'), numRange: $('numRange'), cH: $('cH'), cS: $('cS'), cL: $('cL') };
+
+/* ---------- sound and haptics: tiny synthesised tones, never during a timing test ---------- */
+let actx = null;
+function tone(f, at, dur, vol, type) {
+  try {
+    if (!save.settings.sound) return;
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+    const o = actx.createOscillator(), gn = actx.createGain(), t = actx.currentTime + at;
+    o.type = type || 'sine'; o.frequency.value = f; gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(vol || .05, t + .015); gn.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(gn); gn.connect(actx.destination); o.start(t); o.stop(t + dur + .03);
+  } catch (e) {}
+}
+const buzz = ms => { try { if (save.settings.sound && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const sfx = {
+  start() { tone(440, 0, .09, .035, 'triangle'); },
+  lock() { tone(330, 0, .08, .05, 'triangle'); buzz(8); },
+  reveal(s) { if (s >= 85) { tone(659, .32, .26, .05); tone(988, .42, .4, .045); } else if (s >= 50) tone(523, .32, .3, .045); else tone(247, .32, .34, .045); },
+  result() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .5 + i * .11, .5, .04)); }
+};
+
+function show(name) {
+  current = name;
+  for (const id of ['home', 'play', 'result', 'practice', 'archive']) $(id).hidden = id !== name;
+  if (name !== 'play') { game.phase = 'idle'; game.inst = null; game.holdT = 0; setMood(''); }
+  if (name === 'home') renderHome();
+  if (name === 'result') renderResult();
+  if (name === 'practice') renderMenu();
+  if (name === 'archive') renderArchive();
+  const modeNote = { daily: `Exam No. ${game.day}`, free: 'Practice exam', warm: 'Warm-up', practice: 'Practice' };
+  $('barNote').textContent = name === 'play' ? modeNote[game.mode] : name === 'home' || name === 'result' ? (streakNow() > 1 ? `${streakNow()}-day streak` : '') : '';
+  window.scrollTo(0, 0);
+}
+
+/* The colour-vision setting swaps the Colour test for another one, the same one for a given exam. */
+function withPrefs(types, seed) {
+  if (!save.settings.noColour || !types.includes('colour')) return types;
+  const sub = dice('swap-' + seed).shuffle(EVENT).find(t => t !== 'colour' && !types.includes(t));
+  return types.map(t => t === 'colour' ? sub : t);
+}
+function startDaily(d) {
+  const today = todayNo(), day = typeof d === 'number' ? d : today; let rec = save.days[day];
+  if (rec && rec.done) { viewDay = day; viewRec = rec; viewFree = false; show('result'); return; }
+  if (!save.warm) { startWarm(() => startDaily(day)); return; }
+  if (!rec) { rec = save.days[day] = { rounds: [], seen: {}, done: false, late: day < today, types: withPrefs(lineup(day), 'day-' + day) }; persist(); }
+  game.mode = 'daily'; game.day = day; game.types = rec.types || lineup(day); game.idx = rec.rounds.length;
+  show('play'); openRound(false);
+}
+function startFree() {
+  if (!save.warm) { startWarm(startFree); return; }
+  const key = `free-${Date.now()}-${Math.random()}`, d = dice(key);
+  game.mode = 'free'; game.day = 0; game.free = { rounds: [], seen: {}, done: false };
+  game.types = withPrefs(d.shuffle(d.shuffle(SPATIAL).slice(0, 3).concat(d.shuffle(EVENT).slice(0, 2))), key); game.idx = 0;
+  show('play'); openRound(false);
+}
+function startPractice(type) { game.mode = 'practice'; game.types = [type]; game.idx = 0; show('play'); openRound(false); }
+/* One unscored round for first-time players, then on to whatever they asked for. */
+function startWarm(after) { game.mode = 'warm'; game.after = after; game.types = ['split']; game.idx = 0; show('play'); openRound(false); }
+
+function renderStrip() {
+  el.strip.hidden = !isExam(); if (!isExam()) return;
+  const rec = curRec();
+  el.strip.innerHTML = game.types.map((t, i) => {
+    const r = rec.rounds[i];
+    if (r) return `<li class="done${r.score < 40 ? ' lo' : ''}"><i style="--v:${Math.max(.05, r.score / 100)}"></i>${r.score}</li>`;
+    return `<li class="${i === game.idx ? 'now' : ''}"><i></i>${i === game.idx ? CH[t].name : ''}</li>`;
+  }).join('');
+}
+
+/* travel = true right after a test: the briefing then shows the line of sight growing by the points just won. */
+function openRound(travel) {
+  const type = game.types[game.idx], def = CH[type], daily = game.mode === 'daily', exam = isExam(), warm = game.mode === 'warm';
+  const seed = daily ? `eyeball-${game.day}-${game.idx}-${type}` : `practice-${Date.now()}-${Math.random()}`;
+  const inst = def.make(dice(seed), warm ? { warm: true } : null); inst.def = def; inst.type = type;
+  if (warm) { inst.noClock = true; inst.coach = 'Tap the line where you think its middle is.'; }
+  game.inst = inst; game.res = null; drag = null; game.holdT = 0;
+  const seen = exam && def.stim && curRec().seen[game.idx];
+  inst.seen = !!seen;
+  el.play.classList.toggle('wide-dock', def.kind === 'colour');
+  el.prompt.textContent = inst.prompt;
+  el.brief.classList.toggle('plain', !exam);
+  $('briefNo').textContent = exam ? `Test ${game.idx + 1} of 5` : warm ? 'Warm-up' : 'Practice';
+  $('briefName').textContent = warm ? 'One to try' : def.name;
+  $('briefNote').textContent = warm ? 'This round does not count. It shows you how the tests work.' : seen ? 'You have already seen it.' : def.kind === 'timing' ? 'One tap decides it.' : def.note || `${def.clock} seconds on the clock.`;
+  $('goBtn').textContent = seen ? 'Answer' : 'Start';
+  stage.setAttribute('aria-label', `${def.name} test. ${inst.prompt}`);
+  if (exam) {
+    const rec = curRec(), tot = totalOf(rec), last = rec.rounds.length ? rec.rounds[rec.rounds.length - 1].score : 0;
+    journey.to = tot; journey.from = travel ? tot - last : tot; journey.t0 = performance.now() + 250; readKey = -1;
+  }
+  if (!travel) setMood('');
+  renderStrip(); setPhase('brief'); fit();
+  $('goBtn').focus({ preventScroll: true });
+}
+
+const isTouched = () => { const i = game.inst; return i.input != null && i.touched !== false; };
+
+function setPhase(ph) {
+  game.phase = ph;
+  const inst = game.inst, def = inst.def, kind = def.kind, play = ph === 'play';
+  const spatial = kind === 'point' || kind === 'angle' || kind === 'level', tap = kind === 'timing' || kind === 'hold';
+  const clocked = play && spatial && !inst.noClock;
+  el.brief.hidden = ph !== 'brief';
+  el.zone.hidden = play && tap;
+  el.ctlNumber.hidden = !(play && kind === 'number');
+  el.ctlColour.hidden = !(play && kind === 'colour');
+  el.verdict.hidden = !(ph === 'reveal' || clocked);
+  el.vScore.classList.remove('low');
+  $('vGain').textContent = ''; $('vZones').hidden = true;
+  if (clocked) { lastSecs = def.clock; el.vScore.textContent = def.clock; $('vTier').textContent = 'seconds left'; $('vDetail').textContent = def.hint || HINTS[kind]; }
+  el.hint.hidden = ph === 'reveal' || clocked;
+  el.hint.classList.toggle('coach', game.mode === 'warm');
+  el.hint.textContent = ph === 'stim' ? def.stimHint || (kind === 'number' ? 'Watch closely.' : 'Memorise it.') : play ? inst.coach || def.hint || HINTS[kind] || '' : '';
+  el.primary.hidden = ph === 'brief' || ph === 'stim';
+  el.primary.classList.toggle('huge', play && tap);
+  if (play) {
+    if (kind === 'timing') el.primary.innerHTML = `${def.stop}<small>or tap the chart, or press space</small>`;
+    else if (kind === 'hold') el.primary.innerHTML = 'Hold<small>press and hold here, on the chart, or with space</small>';
+    else el.primary.textContent = 'Lock in';
+    el.primary.disabled = !tap && !isTouched();
+  }
+  if (ph === 'reveal') { el.primary.disabled = false; el.primary.textContent = game.mode === 'warm' ? 'Start the exam' : game.mode === 'practice' ? 'Another one' : game.idx < 4 ? 'Next test' : 'See how far you saw'; }
+  el.duo.hidden = !((ph === 'stim' && !inst.noStimBar) || (play && def.clock && !inst.noClock));
+  el.duoBar.style.transform = 'scaleX(1)'; el.duo.classList.remove('low');
+  el.back.hidden = !(game.mode === 'practice' && (ph === 'reveal' || ph === 'brief'));
+  wrap.classList.toggle('live', play && (spatial || tap));
+  wrap.classList.toggle('scene', ph === 'brief' && isExam());
+  guardUntil = performance.now() + 350;
+}
+
+function startRound() {
+  if (game.phase !== 'brief') return;
+  setMood(''); sfx.start();
+  const inst = game.inst, def = inst.def, now = performance.now();
+  game.t0 = now;
+  if ((inst.stim || def.stim) && !inst.seen) {
+    if (isExam()) { curRec().seen[game.idx] = true; persist(); }
+    setPhase('stim');
+  } else enterPlay(now);
+}
+function enterPlay(now) {
+  const inst = game.inst, def = inst.def;
+  game.t0 = now; game.holdT = 0; game.deadline = def.clock && !inst.noClock ? now + def.clock * 1000 : 0;
+  if (def.kind === 'number') el.numRange.value = 80;
+  if (def.kind === 'colour') { el.cH.value = inst.input.h; el.cS.value = inst.input.s; el.cL.value = inst.input.l; syncColour(); }
+  setPhase('play');
+  if (def.kind === 'number') el.numRange.focus({ preventScroll: true });
+  else if (def.kind === 'colour') el.cH.focus({ preventScroll: true });
+  else if (def.kind === 'timing' || def.kind === 'hold') el.primary.focus({ preventScroll: true });
+  else stage.focus({ preventScroll: true });
+}
+
+function lock(timeout) {
+  if (game.phase !== 'play') return;
+  const inst = game.inst, def = inst.def, late = def.kind === 'timing' && timeout, answered = isTouched() && !late;
+  let score = 0, detail;
+  if (late) {
+    inst.input = inst.limit;
+    detail = inst.type === 'clock' ? 'You never stopped the clock.' : 'You never tapped. The ball rolled on past the line.';
+  } else if (answered) {
+    const j = inst.judge();
+    score = points(j.err, inst.tol || def.tol);
+    detail = (timeout ? 'Out of time, so your last position counted. ' : '') + j.detail;
+  } else detail = 'No answer before the clock ran out.';
+  game.res = { score, detail, answered }; game.revealAt = performance.now(); drag = null; game.holdT = 0;
+  if (isExam()) {
+    const rec = curRec();
+    rec.rounds[game.idx] = { type: inst.type, score, detail };
+    if (game.idx === 4 && !rec.done) { if (game.mode === 'daily') finishDaily(rec); else finishFree(rec); }
+    persist(); renderStrip();
+  } else if (game.mode === 'practice') {
+    const p = save.practice[inst.type] || (save.practice[inst.type] = { n: 0, sum: 0, best: 0 });
+    p.n++; p.sum += score; p.best = Math.max(p.best, score); persist();
+  }
+  setPhase('reveal');
+  $('vTier').textContent = tier(score); $('vDetail').textContent = detail; el.vScore.textContent = reduced ? score : 0;
+  const tol = inst.tol || def.tol, zs = $('vZones');
+  if (inst.unit && tol) { [90, 70, 50].forEach((sc, i) => { zs.children[i].textContent = `${sc}${i ? '' : ' points'} within ${inst.unit(errFor(sc, tol))}`; }); zs.hidden = false; }
+  if (isExam()) { const s1 = sightParts(totalOf(curRec())); $('vGain').textContent = score ? `+${score} points. You now see ${s1.v} ${s1.u}.` : `No points. You still see ${s1.v} ${s1.u}.`; }
+  else if (game.mode === 'warm') $('vGain').textContent = 'Gold marks the truth. Coral is your miss.';
+  $('live').textContent = `${score} points. ${tier(score)}. ${detail}`;
+  sfx.lock(); sfx.reveal(score);
+  setMood(moodOf(score));
+  el.primary.focus({ preventScroll: true });
+}
+function finishDaily(rec) {
+  rec.done = true;
+  const today = todayNo();
+  if (!rec.late) {
+    const st = save.stats, total = totalOf(rec);
+    st.played++; st.sum += total; st.best = Math.max(st.best, total);
+    st.streak = st.last === game.day - 1 ? st.streak + 1 : 1; st.max = Math.max(st.max, st.streak); st.last = game.day;
+  }
+  for (const k of Object.keys(save.days)) if (+k < today - 45) delete save.days[k];
+}
+function finishFree(rec) {
+  rec.done = true;
+  const f = save.free || (save.free = { n: 0, sum: 0, best: 0 }), total = totalOf(rec);
+  f.n++; f.sum += total; f.best = Math.max(f.best, total);
+}
+function next() {
+  if (game.mode === 'warm') { save.warm = true; persist(); const go = game.after; game.after = null; go(); return; }
+  if (game.mode === 'practice') { openRound(false); return; }
+  if (game.idx < 4) { game.idx++; openRound(true); } else { viewDay = game.day; viewRec = curRec(); viewFree = game.mode === 'free'; show('result'); sfx.result(); }
+}
+function stopTiming(now) { if (game.phase !== 'play' || now < guardUntil) return; game.inst.input = (now - game.t0) / 1000; lock(false); }
+function holdStart() { if (game.phase !== 'play' || game.inst.def.kind !== 'hold' || game.holdT || performance.now() < guardUntil) return; game.holdT = performance.now(); game.inst.holding = true; el.duo.hidden = true; buzz(6); }
+function holdEnd() { if (!game.holdT || game.phase !== 'play') return; game.inst.input = (performance.now() - game.holdT) / 1000; game.inst.holding = false; lock(false); }
+function primaryAction() {
+  const now = performance.now(); if (now < guardUntil) return;
+  if (game.phase === 'play') { const kind = game.inst.def.kind; if (kind === 'timing') stopTiming(now); else if (kind !== 'hold' && isTouched()) lock(false); }
+  else if (game.phase === 'reveal') next();
+}
+
+/* ---------- input ---------- */
+const touched = () => { if (game.phase !== 'play') return; el.primary.disabled = false; if (game.mode === 'warm') el.hint.textContent = 'Good. Drag anywhere on the chart to nudge your mark. Lock in when it looks right.'; };
+function setPoint(p) { const i = game.inst; i.input = i.constrain ? i.constrain(p) : { x: clamp(p.x, .02, .98), y: clamp(p.y, .02, .98) }; touched(); }
+function setAngle(o) { const i = game.inst; i.input = i.line ? ((o % 180) + 180) % 180 : clamp(o, 0, 180); i.touched = true; touched(); }
+function setLevel(h) { const i = game.inst; i.input = clamp(h, 0, 1); i.touched = true; touched(); }
+function setNumber(n) { const i = game.inst; i.input = clamp(Math.round(n), 1, 160); el.numRange.value = i.input; touched(); }
+const norm = e => { const r = stage.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
+const wrapPi = a => { while (a > Math.PI) a -= TAU; while (a <= -Math.PI) a += TAU; return a; };
+const angAt = p => Math.atan2(p.y - game.inst.V.y, p.x - game.inst.V.x);
+
+stage.addEventListener('pointerdown', e => {
+  if (game.phase !== 'play') return;
+  const inst = game.inst, kind = inst.def.kind;
+  if (kind === 'timing') { e.preventDefault(); stopTiming(performance.now()); return; }
+  if (kind === 'hold') { e.preventDefault(); try { stage.setPointerCapture(e.pointerId); } catch (err) {} holdStart(); return; }
+  if (kind !== 'point' && kind !== 'angle' && kind !== 'level') return;
+  e.preventDefault();
+  try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+  const p = norm(e);
+  drag = { id: e.pointerId, p0: p, moved: false, fresh: false };
+  if (kind === 'point') { if (!inst.input) { setPoint(p); drag.fresh = true; } drag.start = { x: inst.input.x, y: inst.input.y }; }
+  else if (kind === 'angle') { drag.a = angAt(p); drag.start = inst.input; drag.acc = 0; }
+  else drag.start = inst.input;
+});
+stage.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id || game.phase !== 'play') return;
+  const inst = game.inst, kind = inst.def.kind, p = norm(e), dx = p.x - drag.p0.x, dy = p.y - drag.p0.y;
+  if (!drag.moved && Math.hypot(dx, dy) * S < 5) return;
+  drag.moved = true;
+  if (kind === 'point') setPoint({ x: drag.start.x + dx, y: drag.start.y + dy });
+  else if (kind === 'angle') { const a = angAt(p); drag.acc += wrapPi(a - drag.a); drag.a = a; setAngle(drag.start + inst.dir * drag.acc / DEG); }
+  else setLevel(drag.start - dy / inst.H);
+});
+function endDrag(e) {
+  if (game.holdT) { holdEnd(); return; }
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null;
+  if (game.phase !== 'play' || e.type === 'pointercancel' || d.moved || d.fresh) return;
+  const inst = game.inst, kind = inst.def.kind, p = norm(e);
+  if (kind === 'point') setPoint(p);
+  else if (kind === 'angle') { let o = inst.dir * wrapPi(angAt(p) - inst.phi) / DEG; if (!inst.line && o < 0) o = o > -90 ? 0 : 180; setAngle(o); }
+  else setLevel(inst.tapLevel ? inst.tapLevel(p) : (inst.bottom - p.y) / inst.H);
+}
+stage.addEventListener('pointerup', endDrag);
+stage.addEventListener('pointercancel', endDrag);
+
+el.numRange.addEventListener('input', () => { if (game.phase === 'play') setNumber(+el.numRange.value); });
+$('numMinus').addEventListener('click', () => { if (game.phase === 'play') setNumber((game.inst.input == null ? +el.numRange.value : game.inst.input) - 1); });
+$('numPlus').addEventListener('click', () => { if (game.phase === 'play') setNumber((game.inst.input == null ? +el.numRange.value : game.inst.input) + 1); });
+
+function syncColour() {
+  const c = game.inst.input;
+  el.cH.style.setProperty('--track', 'linear-gradient(90deg,' + [0, 60, 120, 180, 240, 300, 360].map(h => `hsl(${h} ${c.s}% ${c.l}%)`).join(',') + ')');
+  el.cS.style.setProperty('--track', `linear-gradient(90deg,hsl(${c.h} 0% ${c.l}%),hsl(${c.h} 100% ${c.l}%))`);
+  el.cL.style.setProperty('--track', `linear-gradient(90deg,hsl(${c.h} ${c.s}% 0%),hsl(${c.h} ${c.s}% 50%),hsl(${c.h} ${c.s}% 100%))`);
+}
+for (const s of [el.cH, el.cS, el.cL]) s.addEventListener('input', () => {
+  if (game.phase !== 'play') return;
+  const i = game.inst; i.input = { h: +el.cH.value, s: +el.cS.value, l: +el.cL.value }; i.touched = true; syncColour(); touched();
+});
+
+el.primary.addEventListener('pointerdown', () => {
+  if (game.phase !== 'play') return;
+  const kind = game.inst.def.kind;
+  if (kind === 'timing') { skipClick = true; stopTiming(performance.now()); }
+  else if (kind === 'hold') { skipClick = true; holdStart(); }
+});
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.primary.addEventListener(ev, () => { if (game.holdT) holdEnd(); });
+el.primary.addEventListener('click', () => { if (skipClick) { skipClick = false; return; } primaryAction(); });
+document.addEventListener('pointerup', () => { if (skipClick) setTimeout(() => { skipClick = false; }, 120); });
+$('goBtn').addEventListener('click', startRound);
+el.back.addEventListener('click', () => show('practice'));
+
+document.addEventListener('keydown', e => {
+  if (current !== 'play' || !game.inst) return;
+  const tag = e.target.tagName, kind = game.inst.def.kind, hit = e.key === ' ' || e.key === 'Enter';
+  if (hit && game.phase === 'play' && kind === 'timing') { e.preventDefault(); if (!e.repeat) { swallowKey = true; stopTiming(performance.now()); } return; }
+  if (hit && game.phase === 'play' && kind === 'hold') { e.preventDefault(); if (!e.repeat) { swallowKey = true; holdStart(); } return; }
+  if (hit) { if (swallowKey || e.repeat) { e.preventDefault(); return; } if (tag === 'BUTTON' || (tag === 'INPUT' && e.key === ' ')) return; e.preventDefault(); if (game.phase === 'brief') startRound(); else primaryAction(); return; }
+  if (game.phase !== 'play' || tag === 'INPUT') return;
+  const dx = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, dy = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+  if (!dx && !dy) return;
+  e.preventDefault();
+  const m = e.shiftKey ? 5 : 1, inst = game.inst;
+  if (kind === 'point') { const p = inst.input || { x: .5, y: .5 }; setPoint({ x: p.x + dx * .0025 * m, y: p.y + dy * .0025 * m }); }
+  else if (kind === 'angle') setAngle(inst.input + (dx - dy) * .25 * m);
+  else if (kind === 'level') setLevel(inst.input - dy * .004 * m);
+  else if (kind === 'number') setNumber((inst.input == null ? +el.numRange.value : inst.input) + (dx - dy) * m);
+});
+document.addEventListener('keyup', e => {
+  if (e.key !== ' ' && e.key !== 'Enter') return;
+  if (game.holdT) holdEnd();
+  if (swallowKey) { e.preventDefault(); swallowKey = false; }
+});
+
+/* ---------- loop ---------- */
+function frame(now) {
+  if (current === 'play' && game.inst && S) {
+    const inst = game.inst, def = inst.def;
+    if (game.phase === 'stim') {
+      const t = now - game.t0, sm = inst.stim || def.stim;
+      el.duoBar.style.transform = `scaleX(${clamp(1 - t / (inst.stimShow || sm), 0, 1)})`;
+      if (t >= sm) enterPlay(now);
+    } else if (game.phase === 'play') {
+      if (def.kind === 'timing') { if ((now - game.t0) / 1000 >= inst.limit) lock(true); }
+      else if (game.holdT) { if ((now - game.holdT) / 1000 >= inst.limit) holdEnd(); }
+      else if (game.deadline) {
+        const left = (game.deadline - now) / (def.clock * 1000), secs = Math.max(0, Math.ceil(left * def.clock));
+        el.duoBar.style.transform = `scaleX(${clamp(left, 0, 1)})`;
+        if (secs !== lastSecs) { lastSecs = secs; el.duo.classList.toggle('low', secs <= 5); if (!el.verdict.hidden) { el.vScore.textContent = secs; el.vScore.classList.toggle('low', secs <= 5); } }
+        if (left <= 0) lock(true);
+      }
+    }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, S, S);
+    if (game.phase === 'brief') {
+      DEMO(demoCtx, 64, inst.type, reduced ? .64 : (now % 2800) / 2800);
+      if (isExam()) {
+        const t = clamp((now - journey.t0) / 1600, 0, 1), e = reduced ? 1 : t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, p = lerp(journey.from, journey.to, e);
+        drawScene(g, S, S, p, now, { eyeTop: eyeTopOf('briefEye'), aim: .52, fade: .34 });
+        const key = Math.round(p * 8);
+        if (key !== readKey) { readKey = key; const s = sightParts(p); $('readV').textContent = s.v; $('readN').textContent = `${s.u}, ${s.exact && !s.i ? STOPS[0].name : whereText(s)}`; }
+      }
+    } else if (game.phase !== 'idle') {
+      const k = game.phase === 'reveal' ? (reduced ? 1 : ease(clamp((now - game.revealAt) / 750, 0, 1))) : 0;
+      inst.draw(game.phase, k, Math.max(0, (now - game.t0) / 1000));
+      if (game.phase === 'reveal' && game.res) { if (inst.zone && game.res.answered) drawZone(inst.zone(), inst.tol || def.tol, k); el.vScore.textContent = Math.round(game.res.score * k); }
+    }
+  } else if (current === 'home' && hero.w) {
+    drawScene(hero.c, hero.w, hero.h, reduced ? 262 : 262 + 60 * Math.sin(now / 5600), now, { eyeTop: eyeTopOf('heroEye'), aim: .4, fade: .02, bare: true });
+  } else if (current === 'result' && resS.w && resAnim) {
+    const t = resAnim.dur ? clamp((now - resAnim.t0) / resAnim.dur, 0, 1) : 1, p = resAnim.to * ease(t);
+    drawScene(resS.c, resS.w, resS.h, p, now, { eyeTop: eyeTopOf('resEye'), aim: .46, fade: .03 });
+    const key = t >= 1 ? -2 : Math.round(p * 8);
+    if (key !== resAnim.key) { resAnim.key = key; setDist(sightParts(t >= 1 ? resAnim.to : p)); if (t >= 1) $('resHead').classList.remove('rolling'); }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- screens ---------- */
+function statsHTML() {
+  const st = save.stats;
+  return [['Exams', st.played], ['Streak', streakNow()], ['Best', st.best], ['Average', st.played ? Math.round(st.sum / st.played) : 0]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+}
+function renderHome() {
+  const day = todayNo(), rec = save.days[day], btn = $('startBtn'), note = $('homeToday');
+  if (rec && rec.done) { const s = sightParts(totalOf(rec)); btn.textContent = 'See how far you saw'; note.hidden = false; note.textContent = `Exam No. ${day} is done. You saw ${s.v} ${s.u}, ${whereText(s)}.`; }
+  else if (rec && rec.rounds.length) { const s = sightParts(totalOf(rec)); btn.textContent = `Continue exam No. ${day}`; note.hidden = false; note.textContent = `You are on test ${rec.rounds.length + 1} of 5 and can see ${s.v} ${s.u} so far.`; }
+  else { btn.textContent = `Begin exam No. ${day}`; note.hidden = true; }
+  $('homeNext').hidden = !(rec && rec.done); $('archiveBtn').hidden = day < 2;
+  tickClock();
+}
+function setDist(s) { $('resV').textContent = s.v; $('resU').textContent = `${s.u}, ${s.exact && !s.i ? STOPS[0].name : whereText(s)}`; $('resDist').classList.toggle('long', s.v.length > 7); }
+function renderResult() {
+  const rec = viewRec; if (!rec) { show('home'); return; }
+  const total = totalOf(rec), s = sightParts(total), nx = STOPS[s.i + 1];
+  const f = save.free;
+  $('resTitle').textContent = viewFree ? 'Practice exam. This time you saw' : rec.late ? `Exam No. ${viewDay}, from the archive. You saw` : `Exam No. ${viewDay}. Today you saw`;
+  $('resDist').setAttribute('aria-label', `${s.v} ${s.u}, ${whereText(s)}`);
+  $('resSay').textContent = STOPS[s.i].fact;
+  $('resLine').textContent = `${total} of 500 points.` + (nx ? ` Next stop: ${nx.name}, from ${nx.at} points.` : ' There is nothing farther to see.') + (viewFree && f ? ` Practice exams so far: ${f.n}, best ${f.best}, average ${Math.round(f.sum / f.n)}.` : '');
+  resAnim = { to: total, t0: performance.now() + 350, dur: reduced ? 0 : 900 + total * 4.4, key: -1 };
+  setDist(sightParts(reduced ? total : 0)); $('resHead').classList.toggle('rolling', !reduced);
+  $('recap').innerHTML = rec.rounds.map(r => `<li><b>${CH[r.type].name}</b><p>${r.detail}</p><span class="pts">${r.score}</span></li>`).join('');
+  $('ladder').innerHTML = STOPS.map((st, j) => `<li class="${j <= s.i ? 'got' : j === s.i + 1 ? 'nxt' : ''}"><b>${cap(st.name)}</b><span>${st.v} ${st.u}</span><i>${st.at}</i></li>`).join('');
+  $('resStats').innerHTML = statsHTML();
+  $('copyBtn').textContent = 'Copy result'; $('copyBox').hidden = true;
+  $('copyBtn').hidden = viewFree; $('againBtn').hidden = !viewFree; $('resPractice').textContent = viewFree ? 'Back to start' : 'Practice exam';
+  $('resStats').hidden = viewFree; $('resNext').hidden = viewFree;
+  tickClock(); cmpRender();
+}
+function renderArchive() {
+  const today = todayNo(), rows = [];
+  for (let d = today - 1; d >= Math.max(1, today - 30); d--) {
+    const rec = save.days[d], date = new Date(EPOCH + (d - 1) * 864e5).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    let state = 'Play';
+    if (rec && rec.done) { const s = sightParts(totalOf(rec)); state = `${s.v} ${s.u}`; } else if (rec && rec.rounds.length) state = 'Continue';
+    rows.push(`<li><button type="button" class="arch-row${rec && rec.done ? ' done' : ''}" data-day="${d}"><b>No. ${d}</b><span>${date}</span><i>${state}</i></button></li>`);
+  }
+  $('archList').innerHTML = rows.join('') || '<li class="arch-empty">Nothing here yet. Each exam moves to the archive the day after.</li>';
+}
+const SND_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const SND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+function renderPrefs() {
+  const st = save.settings, b = $('soundBtn');
+  b.innerHTML = st.sound ? SND_ON : SND_OFF; b.setAttribute('aria-pressed', String(st.sound)); b.setAttribute('aria-label', st.sound ? 'Sound is on' : 'Sound is off');
+  $('prefColour').checked = st.noColour; $('prefCompare').checked = st.compare; $('prefCompareRow').hidden = !cmp.api;
+}
+
+/* ---------- comparing with other players ----------
+   Inside Claude the page uses Claude's shared storage. On a website of its own it talks to a small Supabase
+   database, if one is entered here (the SQL for it is in backend/supabase.sql). With neither, the feature
+   stays hidden. The key is the project's publishable key, which is made to be public. */
+const BACKEND = { url: 'https://whjwvhugzkgmtlcdmbnj.supabase.co', key: 'sb_publishable_J_kKDaNc8kLL8CBXTfrgfQ_-w_OJBUd' };
+const cmp = { api: null, busy: false };
+function claudeApi(db, uid) {
+  return {
+    async send(day, total, scores) { if (!uid) return false; await db.doc('results/' + uid).set({ day, total, scores }); return true; },
+    async others(day) { const snap = await db.collection('results').where('day', '==', day).limit(500).get(); return snap.docs.filter(d => d.id !== uid).map(d => (d.data() || {}).total); },
+    async forget() { if (uid) await db.doc('results/' + uid).delete(); }
+  };
+}
+function siteApi(url, key) {
+  const head = { apikey: key, 'Content-Type': 'application/json' }; if (/^eyJ/.test(key)) head.Authorization = 'Bearer ' + key;
+  const call = async (fn, body) => { const r = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: head, body: JSON.stringify(body) }); if (!r.ok) throw new Error('backend ' + r.status); return r.status === 204 ? null : r.json().catch(() => null); };
+  const newId = () => { try { return crypto.randomUUID(); } catch (e) { const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; const h = [...b].map(x => x.toString(16).padStart(2, '0')).join(''); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`; } };
+  return {
+    /* each browser gets a random id of its own; it is never shown to anyone and only keeps results apart */
+    async send(day, total, scores) { if (!save.pid) { save.pid = newId(); persist(); } await call('submit_result', { p: save.pid, d: day, t: total, s: scores }); return true; },
+    /* the list holds everyone's totals, so once mine has been sent, one entry equal to it is my own */
+    async others(day, mine, sent) { const rows = await call('day_totals', { d: day }), list = (Array.isArray(rows) ? rows : []).map(r => r && typeof r === 'object' ? r.total : r); if (sent) { const i = list.indexOf(mine); if (i >= 0) list.splice(i, 1); } return list; },
+    async forget() { if (save.pid) await call('forget_player', { p: save.pid }); }
+  };
+}
+async function cmpInit() {
+  try {
+    if (window.claude && window.claude.use) {
+      const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+      if (db) cmp.api = claudeApi(db, user ? await user.id() : null);
+    } else if (BACKEND.url && BACKEND.key) cmp.api = siteApi(BACKEND.url.replace(/\/+$/, ''), BACKEND.key);
+    if (cmp.api) { renderPrefs(); if (current === 'result') cmpRender(); }
+  } catch (e) {}
+}
+async function cmpRender() {
+  const box = $('cmpBox'), rec = viewRec, on = save.settings.compare;
+  const shown = !!(cmp.api && rec && rec.done && !viewFree && !rec.late && viewDay === todayNo());
+  box.hidden = !shown; if (!shown) return;
+  $('cmpBtn').hidden = on; $('cmpNote').hidden = on; $('cmpStrip').hidden = true; $('cmpAxis').hidden = true;
+  if (!on) { $('cmpText').textContent = 'How far did the other players see today?'; return; }
+  if (cmp.busy) return; cmp.busy = true;
+  $('cmpText').textContent = 'Looking up the other results.';
+  const mine = totalOf(rec), day = viewDay, fail = 'The other results cannot be reached right now.';
+  const timer = setTimeout(() => { if (cmp.busy) $('cmpText').textContent = fail; }, 10000);
+  try {
+    if (!rec.sent) { try { if (await cmp.api.send(day, mine, Object.fromEntries(rec.rounds.map(r => [r.type, r.score])))) { rec.sent = true; persist(); } } catch (e) {} }
+    const others = (await cmp.api.others(day, mine, !!rec.sent)).filter(v => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 500);
+    clearTimeout(timer);
+    if (viewRec === rec) {
+      const n = others.length, below = others.filter(v => v < mine).length;
+      $('cmpText').textContent = !n ? 'You are the first player today. Look again later.' : n === 1 ? (below ? 'You saw farther than the one other player today.' : 'The one other player today saw at least as far as you.') : `You saw farther than ${below} of ${n} other players today.`;
+      const strip = $('cmpStrip'); strip.textContent = '';
+      const dot = (v, me) => { const i = document.createElement('i'); if (me) i.className = 'me'; i.style.left = (v / 5).toFixed(1) + '%'; strip.appendChild(i); };
+      others.forEach(v => dot(v, false)); dot(mine, true);
+      strip.hidden = false; $('cmpAxis').hidden = false;
+    }
+  } catch (e) { clearTimeout(timer); $('cmpText').textContent = fail; }
+  cmp.busy = false;
+}
+
+
+function renderMenu() {
+  $('menu').innerHTML = ORDER.map(t => { const d = CH[t], p = save.practice[t]; return `<button type="button" class="tile" data-type="${t}">${ICON[t]}<span class="tile-text"><b>${d.name}</b><span>${d.blurb}</span></span><span class="tile-best">${p ? `Best ${p.best}<br>Average ${Math.round(p.sum / p.n)}` : ''}</span></button>`; }).join('');
+}
+function shareText() {
+  const rec = viewRec, total = totalOf(rec), s = sightParts(total);
+  let t = `Eyeball No. ${viewDay}\n👁 I saw ${s.v} ${s.u}, ${whereText(s)}\n${total}/500 ` + rec.rounds.map(r => r.score >= 85 ? '🟩' : r.score >= 65 ? '🟨' : r.score >= 40 ? '🟧' : '🟥').join('');
+  try { if (window.top === window.self && /^https?:$/.test(location.protocol)) t += `\n${location.origin}${location.pathname}`; } catch (e) {}
+  return t;
+}
+$('copyBtn').addEventListener('click', async () => {
+  const t = shareText(), btn = $('copyBtn');
+  try { await navigator.clipboard.writeText(t); btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy result'; }, 1800); }
+  catch (e) { const box = $('copyBox'); box.value = t; box.hidden = false; box.focus(); box.select(); btn.textContent = 'Select and copy below'; }
+});
+function tickClock() {
+  const d = new Date(), ms = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d, h = Math.floor(ms / 36e5), m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
+  const t = [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+  $('homeCountdown').textContent = t; $('resCountdown').textContent = t;
+}
+let shownDay = 0;
+setInterval(() => { tickClock(); const day = todayNo(); if (day !== shownDay) { shownDay = day; if (current === 'home') renderHome(); } }, 1000);
+
+$('brand').addEventListener('click', () => show('home'));
+$('startBtn').addEventListener('click', startDaily);
+$('practiceBtn').addEventListener('click', startFree);
+$('singleBtn').addEventListener('click', () => show('practice'));
+$('freeBtn').addEventListener('click', startFree);
+$('againBtn').addEventListener('click', startFree);
+$('resPractice').addEventListener('click', () => { if (viewFree) show('home'); else startFree(); });
+$('howBtn').addEventListener('click', () => { const l = $('howList'); l.hidden = !l.hidden; $('howBtn').setAttribute('aria-expanded', String(!l.hidden)); });
+$('archiveBtn').addEventListener('click', () => show('archive'));
+$('archBack').addEventListener('click', () => show('home'));
+$('archList').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) startDaily(+b.dataset.day); });
+$('soundBtn').addEventListener('click', () => { save.settings.sound = !save.settings.sound; persist(); renderPrefs(); if (save.settings.sound) sfx.start(); });
+$('prefColour').addEventListener('change', e => { save.settings.noColour = e.target.checked; persist(); });
+$('prefCompare').addEventListener('change', e => { save.settings.compare = e.target.checked; persist(); if (!e.target.checked) { for (const r of Object.values(save.days)) delete r.sent; persist(); if (cmp.api) cmp.api.forget().catch(() => {}); } });
+$('cmpBtn').addEventListener('click', () => { save.settings.compare = true; persist(); renderPrefs(); cmpRender(); });
+$('menu').addEventListener('click', e => { const b = e.target.closest('[data-type]'); if (b) startPractice(b.dataset.type); });
+
+/* ---------- mascots: one in the header that watches the pointer, one in each sky that looks up ---------- */
+$('brandEye').innerHTML = mascotSVG('track');
+for (const id of ['heroEye', 'briefEye', 'resEye']) $(id).innerHTML = mascotSVG('up');
+document.addEventListener('pointermove', e => {
+  for (const m of document.querySelectorAll('.mascot.track')) {
+    const r = m.getBoundingClientRect(); if (!r.width) continue;
+    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 140) * 22;
+    m.style.setProperty('--lx', (dx / d * k).toFixed(1) + 'px'); m.style.setProperty('--ly', (dy / d * k).toFixed(1) + 'px');
+  }
+}, { passive: true });
+(function blink() {
+  if (!reduced) { const all = document.querySelectorAll('.mascot'); all.forEach(m => m.classList.add('blink')); setTimeout(() => all.forEach(m => m.classList.remove('blink')), 140); }
+  setTimeout(blink, 2600 + Math.random() * 3600);
+})();
+
+/* ---------- the page's own night sky: two star tiles of different sizes, so the repeat never lines up ---------- */
+function starTile(seed, size, n) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = size * 2; const c = cv.getContext('2d'), d = dice(seed); c.scale(2, 2);
+  for (let i = 0; i < n; i++) { c.globalAlpha = d.f(.22, .9); c.fillStyle = d.chance(.16) ? '#BFD0FF' : d.chance(.16) ? '#FFE2B8' : '#F2ECDD'; c.beginPath(); c.arc(d.f(0, size), d.f(0, size), d.chance(.07) ? d.f(1, 1.5) : d.f(.3, .95), 0, TAU); c.fill(); }
+  return `url(${cv.toDataURL()}) 0 0/${size}px ${size}px`;
+}
+try { const bd = $('backdrop'); bd.style.setProperty('--stars-a', starTile('eyeball-sky-a', 520, 150)); bd.style.setProperty('--stars-b', starTile('eyeball-sky-b', 370, 54)); } catch (e) {}
+if (document.fonts && document.fonts.load) { document.fonts.load('italic 500 16px Fraunces'); document.fonts.load('500 16px "Hanken Grotesk"'); }
+
+/* ---------- boot ---------- */
+new ResizeObserver(fit).observe(wrap);
+new ResizeObserver(() => { panelH = $('briefPanel').offsetHeight; el.brief.style.setProperty('--panel', panelH + 'px'); }).observe($('briefPanel'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readTokens);
+new MutationObserver(readTokens).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+function start(data) {
+  save = data && data.save && data.save.v === 1 ? upgrade(data.save) : load();
+  shownDay = todayNo(); readTokens(); renderPrefs(); show('home'); requestAnimationFrame(frame); cmpInit();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ save }));
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
+
+if (navigator.webdriver) window.__eb = { game, CH, ORDER, STOPS, lineup, points, dice, todayNo, sightParts, whereText, getSave: () => save, startPractice, startFree, startDaily, setLevel, errFor, cmp };
+})();
+</script>
+</body>
+</html>
