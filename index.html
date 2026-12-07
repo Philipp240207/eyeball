@@ -118,7 +118,6 @@ main{flex:1;display:flex;flex-direction:column}
       <button class="btn" id="startBtn" type="button">Begin today's exam</button>
     </div>
     <div class="home-links">
-      <button class="text-btn" id="singleBtn" type="button">Single tests</button>
       <button class="text-btn" id="archiveBtn" type="button" hidden>Archive</button>
       <button class="text-btn" id="howBtn" type="button" aria-expanded="false" aria-controls="howList">How it works</button>
     </div>
@@ -130,7 +129,7 @@ main{flex:1;display:flex;flex-direction:column}
       <li>Every point sends your line of sight farther out: past the Moon and Saturn, up to the Andromeda Galaxy at 500 points.</li>
       <li>Most tests run on a 20-second clock that starts with your first touch, so leave the ruler in the drawer.</li>
       <li>After each test, the gold glow shows how close you had to be: the bright core is 90 points, the middle band 70, the outer edge 50.</li>
-      <li>There is one exam a day. Under Single tests you can practise one kind of test at a time, and it never touches your result or your streak.</li>
+      <li>There is one exam a day, and every test in it can be taken once. If you leave a test that is already running, its clock keeps going.</li>
     </ul>
     <label class="pref"><input type="checkbox" id="prefColour"><span>Swap the Colour test for another one. For players who are colour-blind.</span></label>
     <label class="pref" id="prefCompareRow" hidden><input type="checkbox" id="prefCompare"><span>Share my daily points, without my name, to compare with other players.</span></label>
@@ -282,7 +281,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     </div>
     <p class="vh" id="live" aria-live="polite"></p>
     <button class="btn" id="primary" type="button" hidden>Lock in</button>
-    <button class="text-btn" id="backBtn" type="button" hidden>Back to the practice list</button>
   </div>
 </section>
 
@@ -362,25 +360,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <dl class="stats" id="resStats"></dl>
     <p class="next" id="resNext">Next exam in <span id="resCountdown"></span></p>
   </div>
-</section>
-
-<style>
-.practice{display:grid;gap:14px;align-content:start;padding-top:8px}
-.practice h2{font:400 clamp(48px,13vw,84px)/.92 var(--display);letter-spacing:-.035em}
-.practice>p{color:var(--muted);max-width:32em}
-.menu{display:grid;margin-top:6px;border-top:1px solid var(--hair)}
-.tile{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:16px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);padding:15px 4px;transition:background .15s ease}
-.tile:hover{background:rgba(242,236,221,.045)}
-.tile svg{width:28px;height:28px;fill:none;stroke:var(--gold);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.tile b{display:block;font:400 22px/1.1 var(--display);letter-spacing:-.01em}
-.tile-text span{display:block;font-size:14px;line-height:1.35;color:var(--muted);margin-top:2px}
-.tile-best{font-size:13px;line-height:1.4;color:var(--faint);text-align:right;font-variant-numeric:tabular-nums}
-@media (min-width:760px){.menu{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;border-top:0}.tile{border-top:1px solid var(--hair);border-bottom:0}}
-</style>
-<section id="practice" class="screen practice" hidden>
-  <h2>Practice</h2>
-  <p>Pick one kind of test and repeat it as often as you like. Practice never touches your daily result or your streak.</p>
-  <div class="menu" id="menu"></div>
 </section>
 
 <style>
@@ -998,24 +977,6 @@ const HINTS = {
   number: 'Slide to your estimate. The buttons move it by one.',
   colour: 'Mix until it matches what you remember.'
 };
-const ICON = {
-  split: '<svg viewBox="0 0 28 28"><path d="M3 21 25 7M9.7 12l4.2 6.8"/><circle cx="3" cy="21" r="1.6" fill="currentColor"/></svg>',
-  angle: '<svg viewBox="0 0 28 28"><path d="M4 23h20M4 23 19 6"/><path d="M13 23a9 9 0 0 0-3-6.8"/></svg>',
-  centre: '<svg viewBox="0 0 28 28"><path d="M4 21A12 12 0 0 1 21 4"/><circle cx="17" cy="17" r="1.6" fill="currentColor"/></svg>',
-  corner: '<svg viewBox="0 0 28 28"><path d="M5 22 10 7h14"/><circle cx="19" cy="22" r="2.6" stroke-dasharray="2 2.4"/></svg>',
-  crossing: '<svg viewBox="0 0 28 28"><path d="M3 24l8-8M26 24l-6-7"/><circle cx="15.5" cy="11.5" r="2.6" stroke-dasharray="2 2.4"/></svg>',
-  fill: '<svg viewBox="0 0 28 28"><path d="M14 4 25 24H3z"/><path d="M6.3 18h15.4L25 24H3z" fill="currentColor"/></svg>',
-  count: '<svg viewBox="0 0 28 28" fill="currentColor" stroke="none"><circle cx="7" cy="8" r="2"/><circle cx="16" cy="6" r="2"/><circle cx="22" cy="12" r="2"/><circle cx="11" cy="15" r="2"/><circle cx="19" cy="20" r="2"/><circle cx="7" cy="22" r="2"/></svg>',
-  clock: '<svg viewBox="0 0 28 28"><circle cx="14" cy="16" r="9"/><path d="M14 16v-5M11 3h6"/></svg>',
-  colour: '<svg viewBox="0 0 28 28"><path d="M5 5h9v18H5z" fill="currentColor"/><rect x="5" y="5" width="18" height="18"/></svg>',
-  tunnel: '<svg viewBox="0 0 28 28"><circle cx="6" cy="14" r="3" fill="currentColor"/><path d="M13 7h12v14H13z" fill="currentColor" stroke="none" opacity=".3"/><path d="M13 7v14M21 4v20"/></svg>',
-  level: '<svg viewBox="0 0 28 28"><rect x="6.5" y="6.5" width="15" height="15" transform="rotate(14 14 14)" opacity=".55"/><path d="M4 14h20" stroke="currentColor"/></svg>',
-  halve: '<svg viewBox="0 0 28 28"><path d="M4 23h20M4 23 15 5"/><path d="M4 23 23 9" stroke="currentColor" stroke-dasharray="2 2.6"/></svg>',
-  match: '<svg viewBox="0 0 28 28"><rect x="3" y="9" width="10" height="10"/><circle cx="20.5" cy="14" r="5.5" stroke="currentColor"/></svg>',
-  landing: '<svg viewBox="0 0 28 28"><path d="M3 23h22"/><path d="M5 23C8 9 13 5 16 9"/><circle cx="22" cy="23" r="2.4" stroke="currentColor" stroke-dasharray="2 2.2"/></svg>',
-  recall: '<svg viewBox="0 0 28 28"><circle cx="7" cy="8" r="1.8" fill="currentColor" stroke="none"/><circle cx="21" cy="7" r="1.8" fill="currentColor" stroke="none"/><circle cx="16" cy="21" r="2.8" stroke-dasharray="2 2.4"/></svg>',
-  hold: '<svg viewBox="0 0 28 28"><circle cx="14" cy="10" r="5" fill="currentColor" stroke="none"/><path d="M5 22h18" opacity=".5"/><path d="M5 22h11" stroke-width="3"/></svg>'
-};
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ---------- the journey: points become how far the eye can see ----------
@@ -1247,15 +1208,28 @@ const streakNow = () => save.stats.last >= todayNo() - 1 ? save.stats.streak : 0
 const hero = surface('heroCanvas'), resS = surface('resCanvas');
 
 /* ---------- game state ---------- */
-const game = { mode: null, day: 0, idx: 0, types: [], inst: null, phase: 'idle', t0: 0, deadline: 0, revealAt: 0, res: null, holdT: 0, after: null, grace: 0, readyUntil: 0, afterReady: '' };
+const game = { mode: null, day: 0, idx: 0, types: [], inst: null, phase: 'idle', t0: 0, deadline: 0, revealAt: 0, res: null, holdT: 0, after: null, grace: 0, readyUntil: 0, afterReady: '', skipped: false };
 /* READY: the pause before anything flashes up or starts moving. GRACE: how long a chart may be studied before its clock starts by itself. */
 const READY = 1400, GRACE = 8000;
+/* Once only. From the moment a test shows its puzzle it is marked as running in the save, with the time it began.
+   Reloading the page then brings it back with whatever time is left, never with a fresh start; a test that was
+   moving (Clock, Tunnel) or whose time is used up scores 0. */
+const budgetOf = (def, inst) => { const stim = inst.stim || def.stim || 0, spatial = def.kind === 'point' || def.kind === 'angle' || def.kind === 'level'; return stim + (spatial && !stim ? GRACE : 0) + (def.clock || 0) * 1000 + (def.kind === 'hold' ? inst.limit * 1000 : 0) + 1500; };
+function markLive() { if (!isExam()) return; const rec = curRec(); if (!rec.live || rec.live.i !== game.idx) { rec.live = { i: game.idx, at: Date.now() }; persist(); } }
+function markClock() { if (!isExam()) return; const l = curRec().live; if (l && l.i === game.idx && !l.clk) { l.clk = Date.now(); persist(); } }
+function timeLeft(def, inst, live) { const now = Date.now(); return live.clk ? def.clock * 1000 - (now - live.clk) : Math.min(live.at + budgetOf(def, inst) - now, def.clock * 1000); }
+function forfeit(detail) {
+  const rec = curRec(); rec.rounds[game.idx] = { type: game.inst.type, score: 0, detail }; delete rec.live;
+  if (game.idx === 4 && !rec.done) finishDaily(rec);
+  persist();
+  if (game.idx < 4) { game.skipped = true; game.idx++; openRound(false); } else { viewDay = game.day; viewRec = rec; show('result'); }
+}
 let current = 'home', viewDay = 0, viewRec = null, guardUntil = 0, swallowKey = false, skipClick = false, drag = null, lastSecs = -1, panelH = 0, readKey = -1, resAnim = null;
 const journey = { from: 0, to: 0, t0: 0 };
 /* Three modes: 'daily' is an exam (today's, or one from the archive), 'practice' repeats one test, 'warm' is the first-run warm-up. */
 const isExam = () => game.mode === 'daily';
 const curRec = () => save.days[game.day];
-const el = { play: $('play'), strip: $('strip'), prompt: $('prompt'), duo: $('duo'), duoBar: $('duo').firstElementChild, brief: $('brief'), ctlNumber: $('ctlNumber'), ctlColour: $('ctlColour'), zone: $('zone'), verdict: $('verdict'), vScore: $('vScore'), hint: $('hint'), primary: $('primary'), back: $('backBtn'), numRange: $('numRange'), cH: $('cH'), cS: $('cS'), cL: $('cL') };
+const el = { play: $('play'), strip: $('strip'), prompt: $('prompt'), duo: $('duo'), duoBar: $('duo').firstElementChild, brief: $('brief'), ctlNumber: $('ctlNumber'), ctlColour: $('ctlColour'), zone: $('zone'), verdict: $('verdict'), vScore: $('vScore'), hint: $('hint'), primary: $('primary'), numRange: $('numRange'), cH: $('cH'), cS: $('cS'), cL: $('cL') };
 
 /* ---------- sound and haptics: tiny synthesised tones, never during a timing test ---------- */
 let actx = null;
@@ -1278,11 +1252,10 @@ const sfx = {
 
 function show(name) {
   current = name;
-  for (const id of ['home', 'play', 'result', 'practice', 'archive']) $(id).hidden = id !== name;
+  for (const id of ['home', 'play', 'result', 'archive']) $(id).hidden = id !== name;
   if (name !== 'play') { game.phase = 'idle'; game.inst = null; game.holdT = 0; setMood(''); }
   if (name === 'home') renderHome();
   if (name === 'result') renderResult();
-  if (name === 'practice') renderMenu();
   if (name === 'archive') renderArchive();
   const modeNote = { daily: `Exam No. ${game.day}`, warm: 'Warm-up', practice: 'Practice' };
   $('barNote').textContent = name === 'play' ? modeNote[game.mode] : name === 'home' || name === 'result' ? (streakNow() > 1 ? `${streakNow()}-day streak` : '') : '';
@@ -1303,6 +1276,7 @@ function startDaily(d) {
   game.mode = 'daily'; game.day = day; game.types = rec.types || lineup(day); game.idx = rec.rounds.length;
   show('play'); openRound(false);
 }
+/* Not reachable from the page. The automated tests use it to run one kind of test on its own. */
 function startPractice(type) { game.mode = 'practice'; game.types = [type]; game.idx = 0; show('play'); openRound(false); }
 /* One unscored round for first-time players, then on to whatever they asked for. */
 function startWarm(after) { game.mode = 'warm'; game.after = after; game.types = ['split']; game.idx = 0; show('play'); openRound(false); }
@@ -1324,6 +1298,9 @@ function openRound(travel) {
   const inst = def.make(dice(seed), warm ? { warm: true } : null); inst.def = def; inst.type = type;
   if (warm) { inst.noClock = true; inst.coach = 'Tap the line where you think its middle is.'; }
   game.inst = inst; game.res = null; drag = null; game.holdT = 0; game.grace = 0;
+  const live = exam && curRec().live && curRec().live.i === game.idx ? curRec().live : null;
+  if (live && (def.kind === 'timing' || def.kind === 'hold' || timeLeft(def, inst, live) <= 0)) { forfeit(def.kind === 'timing' || def.kind === 'hold' ? 'You left this test while it was running, so it scores 0.' : 'You left this test and its time ran out, so it scores 0.'); return; }
+  inst.resumed = !!live;
   const seen = exam && def.stim && curRec().seen[game.idx];
   inst.seen = !!seen;
   el.play.classList.toggle('wide-dock', def.kind === 'colour');
@@ -1331,7 +1308,8 @@ function openRound(travel) {
   el.brief.classList.toggle('plain', !exam);
   $('briefNo').textContent = exam ? `Test ${game.idx + 1} of 5` : warm ? 'Warm-up' : 'Practice';
   $('briefName').textContent = warm ? 'One to try' : def.name;
-  $('briefNote').textContent = warm ? 'This round does not count. It only shows you how a test works.' : seen ? 'You have already seen it, so you go straight to your answer.' : def.kind === 'timing' ? 'One tap decides it.' : def.note || `${def.clock} seconds. The clock starts with your first touch.`;
+  $('briefNote').textContent = (game.skipped ? 'The test before this one was left unfinished and scores 0. ' : '') + (warm ? 'This round does not count. It only shows you how a test works.' : inst.resumed ? 'You already started this test and its clock kept running, so answer right away.' : seen ? 'You have already seen it, so you go straight to your answer.' : def.kind === 'timing' ? 'One tap decides it.' : def.note || `${def.clock} seconds. The clock starts with your first touch.`);
+  game.skipped = false;
   $('howSteps').innerHTML = def.how.map(t => `<li>${t}</li>`).join('');
   stage.setAttribute('aria-label', `${def.name} test. ${inst.prompt}`);
   if (exam) {
@@ -1363,7 +1341,7 @@ function setPhase(ph) {
   el.hint.textContent = ph === 'ready' ? 'Get ready.' : ph === 'stim' ? def.stimHint || (kind === 'number' ? 'Watch closely.' : 'Memorise it.') : play ? inst.coach || def.hint || HINTS[kind] || '' : '';
   el.primary.hidden = ph === 'stim' || ph === 'ready';
   el.primary.classList.toggle('huge', play && tap);
-  if (ph === 'brief') { el.primary.disabled = false; el.primary.textContent = inst.seen ? 'Answer' : game.mode === 'warm' ? 'Try it' : def.go || 'Start'; }
+  if (ph === 'brief') { el.primary.disabled = false; el.primary.textContent = inst.resumed ? 'Continue' : inst.seen ? 'Answer' : game.mode === 'warm' ? 'Try it' : def.go || 'Start'; }
   if (play) {
     if (kind === 'timing') el.primary.innerHTML = `${def.stop}<small>or tap the chart, or press space</small>`;
     else if (kind === 'hold') el.primary.innerHTML = 'Hold<small>press and hold here, on the chart, or with space</small>';
@@ -1373,7 +1351,6 @@ function setPhase(ph) {
   if (ph === 'reveal') { el.primary.disabled = false; el.primary.textContent = game.mode === 'warm' ? 'Start the exam' : game.mode === 'practice' ? 'Another one' : game.idx < 4 ? 'Next test' : 'See how far you saw'; }
   el.duo.hidden = !((ph === 'stim' && !inst.noStimBar) || (play && def.clock && !inst.noClock));
   el.duoBar.style.transform = 'scaleX(1)'; el.duo.classList.remove('low');
-  el.back.hidden = !(game.mode === 'practice' && (ph === 'reveal' || ph === 'brief'));
   wrap.classList.toggle('live', play && (spatial || tap));
   wrap.classList.toggle('scene', ph === 'brief' && isExam());
   guardUntil = performance.now() + (ph === 'brief' ? 450 : 350);
@@ -1384,14 +1361,14 @@ function setPhase(ph) {
 function startRound() {
   if (game.phase !== 'brief' || performance.now() < guardUntil) return;
   setMood(''); sfx.start();
-  const inst = game.inst, def = inst.def, now = performance.now(), stim = !!(inst.stim || def.stim) && !inst.seen;
+  const inst = game.inst, def = inst.def, now = performance.now(), stim = !!(inst.stim || def.stim) && !inst.seen && !inst.resumed;
   game.t0 = now;
-  if (stim || def.kind === 'timing') { game.readyUntil = now + READY; game.afterReady = stim ? 'stim' : 'play'; setPhase('ready'); }
+  if (stim || (def.kind === 'timing' && !inst.resumed)) { game.readyUntil = now + READY; game.afterReady = stim ? 'stim' : 'play'; setPhase('ready'); }
   else enterPlay(now);
 }
 function startClock(now) {
   if (!game.grace || game.phase !== 'play') return;
-  const def = game.inst.def; game.grace = 0; game.deadline = now + def.clock * 1000;
+  const def = game.inst.def; game.grace = 0; game.deadline = now + def.clock * 1000; markClock();
   $('vTier').textContent = 'seconds left'; $('vDetail').textContent = def.hint || HINTS[def.kind];
 }
 function drawReady(f) {
@@ -1404,8 +1381,10 @@ function drawReady(f) {
 }
 function enterPlay(now) {
   const inst = game.inst, def = inst.def;
-  const graceful = (def.kind === 'point' || def.kind === 'angle' || def.kind === 'level') && !(inst.stim || def.stim) && !!def.clock && !inst.noClock;
+  const graceful = (def.kind === 'point' || def.kind === 'angle' || def.kind === 'level') && !(inst.stim || def.stim) && !!def.clock && !inst.noClock && !inst.resumed;
   game.t0 = now; game.holdT = 0; game.grace = graceful ? now + GRACE : 0; game.deadline = def.clock && !inst.noClock && !graceful ? now + def.clock * 1000 : 0;
+  if (inst.resumed) game.deadline = now + Math.max(1, timeLeft(def, inst, curRec().live));
+  markLive(); if (game.deadline) markClock();
   if (def.kind === 'number') el.numRange.value = 80;
   if (def.kind === 'colour') { el.cH.value = inst.input.h; el.cS.value = inst.input.s; el.cL.value = inst.input.l; syncColour(); }
   setPhase('play');
@@ -1430,12 +1409,9 @@ function lock(timeout) {
   game.res = { score, detail, answered }; game.revealAt = performance.now(); drag = null; game.holdT = 0; game.grace = 0;
   if (isExam()) {
     const rec = curRec();
-    rec.rounds[game.idx] = { type: inst.type, score, detail };
+    rec.rounds[game.idx] = { type: inst.type, score, detail }; delete rec.live;
     if (game.idx === 4 && !rec.done) finishDaily(rec);
     persist(); renderStrip();
-  } else if (game.mode === 'practice') {
-    const p = save.practice[inst.type] || (save.practice[inst.type] = { n: 0, sum: 0, best: 0 });
-    p.n++; p.sum += score; p.best = Math.max(p.best, score); persist();
   }
   setPhase('reveal');
   $('vTier').textContent = tier(score); $('vDetail').textContent = detail; el.vScore.textContent = reduced ? score : 0;
@@ -1543,7 +1519,6 @@ el.primary.addEventListener('pointerdown', () => {
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.primary.addEventListener(ev, () => { if (game.holdT) holdEnd(); });
 el.primary.addEventListener('click', () => { if (skipClick) { skipClick = false; return; } primaryAction(); });
 document.addEventListener('pointerup', () => { if (skipClick) setTimeout(() => { skipClick = false; }, 120); });
-el.back.addEventListener('click', () => show('practice'));
 
 document.addEventListener('keydown', e => {
   if (current !== 'play' || !game.inst) return;
@@ -1572,7 +1547,7 @@ function frame(now) {
   if (current === 'play' && game.inst && S) {
     const inst = game.inst, def = inst.def;
     if (game.phase === 'ready') {
-      if (now >= game.readyUntil) { if (game.afterReady === 'stim') { if (isExam()) { curRec().seen[game.idx] = true; persist(); } game.t0 = now; setPhase('stim'); } else enterPlay(now); }
+      if (now >= game.readyUntil) { if (game.afterReady === 'stim') { if (isExam()) { curRec().seen[game.idx] = true; markLive(); persist(); } game.t0 = now; setPhase('stim'); } else enterPlay(now); }
     } else if (game.phase === 'stim') {
       const t = now - game.t0, sm = inst.stim || def.stim;
       el.duoBar.style.transform = `scaleX(${clamp(1 - t / (inst.stimShow || sm), 0, 1)})`;
@@ -1723,9 +1698,6 @@ async function cmpRender() {
 }
 
 
-function renderMenu() {
-  $('menu').innerHTML = ORDER.map(t => { const d = CH[t], p = save.practice[t]; return `<button type="button" class="tile" data-type="${t}">${ICON[t]}<span class="tile-text"><b>${d.name}</b><span>${d.blurb}</span></span><span class="tile-best">${p ? `Best ${p.best}<br>Average ${Math.round(p.sum / p.n)}` : ''}</span></button>`; }).join('');
-}
 function shareText() {
   const rec = viewRec, total = totalOf(rec), s = sightParts(total);
   let t = `Eyeball No. ${viewDay}\n👁 I saw ${s.v} ${s.u}, ${whereText(s)}\n${total}/500 ` + rec.rounds.map(r => r.score >= 85 ? '🟩' : r.score >= 65 ? '🟨' : r.score >= 40 ? '🟧' : '🟥').join('');
@@ -1747,7 +1719,6 @@ setInterval(() => { tickClock(); const day = todayNo(); if (day !== shownDay) { 
 
 $('brand').addEventListener('click', () => show('home'));
 $('startBtn').addEventListener('click', startDaily);
-$('singleBtn').addEventListener('click', () => show('practice'));
 $('howBtn').addEventListener('click', () => { const l = $('howList'); l.hidden = !l.hidden; $('howBtn').setAttribute('aria-expanded', String(!l.hidden)); });
 $('archiveBtn').addEventListener('click', () => show('archive'));
 $('archBack').addEventListener('click', () => show('home'));
@@ -1756,7 +1727,6 @@ $('soundBtn').addEventListener('click', () => { save.settings.sound = !save.sett
 $('prefColour').addEventListener('change', e => { save.settings.noColour = e.target.checked; persist(); });
 $('prefCompare').addEventListener('change', e => { save.settings.compare = e.target.checked; persist(); if (!e.target.checked) { for (const r of Object.values(save.days)) delete r.sent; persist(); if (cmp.api) cmp.api.forget().catch(() => {}); } });
 $('cmpBtn').addEventListener('click', () => { save.settings.compare = true; persist(); renderPrefs(); cmpRender(); });
-$('menu').addEventListener('click', e => { const b = e.target.closest('[data-type]'); if (b) startPractice(b.dataset.type); });
 
 /* ---------- mascots: one in the header that watches the pointer, one in each sky that looks up ---------- */
 $('brandEye').innerHTML = mascotSVG('track');
