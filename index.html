@@ -116,7 +116,6 @@ main{flex:1;display:flex;flex-direction:column}
     <p class="today" id="homeToday" hidden></p>
     <div class="actions">
       <button class="btn" id="startBtn" type="button">Begin today's exam</button>
-      <button class="btn ghost" id="practiceBtn" type="button">Practice exam</button>
     </div>
     <div class="home-links">
       <button class="text-btn" id="singleBtn" type="button">Single tests</button>
@@ -131,7 +130,7 @@ main{flex:1;display:flex;flex-direction:column}
       <li>Every point sends your line of sight farther out: past the Moon and Saturn, up to the Andromeda Galaxy at 500 points.</li>
       <li>Most tests run on a 20-second clock that starts with your first touch, so leave the ruler in the drawer.</li>
       <li>After each test, the gold glow shows how close you had to be: the bright core is 90 points, the middle band 70, the outer edge 50.</li>
-      <li>A practice exam gives you five random tests, as often as you like. It never counts for the day or your streak.</li>
+      <li>There is one exam a day. Under Single tests you can practise one kind of test at a time, and it never touches your result or your streak.</li>
     </ul>
     <label class="pref"><input type="checkbox" id="prefColour"><span>Swap the Colour test for another one. For players who are colour-blind.</span></label>
     <label class="pref" id="prefCompareRow" hidden><input type="checkbox" id="prefCompare"><span>Share my daily points, without my name, to compare with other players.</span></label>
@@ -347,8 +346,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <ol class="recap" id="recap"></ol>
     <div class="actions">
       <button class="btn" id="copyBtn" type="button">Copy result</button>
-      <button class="btn" id="againBtn" type="button" hidden>Another practice exam</button>
-      <button class="btn ghost" id="resPractice" type="button">Practice exam</button>
     </div>
     <textarea class="copy-box" id="copyBox" readonly hidden aria-label="Your result as text"></textarea>
     <div class="cmp" id="cmpBox" hidden>
@@ -382,8 +379,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </style>
 <section id="practice" class="screen practice" hidden>
   <h2>Practice</h2>
-  <p>Run a full practice exam with five random tests, or pick a single test below. Practice never touches your daily result or your streak.</p>
-  <div class="actions"><button class="btn" id="freeBtn" type="button">Start a practice exam</button></div>
+  <p>Pick one kind of test and repeat it as often as you like. Practice never touches your daily result or your streak.</p>
   <div class="menu" id="menu"></div>
 </section>
 
@@ -1254,11 +1250,11 @@ const hero = surface('heroCanvas'), resS = surface('resCanvas');
 const game = { mode: null, day: 0, idx: 0, types: [], inst: null, phase: 'idle', t0: 0, deadline: 0, revealAt: 0, res: null, holdT: 0, after: null, grace: 0, readyUntil: 0, afterReady: '' };
 /* READY: the pause before anything flashes up or starts moving. GRACE: how long a chart may be studied before its clock starts by itself. */
 const READY = 1400, GRACE = 8000;
-let current = 'home', viewDay = 0, viewRec = null, viewFree = false, guardUntil = 0, swallowKey = false, skipClick = false, drag = null, lastSecs = -1, panelH = 0, readKey = -1, resAnim = null;
+let current = 'home', viewDay = 0, viewRec = null, guardUntil = 0, swallowKey = false, skipClick = false, drag = null, lastSecs = -1, panelH = 0, readKey = -1, resAnim = null;
 const journey = { from: 0, to: 0, t0: 0 };
-/* Three modes: 'daily' is the day's exam, 'free' is a practice exam with five random tests, 'practice' repeats one test. */
-const isExam = () => game.mode === 'daily' || game.mode === 'free';
-const curRec = () => game.mode === 'daily' ? save.days[game.day] : game.free;
+/* Three modes: 'daily' is an exam (today's, or one from the archive), 'practice' repeats one test, 'warm' is the first-run warm-up. */
+const isExam = () => game.mode === 'daily';
+const curRec = () => save.days[game.day];
 const el = { play: $('play'), strip: $('strip'), prompt: $('prompt'), duo: $('duo'), duoBar: $('duo').firstElementChild, brief: $('brief'), ctlNumber: $('ctlNumber'), ctlColour: $('ctlColour'), zone: $('zone'), verdict: $('verdict'), vScore: $('vScore'), hint: $('hint'), primary: $('primary'), back: $('backBtn'), numRange: $('numRange'), cH: $('cH'), cS: $('cS'), cL: $('cL') };
 
 /* ---------- sound and haptics: tiny synthesised tones, never during a timing test ---------- */
@@ -1288,7 +1284,7 @@ function show(name) {
   if (name === 'result') renderResult();
   if (name === 'practice') renderMenu();
   if (name === 'archive') renderArchive();
-  const modeNote = { daily: `Exam No. ${game.day}`, free: 'Practice exam', warm: 'Warm-up', practice: 'Practice' };
+  const modeNote = { daily: `Exam No. ${game.day}`, warm: 'Warm-up', practice: 'Practice' };
   $('barNote').textContent = name === 'play' ? modeNote[game.mode] : name === 'home' || name === 'result' ? (streakNow() > 1 ? `${streakNow()}-day streak` : '') : '';
   window.scrollTo(0, 0);
 }
@@ -1301,17 +1297,10 @@ function withPrefs(types, seed) {
 }
 function startDaily(d) {
   const today = todayNo(), day = typeof d === 'number' ? d : today; let rec = save.days[day];
-  if (rec && rec.done) { viewDay = day; viewRec = rec; viewFree = false; show('result'); return; }
+  if (rec && rec.done) { viewDay = day; viewRec = rec; show('result'); return; }
   if (!save.warm) { startWarm(() => startDaily(day)); return; }
   if (!rec) { rec = save.days[day] = { rounds: [], seen: {}, done: false, late: day < today, types: withPrefs(lineup(day), 'day-' + day) }; persist(); }
   game.mode = 'daily'; game.day = day; game.types = rec.types || lineup(day); game.idx = rec.rounds.length;
-  show('play'); openRound(false);
-}
-function startFree() {
-  if (!save.warm) { startWarm(startFree); return; }
-  const key = `free-${Date.now()}-${Math.random()}`, d = dice(key);
-  game.mode = 'free'; game.day = 0; game.free = { rounds: [], seen: {}, done: false };
-  game.types = withPrefs(d.shuffle(d.shuffle(SPATIAL).slice(0, 3).concat(d.shuffle(EVENT).slice(0, 2))), key); game.idx = 0;
   show('play'); openRound(false);
 }
 function startPractice(type) { game.mode = 'practice'; game.types = [type]; game.idx = 0; show('play'); openRound(false); }
@@ -1442,7 +1431,7 @@ function lock(timeout) {
   if (isExam()) {
     const rec = curRec();
     rec.rounds[game.idx] = { type: inst.type, score, detail };
-    if (game.idx === 4 && !rec.done) { if (game.mode === 'daily') finishDaily(rec); else finishFree(rec); }
+    if (game.idx === 4 && !rec.done) finishDaily(rec);
     persist(); renderStrip();
   } else if (game.mode === 'practice') {
     const p = save.practice[inst.type] || (save.practice[inst.type] = { n: 0, sum: 0, best: 0 });
@@ -1469,15 +1458,10 @@ function finishDaily(rec) {
   }
   for (const k of Object.keys(save.days)) if (+k < today - 45) delete save.days[k];
 }
-function finishFree(rec) {
-  rec.done = true;
-  const f = save.free || (save.free = { n: 0, sum: 0, best: 0 }), total = totalOf(rec);
-  f.n++; f.sum += total; f.best = Math.max(f.best, total);
-}
 function next() {
   if (game.mode === 'warm') { save.warm = true; persist(); const go = game.after; game.after = null; go(); return; }
   if (game.mode === 'practice') { openRound(false); return; }
-  if (game.idx < 4) { game.idx++; openRound(true); } else { viewDay = game.day; viewRec = curRec(); viewFree = game.mode === 'free'; show('result'); sfx.result(); }
+  if (game.idx < 4) { game.idx++; openRound(true); } else { viewDay = game.day; viewRec = curRec(); show('result'); sfx.result(); }
 }
 function stopTiming(now) { if (game.phase !== 'play' || now < guardUntil) return; game.inst.input = (now - game.t0) / 1000; lock(false); }
 function holdStart() { if (game.phase !== 'play' || game.inst.def.kind !== 'hold' || game.holdT || performance.now() < guardUntil) return; game.holdT = performance.now(); game.inst.holding = true; el.duo.hidden = true; buzz(6); }
@@ -1648,19 +1632,16 @@ function setDist(s) { $('resV').textContent = s.v; $('resU').textContent = `${s.
 function renderResult() {
   const rec = viewRec; if (!rec) { show('home'); return; }
   const total = totalOf(rec), s = sightParts(total), nx = STOPS[s.i + 1];
-  const f = save.free;
-  $('resTitle').textContent = viewFree ? 'Practice exam. This time you saw' : rec.late ? `Exam No. ${viewDay}, from the archive. You saw` : `Exam No. ${viewDay}. Today you saw`;
+  $('resTitle').textContent = rec.late ? `Exam No. ${viewDay}, from the archive. You saw` : `Exam No. ${viewDay}. Today you saw`;
   $('resDist').setAttribute('aria-label', `${s.v} ${s.u}, ${whereText(s)}`);
   $('resSay').textContent = STOPS[s.i].fact;
-  $('resLine').textContent = `${total} of 500 points.` + (nx ? ` Next stop: ${nx.name}, from ${nx.at} points.` : ' There is nothing farther to see.') + (viewFree && f ? ` Practice exams so far: ${f.n}, best ${f.best}, average ${Math.round(f.sum / f.n)}.` : '');
+  $('resLine').textContent = `${total} of 500 points.` + (nx ? ` Next stop: ${nx.name}, from ${nx.at} points.` : ' There is nothing farther to see.');
   resAnim = { to: total, t0: performance.now() + 350, dur: reduced ? 0 : 900 + total * 4.4, key: -1 };
   setDist(sightParts(reduced ? total : 0)); $('resHead').classList.toggle('rolling', !reduced);
   $('recap').innerHTML = rec.rounds.map(r => `<li><b>${CH[r.type].name}</b><p>${r.detail}</p><span class="pts">${r.score}</span></li>`).join('');
   $('ladder').innerHTML = STOPS.map((st, j) => `<li class="${j <= s.i ? 'got' : j === s.i + 1 ? 'nxt' : ''}"><b>${cap(st.name)}</b><span>${st.v} ${st.u}</span><i>${st.at}</i></li>`).join('');
   $('resStats').innerHTML = statsHTML();
   $('copyBtn').textContent = 'Copy result'; $('copyBox').hidden = true;
-  $('copyBtn').hidden = viewFree; $('againBtn').hidden = !viewFree; $('resPractice').textContent = viewFree ? 'Back to start' : 'Practice exam';
-  $('resStats').hidden = viewFree; $('resNext').hidden = viewFree;
   tickClock(); cmpRender();
 }
 function renderArchive() {
@@ -1717,7 +1698,7 @@ async function cmpInit() {
 }
 async function cmpRender() {
   const box = $('cmpBox'), rec = viewRec, on = save.settings.compare;
-  const shown = !!(cmp.api && rec && rec.done && !viewFree && !rec.late && viewDay === todayNo());
+  const shown = !!(cmp.api && rec && rec.done && !rec.late && viewDay === todayNo());
   box.hidden = !shown; if (!shown) return;
   $('cmpBtn').hidden = on; $('cmpNote').hidden = on; $('cmpStrip').hidden = true; $('cmpAxis').hidden = true;
   if (!on) { $('cmpText').textContent = 'How far did the other players see today?'; return; }
@@ -1766,11 +1747,7 @@ setInterval(() => { tickClock(); const day = todayNo(); if (day !== shownDay) { 
 
 $('brand').addEventListener('click', () => show('home'));
 $('startBtn').addEventListener('click', startDaily);
-$('practiceBtn').addEventListener('click', startFree);
 $('singleBtn').addEventListener('click', () => show('practice'));
-$('freeBtn').addEventListener('click', startFree);
-$('againBtn').addEventListener('click', startFree);
-$('resPractice').addEventListener('click', () => { if (viewFree) show('home'); else startFree(); });
 $('howBtn').addEventListener('click', () => { const l = $('howList'); l.hidden = !l.hidden; $('howBtn').setAttribute('aria-expanded', String(!l.hidden)); });
 $('archiveBtn').addEventListener('click', () => show('archive'));
 $('archBack').addEventListener('click', () => show('home'));
@@ -1819,7 +1796,7 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ save }));
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
 
-if (navigator.webdriver) window.__eb = { game, CH, ORDER, STOPS, lineup, points, dice, todayNo, sightParts, whereText, getSave: () => save, startPractice, startFree, startDaily, setLevel, errFor, cmp };
+if (navigator.webdriver) window.__eb = { game, CH, ORDER, STOPS, lineup, points, dice, todayNo, sightParts, whereText, getSave: () => save, startPractice, startDaily, setLevel, errFor, cmp };
 })();
 </script>
 </body>
