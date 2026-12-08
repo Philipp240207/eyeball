@@ -1,0 +1,28 @@
+# Keeps the Supabase database behind "Compare with other players" awake.
+# Supabase pauses a free project when its database sees too little use for a week,
+# so this asks the database for the day's totals three times a day.
+# If the database cannot be reached, the run fails and GitHub tells you.
+# The key below is the project's publishable key, the same public key that is in index.html.
+name: Keep the comparison awake
+
+on:
+  schedule:
+    - cron: "23 4,12,20 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask the database for today's totals
+        run: |
+          day=$(( ( $(date -u +%s) - $(date -u -d 2026-12-07 +%s) ) / 86400 + 1 ))
+          curl --fail --silent --show-error --max-time 30 --retry 2 \
+            -o /dev/null -w "Exam No. ${day}: the database answered with HTTP %{http_code}\n" \
+            -X POST "https://whjwvhugzkgmtlcdmbnj.supabase.co/rest/v1/rpc/day_totals" \
+            -H "apikey: sb_publishable_J_kKDaNc8kLL8CBXTfrgfQ_-w_OJBUd" \
+            -H "Content-Type: application/json" \
+            -d "{\"d\": ${day}}"
