@@ -26,6 +26,10 @@ five test scores. No names and no accounts. "Stop sharing" in the game deletes t
 ## Notes
 
 - Progress, streaks and settings are stored in the browser of each player (localStorage).
-- Supabase pauses free projects that see no activity for a week. The comparison then shows
-  "cannot be reached" until the project is restored in the Supabase dashboard.
+- Supabase pauses free projects whose database sees too little use for a week. The workflow
+  `.github/workflows/keepalive.yml` asks the database for the day's totals three times a day to
+  prevent that. If the database cannot be reached, the run fails and GitHub tells you. If it is
+  paused anyway, restore the project in the Supabase dashboard.
+- GitHub switches scheduled workflows off after 60 days without any change to a public repository
+  and sends a warning first. "Enable workflow" in the Actions tab turns it back on.
 - Fonts: Fraunces and Hanken Grotesk, both under the SIL Open Font License.

@@ -1616,7 +1616,7 @@ function renderResult() {
   $('recap').innerHTML = rec.rounds.map(r => `<li><b>${CH[r.type].name}</b><p>${r.detail}</p><span class="pts">${r.score}</span></li>`).join('');
   $('ladder').innerHTML = STOPS.map((st, j) => `<li class="${j <= s.i ? 'got' : j === s.i + 1 ? 'nxt' : ''}"><b>${cap(st.name)}</b><span>${st.v} ${st.u}</span><i>${st.at}</i></li>`).join('');
   $('resStats').innerHTML = statsHTML();
-  $('copyBtn').textContent = 'Copy result'; $('copyBox').hidden = true;
+  $('copyBtn').textContent = SHARE_LABEL; $('copyBox').hidden = true;
   tickClock(); cmpRender();
 }
 function renderArchive() {
@@ -1698,16 +1698,28 @@ async function cmpRender() {
 }
 
 
+/* Phones get their own share menu, so the result goes straight into WhatsApp or Messages. Computers, and the
+   page when it runs inside Claude, copy the text instead. */
+const SHEET = (() => { try { return window.top === window.self && typeof navigator.share === 'function' && matchMedia('(hover: none) and (pointer: coarse)').matches; } catch (e) { return false; } })();
+const SHARE_LABEL = SHEET ? 'Share result' : 'Copy result';
 function shareText() {
   const rec = viewRec, total = totalOf(rec), s = sightParts(total);
   let t = `Eyeball No. ${viewDay}\n👁 I saw ${s.v} ${s.u}, ${whereText(s)}\n${total}/500 ` + rec.rounds.map(r => r.score >= 85 ? '🟩' : r.score >= 65 ? '🟨' : r.score >= 40 ? '🟧' : '🟥').join('');
   try { if (window.top === window.self && /^https?:$/.test(location.protocol)) t += `\n${location.origin}${location.pathname}`; } catch (e) {}
   return t;
 }
+async function copyResult(t, btn) {
+  try { await navigator.clipboard.writeText(t); btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = SHARE_LABEL; }, 1800); }
+  catch (e) { const box = $('copyBox'); box.value = t; box.hidden = false; box.focus(); box.select(); btn.textContent = 'Select and copy below'; }
+}
 $('copyBtn').addEventListener('click', async () => {
   const t = shareText(), btn = $('copyBtn');
-  try { await navigator.clipboard.writeText(t); btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy result'; }, 1800); }
-  catch (e) { const box = $('copyBox'); box.value = t; box.hidden = false; box.focus(); box.select(); btn.textContent = 'Select and copy below'; }
+  if (SHEET) {
+    /* the link is already inside the text: passing it separately makes some apps drop the text */
+    try { await navigator.share({ text: t }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  copyResult(t, btn);
 });
 function tickClock() {
   const d = new Date(), ms = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d, h = Math.floor(ms / 36e5), m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
