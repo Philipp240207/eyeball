@@ -132,7 +132,7 @@ main{flex:1;display:flex;flex-direction:column}
       <li>There is one exam a day, and every test in it can be taken once. If you leave a test that is already running, its clock keeps going.</li>
     </ul>
     <label class="pref"><input type="checkbox" id="prefColour"><span>Swap the Colour test for another one. For players who are colour-blind.</span></label>
-    <label class="pref" id="prefCompareRow" hidden><input type="checkbox" id="prefCompare"><span>Share my daily points, without my name, to compare with other players.</span></label>
+    <label class="pref" id="prefCompareRow" hidden><input type="checkbox" id="prefCompare"><span>Share my daily points, without my name, to compare with other players. With only a few players, others may still guess which result is mine.</span></label>
     </div>
     <p class="next" id="homeNext" hidden>Next exam in <span id="homeCountdown"></span></p>
   </div>
@@ -143,8 +143,8 @@ main{flex:1;display:flex;flex-direction:column}
 </section>
 
 <style>
-.play{display:grid;gap:14px;align-content:start;grid-template-areas:"strip" "prompt" "stage" "dock";--chrome:424px;--zone:126px}
-.play.wide-dock{--chrome:452px;--zone:154px}
+.play{display:grid;gap:14px;align-content:start;grid-template-areas:"strip" "prompt" "stage" "dock";--chrome:386px;--zone:88px}
+.play.wide-dock{--chrome:444px;--zone:146px}
 .strip{grid-area:strip;list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .strip li{display:flex;flex-direction:column;gap:7px;min-height:26px;font-size:12px;line-height:1;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
 .strip li i{display:block;height:3px;border-radius:2px;background:rgba(242,236,221,.14);position:relative;overflow:hidden}
@@ -167,20 +167,17 @@ main{flex:1;display:flex;flex-direction:column}
 .brief-read b{display:block;font:400 clamp(32px,11.5cqw,56px)/.92 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums lining-nums}
 .brief-read span{display:block;margin-top:5px;font:italic 400 clamp(14px,4.6cqw,19px)/1.2 var(--display);color:var(--gold-hi)}
 .brief .eye-slot{width:22cqw;bottom:calc(var(--panel,96px) - 7.5cqw)}
-.brief-panel{position:relative;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:14px 18px 16px;background:rgba(9,13,34,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -1px 0 var(--hair)}
-.brief-panel .demo{position:static;inset:auto;grid-column:1;grid-row:1 / span 3;width:54px;height:54px;align-self:center}
-.brief-no{grid-column:2;color:var(--muted);font-size:13px;line-height:1.3}
-.brief-name{grid-column:2;font:400 clamp(26px,8.6cqw,44px)/1 var(--display);letter-spacing:-.025em}
+.brief-panel{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr);gap:2px 14px;align-items:center;align-content:center;min-height:clamp(70px,24cqw,95px);padding:14px 18px 16px;background:rgba(9,13,34,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -1px 0 var(--hair)}
+.brief-name{grid-column:1;font:400 clamp(26px,8.6cqw,44px)/1 var(--display);letter-spacing:-.025em}
 .brief-note{grid-column:2;color:var(--muted);font-size:13px;line-height:1.3}
 .brief-panel .btn{grid-column:3;grid-row:1 / span 3}
-@container (max-width:340px){.brief-panel{gap:2px 10px;padding:12px 14px 13px}.brief-panel .demo{width:44px;height:44px}}
-@container (max-width:270px){.brief-panel .demo{display:none}}
+@container (max-width:340px){.brief-panel{gap:2px 10px;padding:12px 14px 13px}}
 @container (max-width:290px){.brief-note{display:none}.brief-panel{padding:10px 12px 11px}.brief-panel .btn{min-height:44px;padding:0 18px}}
 .brief.plain{justify-content:center}
 .brief.plain .brief-read,.brief.plain .eye-slot{display:none}
 .brief.plain .brief-panel{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:8px;padding:20px}
-.brief.plain .demo{display:block;grid-column:1;grid-row:auto;width:92px;height:92px;margin-bottom:4px}
-.brief.plain .brief-no,.brief.plain .brief-name,.brief.plain .brief-note{grid-column:1}
+.brief.plain .how-box{justify-self:center;text-align:left;max-width:21em;margin-top:6px}
+.brief.plain .how-note{font-size:14px}
 .brief.plain .brief-name{font-size:clamp(40px,14cqw,76px)}
 .brief.plain .brief-note{display:block;font-size:15px;max-width:22em;text-wrap:balance}
 .brief.plain .brief-panel .btn{grid-column:1;grid-row:auto;margin-top:12px}
@@ -191,7 +188,10 @@ main{flex:1;display:flex;flex-direction:column}
 .how-steps li{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:10px;align-items:baseline;font-size:16px;line-height:1.35;counter-increment:how}
 .how-steps li::before{content:counter(how);font:400 21px/1 var(--display);color:var(--gold-hi);font-variant-numeric:lining-nums;text-align:center}
 .how-note{color:var(--muted);font-size:13.5px;line-height:1.35;padding-left:30px}
-.hint{color:var(--muted);font-size:14px;line-height:1.35;min-height:1.35em}
+.how-box.solo .how-note{padding-left:0;color:var(--gold-hi);font-size:14.5px}
+.hint{display:flex;justify-content:space-between;align-items:baseline;gap:14px;color:var(--muted);font-size:14px;line-height:1.35;min-height:1.35em}
+.secs{font:400 22px/1 var(--display);color:var(--ink);letter-spacing:-.01em;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.secs.low{color:var(--red)}
 .hint.coach{color:var(--ink);font-size:17px;line-height:1.4}
 .dock .btn{width:100%}
 .btn.huge{min-height:calc(var(--zone) + 62px);border-radius:28px;flex-direction:column;gap:8px;font:500 42px/1 var(--display);letter-spacing:-.02em}
@@ -211,7 +211,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .v-text strong{display:block;font:italic 500 22px/1.1 var(--display);color:var(--gold-hi)}
 .v-text p{font-size:14px;line-height:1.35;color:var(--muted);margin-top:3px}
 .v-text .v-gain{color:var(--gold-hi)}
-.v-zones{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:12px;line-height:1.4;color:var(--faint);font-variant-numeric:tabular-nums}
 @media (min-width:900px){
   .play{grid-template-columns:minmax(0,600px) minmax(300px,380px);grid-template-areas:"stage strip" "stage prompt" "stage dock";grid-template-rows:auto auto 1fr;column-gap:64px;row-gap:20px;justify-content:center;padding-top:14px}
   .stage-wrap{width:min(100%,calc(100vh - 140px));width:min(100%,calc(100dvh - 140px))}
@@ -221,7 +220,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 @media (max-width:899px) and (max-height:720px){
   .app{padding-bottom:16px}
   .bar{padding:10px 0 6px}
-  .play{gap:10px;--chrome:356px;--zone:114px}
+  .play{gap:10px;--chrome:320px;--zone:78px}
   .play.wide-dock{--chrome:384px;--zone:142px}
   .strip li{min-height:21px;gap:5px;font-size:11px}
   .prompt{font-size:17px;line-height:1.24;min-height:2.48em}
@@ -250,8 +249,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
       <p class="brief-read" id="briefRead"><b id="readV"></b><span id="readN"></span></p>
       <div class="eye-slot" id="briefEye"></div>
       <div class="brief-panel" id="briefPanel">
-        <canvas class="demo" id="demoCv" width="128" height="128" aria-hidden="true"></canvas>
-        <p class="brief-no" id="briefNo"></p>
         <h2 class="brief-name" id="briefName"></h2>
       </div>
     </div>
@@ -276,8 +273,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
       <div class="v-score" id="vScore">0</div>
       <div class="v-text"><strong id="vTier"></strong><p id="vDetail"></p><p class="v-gain" id="vGain"></p></div>
     </div>
-    <p class="v-zones" id="vZones" hidden><span></span><span></span><span></span></p>
-    <p class="hint" id="hint"></p>
+    <p class="hint" id="hint"><span id="hintText"></span><b class="secs" id="secs" hidden></b></p>
     </div>
     <p class="vh" id="live" aria-live="polite"></p>
     <button class="btn" id="primary" type="button" hidden>Lock in</button>
@@ -299,11 +295,11 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .res-plate .eye-slot{width:24cqw;bottom:-7cqw}
 .res-rest{grid-area:rest;display:flex;flex-direction:column;gap:22px}
 .recap{list-style:none;padding:0;border-top:1px solid var(--hair)}
-.recap li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--hair)}
+.recap li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:9px 0;border-bottom:1px solid var(--hair)}
 .recap b{font-weight:500}
-.recap p{grid-column:1;font-size:14px;line-height:1.35;color:var(--muted)}
-.recap .pts{grid-column:2;grid-row:1 / span 2;font:400 30px/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums}
-.cmp{display:grid;gap:10px;justify-items:start;border-top:1px solid var(--hair);padding-top:18px}
+.recap .pts{font:400 26px/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums}
+.res-act{display:grid;gap:16px;margin-top:22px}
+.cmp{display:grid;gap:10px;justify-items:start}
 .cmp-text{font-size:17px}
 .cmp-strip{position:relative;width:100%;height:20px}
 .cmp-strip::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--hair)}
@@ -335,6 +331,19 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <h2 class="res-dist" id="resDist"><span id="resV">0</span><small id="resU"></small></h2>
     <p class="res-say" id="resSay"></p>
     <p class="res-goal" id="resLine"></p>
+    <div class="res-act">
+      <div class="actions">
+        <button class="btn" id="copyBtn" type="button">Copy result</button>
+      </div>
+      <textarea class="copy-box" id="copyBox" readonly hidden aria-label="Your result as text"></textarea>
+      <div class="cmp" id="cmpBox" hidden>
+        <p class="cmp-text" id="cmpText" hidden></p>
+        <div class="cmp-strip" id="cmpStrip" hidden></div>
+        <p class="cmp-axis" id="cmpAxis" hidden><span>Nose tip</span><span>Andromeda</span></p>
+        <button class="btn ghost" id="cmpBtn" type="button">Compare with other players</button>
+        <p class="cmp-note" id="cmpNote">Only your points are shared, never your name.</p>
+      </div>
+    </div>
   </div>
   <div class="plate res-plate" id="resPlate">
     <canvas id="resCanvas" aria-hidden="true"></canvas>
@@ -342,17 +351,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   </div>
   <div class="res-rest">
     <ol class="recap" id="recap"></ol>
-    <div class="actions">
-      <button class="btn" id="copyBtn" type="button">Copy result</button>
-    </div>
-    <textarea class="copy-box" id="copyBox" readonly hidden aria-label="Your result as text"></textarea>
-    <div class="cmp" id="cmpBox" hidden>
-      <p class="cmp-text" id="cmpText"></p>
-      <div class="cmp-strip" id="cmpStrip" hidden></div>
-      <p class="cmp-axis" id="cmpAxis" hidden><span>Nose tip</span><span>Andromeda</span></p>
-      <button class="btn ghost" id="cmpBtn" type="button">Compare with other players</button>
-      <p class="cmp-note" id="cmpNote">This shares today's points with the other players, without your name. With only a few players, people may still guess whose result is whose. You can turn it off under How it works.</p>
-    </div>
     <details class="ladder">
       <summary>All 13 stops, and the points each one takes</summary>
       <ol id="ladder"></ol>
@@ -494,7 +492,7 @@ const CH = {
       const side = (.5 - T.x) * Math.cos(nrm) + (.5 - T.y) * Math.sin(nrm) >= 0 ? 1 : -1;
       const tick = (p, col, h) => seg(along(p, nrm, -h), along(p, nrm, h), col, LW);
       return {
-        prompt: mid ? 'Mark the exact middle of the line.' : `Mark the point ${pct}% of the way along the line, starting from the dot.`,
+        prompt: mid ? 'Tap the exact middle of the line.' : `Tap the line ${pct}% of the way along, counting from the dot.`,
         input: null,
         constrain: p => at(clamp(((p.x - a.x) * Math.cos(ang) + (p.y - a.y) * Math.sin(ang)) / len, 0, 1)),
         truth: () => T,
@@ -552,7 +550,7 @@ const CH = {
     make(d) {
       const r = d.f(.24, .34), m = .44 - r, c = { x: .5 + d.f(-m, m), y: .5 + d.f(-m, m) }, a0 = d.f(0, TAU), span = d.f(95, 150) * DEG;
       return {
-        prompt: 'This arc is part of a circle. Mark the centre of that circle.',
+        prompt: 'Tap the centre of the circle this arc belongs to.',
         input: null,
         truth: () => c,
         zone: () => ({ type: 'ring', at: c, unit: r }),
@@ -584,7 +582,7 @@ const CH = {
         if (!ok) { s = .32; const m = { x: .5, y: .5 }, h = s * Math.sqrt(3) / 2; P = along(m, .4, -s / 2); Q = along(m, .4, s / 2); T1 = along(m, .4 + Math.PI / 2, h); T2 = along(m, .4 - Math.PI / 2, h); }
         const near = p => dist(p, T1) <= dist(p, T2) ? T1 : T2;
         return {
-          prompt: 'This line is one side of an equilateral triangle. Mark the third corner. Either side counts.',
+          prompt: 'Tap the third corner of an equilateral triangle on this line.',
           input: null,
           truth: () => T1,
           zone() { return { type: 'ring', at: this.input ? near(this.input) : T1, unit: s }; },
@@ -611,7 +609,7 @@ const CH = {
       }
       if (!ok) { B = { x: .3, y: .7 }; l1 = .34; l2 = .4; A = along(B, -1.3, l1); K = along(B, -.2, l2); D = { x: A.x + K.x - B.x, y: A.y + K.y - B.y }; }
       return {
-        prompt: 'Three corners of a parallelogram are marked. Place the fourth.',
+        prompt: 'Tap the missing fourth corner of this parallelogram.',
         input: null,
         truth: () => D,
         zone: () => ({ type: 'ring', at: D, unit: (l1 + l2) / 2 }),
@@ -644,7 +642,7 @@ const CH = {
       if (!ok) { P = { x: .5, y: .34 }; g1 = g2 = .22; s1 = [along(P, 1.1, g1), along(P, 1.1, .5), 1.1]; s2 = [along(P, 2.2, g2), along(P, 2.2, .5), 2.2]; }
       const gap = (g1 + g2) / 2;
       return {
-        prompt: 'Extend both lines in your head. Mark the point where they cross.',
+        prompt: 'Tap where the two lines would cross if you extended them.',
         input: null,
         truth: () => P,
         zone: () => ({ type: 'ring', at: P, unit: gap }),
@@ -675,7 +673,7 @@ const CH = {
       const hT = (lo + hi) / 2;
       const path = () => { g.beginPath(); for (let i = 0; i <= 90; i++) { const t = i / 90, x = (cx - w(t) * W / 2) * S, y = (bottom - t * H) * S; if (i) g.lineTo(x, y); else g.moveTo(x, y); } for (let i = 90; i >= 0; i--) { const t = i / 90; g.lineTo((cx + w(t) * W / 2) * S, (bottom - t * H) * S); } g.closePath(); };
       return {
-        prompt: `Fill the shape until exactly ${pct}% of its area is covered.`,
+        prompt: `Fill exactly ${pct}% of the shape.`,
         input: 0, touched: false, H, bottom,
         truth: () => hT,
         unit: e => `${fmt(e)}%`,
@@ -704,7 +702,7 @@ const CH = {
       while (pts.length < want && guard++ < 30000) { const a = d.f(0, TAU), rr = .4 * Math.sqrt(d.next()), p = { x: .5 + Math.cos(a) * rr, y: .47 + Math.sin(a) * rr }; if (pts.every(q => dist(p, q) > .036)) pts.push(p); }
       const n = pts.length;
       return {
-        prompt: 'The dots show for a second and a half. Then say how many there were.',
+        prompt: 'Guess how many dots there are. They show for 1.5 seconds.',
         input: null,
         truth: () => n,
         unit: e => { const k = Math.max(1, Math.round(e * n)); return `${k} dot${k > 1 ? 's' : ''}`; },
@@ -724,7 +722,7 @@ const CH = {
     make(d) {
       const T = d.i(56, 124) / 10, vis = 2, c = { x: .5, y: .42 };
       return {
-        prompt: `Stop the clock at exactly ${T.toFixed(1)} seconds. The display goes dark after ${vis} seconds.`,
+        prompt: `Tap Stop at exactly ${T.toFixed(1)} seconds. The display goes dark after ${vis} seconds.`,
         input: null, limit: T * 2, tol: .22 * T,
         truth: () => T,
         unit: e => `${e.toFixed(2)} s`,
@@ -757,7 +755,7 @@ const CH = {
       const x = .13, y = .1, w = .74;
       const box = (col, fx, fw) => { g.fillStyle = col; g.fillRect((x + fx * w) * S, y * S, fw * w * S, w * S); };
       return {
-        prompt: 'Memorise the colour. You see it for 3 seconds, then you mix it from memory.',
+        prompt: 'Remember the colour you see for 3 seconds, then mix it with the sliders.',
         input: { h: init.h, s: init.s, l: init.l }, touched: false, stimShow: 3000,
         truth: () => tgt,
         draw(ph, k, el) {
@@ -788,7 +786,7 @@ const CH = {
       const pt = (s, c) => way === 'lr' ? { x: s, y: c } : way === 'rl' ? { x: 1 - s, y: c } : way === 'tb' ? { x: c, y: s } : { x: c, y: 1 - s };
       const cover = alpha => { const p = pt(sc, .26), q = pt(1.02, .74); g.save(); g.globalAlpha = alpha; g.fillStyle = C.line; g.fillRect(Math.min(p.x, q.x) * S, Math.min(p.y, q.y) * S, Math.abs(p.x - q.x) * S, Math.abs(p.y - q.y) * S); g.restore(); };
       return {
-        prompt: 'The ball keeps its speed behind the screen. Tap the moment it reaches the line.',
+        prompt: 'Tap the moment the hidden ball reaches the white line.',
         input: null, limit: (sf + (sf - sc) * .7 - s0) / v, tol: .3 + .3 * th,
         truth: () => (sf - s0) / v,
         unit: e => `${e.toFixed(2)} s`,
@@ -822,7 +820,7 @@ const CH = {
       const off = t => Math.abs(((t - target + 90) % 180 + 180) % 180 - 90);
       let open; do { open = d.f(0, 180); } while (off(open) < 9 || off(open) > 40);
       return {
-        prompt: `Turn the line until it is perfectly ${vert ? 'vertical' : 'horizontal'}. The frame is not.`,
+        prompt: `Turn the line until it is perfectly ${vert ? 'vertical' : 'horizontal'}. Ignore the tilted frame.`,
         V, phi, dir, line: true, input: open, touched: false,
         truth: () => target,
         zone: () => ({ type: 'arc', c: V, r: L + .05, a: phi + target * DEG, both: true }),
@@ -878,7 +876,7 @@ const CH = {
         g.stroke();
       };
       return {
-        prompt: `Resize the circle until it covers exactly the same area as the ${shape}.`,
+        prompt: `Resize the circle until it has the same area as the ${shape}.`,
         input: h0, touched: false, H: .7, bottom: .85,
         tapLevel: p => (dist(p, cB) - rMin) / (rMax - rMin),
         truth: () => hT,
@@ -894,13 +892,13 @@ const CH = {
   },
 
   landing: {
-    name: 'Landing', how: ['Follow the ball until it vanishes in mid-air.', 'Then tap the ground where it would land, and lock in.'], go: 'Throw the ball', blurb: 'A ball flies in an arc and vanishes. Mark where it lands.', kind: 'point', clock: 12, tol: .3, stim: 1, note: 'One look, then 12 seconds to answer.', stimHint: 'Follow the ball.', hint: 'Tap the ground where the ball lands. Drag anywhere to fine-tune.',
+    name: 'Landing', how: ['Follow the ball until it vanishes in mid-air.', 'Then tap the ground where it would land, and lock in.'], go: 'Throw the ball', blurb: 'A ball flies in an arc and vanishes. Mark where it lands.', kind: 'point', clock: 12, tol: .3, stim: 1, note: 'One look, then 12 seconds to answer.', stimHint: 'Follow the ball.', hint: 'Tap the ground where it lands.',
     make(d) {
       const flip = d.chance(.5), R = d.f(.5, .74), x0 = d.f(.07, .93 - R), yG = .84, h = d.f(.3, .58), cut = d.f(.36, .48), T = 1100;
       const P = t => { const x = x0 + R * t; return { x: flip ? 1 - x : x, y: yG - 4 * h * t * (1 - t) }; }, land = P(1);
       const path = (t0, t1, col, w, dash) => { g.save(); g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; if (dash) g.setLineDash(dash.map(v => v * S)); g.beginPath(); for (let i = 0; i <= 40; i++) { const p = P(lerp(t0, t1, i / 40)); if (i) g.lineTo(p.x * S, p.y * S); else g.moveTo(p.x * S, p.y * S); } g.stroke(); g.restore(); };
       return {
-        prompt: 'The ball flies in an arc and vanishes. Mark the spot on the ground where it lands.',
+        prompt: 'Watch the thrown ball, then tap the ground where it will land.',
         input: null, stim: T + 350,
         constrain: p => ({ x: clamp(p.x, .03, .97), y: yG }),
         truth: () => land,
@@ -919,14 +917,14 @@ const CH = {
   },
 
   recall: {
-    name: 'Recall', how: ['Memorise where all three dots are.', 'When two come back, tap where the third one was, and lock in.'], go: 'Show the dots', blurb: 'Three dots show for a moment. Then one is gone. Mark where it was.', kind: 'point', clock: 12, tol: .17, stim: 1, note: 'One look, then 12 seconds to answer.', stimHint: 'Memorise all three.', hint: 'Tap where the third dot was. Drag anywhere to fine-tune.',
+    name: 'Recall', how: ['Memorise where all three dots are.', 'When two come back, tap where the third one was, and lock in.'], go: 'Show the dots', blurb: 'Three dots show for a moment. Then one is gone. Mark where it was.', kind: 'point', clock: 12, tol: .17, stim: 1, note: 'One look, then 12 seconds to answer.', stimHint: 'Memorise all three.', hint: 'Tap where the missing dot was.',
     make(d) {
       let pts, ok = false;
       for (let i = 0; i < 400 && !ok; i++) { pts = [0, 1, 2].map(() => ({ x: d.f(.14, .86), y: d.f(.14, .86) })); ok = dist(pts[0], pts[1]) > .26 && dist(pts[0], pts[2]) > .26 && dist(pts[1], pts[2]) > .26; }
       if (!ok) pts = [{ x: .25, y: .3 }, { x: .75, y: .28 }, { x: .55, y: .76 }];
       const gone = pts[2], r = () => Math.max(5, S * .02);
       return {
-        prompt: 'Three dots show for a moment. Then two come back. Mark where the third one was.',
+        prompt: 'Remember the three dots, then tap where the missing one was.',
         input: null, stim: 1700,
         truth: () => gone,
         zone: () => ({ type: 'ring', at: gone, unit: 1 }),
@@ -951,7 +949,7 @@ const CH = {
         g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(c.x * S, c.y * S, 0, c.x * S, c.y * S, .4 * S); gr.addColorStop(0, 'rgba(233,181,80,.55)'); gr.addColorStop(1, 'rgba(233,181,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); g.restore(); disc(c, .15 * S, C.green);
       };
       return {
-        prompt: 'A light glows, then goes out. Press and hold for exactly as long as it glowed.',
+        prompt: 'Watch how long the light glows, then hold the button just as long.',
         input: null, stim: lead + D * 1000 + 500, noStimBar: true, limit: D * 3 + 1, tol: .25 + .32 * D, holding: false,
         truth: () => D,
         unit: e => `${e.toFixed(2)} s`,
@@ -971,12 +969,15 @@ const CH = {
 
 const SPATIAL = ['split', 'angle', 'centre', 'corner', 'crossing', 'fill', 'level', 'halve', 'match'], EVENT = ['count', 'clock', 'colour', 'tunnel', 'landing', 'recall', 'hold'], ORDER = SPATIAL.concat(EVENT);
 const HINTS = {
-  point: 'Tap to place your mark. Drag anywhere to fine-tune it.',
+  point: 'Tap to place your mark.',
   angle: 'Drag anywhere to swing the arm.',
-  level: 'Drag up or down to set the level.',
-  number: 'Slide to your estimate. The buttons move it by one.',
+  level: 'Drag up or down to adjust.',
+  number: 'Slide to your guess.',
   colour: 'Mix until it matches what you remember.'
 };
+/* After the first tap on a chart, the one thing left to know. */
+const ADJUST = 'Drag anywhere to adjust.';
+const WARM_HOW = ['Tap the line where you think its middle is.', 'Drag anywhere on the chart to adjust, then lock in.'];
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ---------- the journey: points become how far the eye can see ----------
@@ -1139,36 +1140,6 @@ function drawZone(z, tol, k) {
   g.restore();
 }
 
-/* A tiny looping picture of each test, for the briefing card. Drawn in a unit box of s pixels; t runs 0..1. */
-const DEMO = (() => {
-  const I = `rgba(${IVORY},.92)`, G = `rgb(${GOLD})`, M = `rgba(${IVORY},.34)`;
-  const ez = t => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t), ph = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
-  let c, s;
-  const W = w => Math.max(1.2, w * s);
-  const L = (x1, y1, x2, y2, col = I, w = .035) => { c.strokeStyle = col; c.lineWidth = W(w); c.lineCap = 'round'; c.beginPath(); c.moveTo(x1 * s, y1 * s); c.lineTo(x2 * s, y2 * s); c.stroke(); };
-  const O = (x, y, r, col = I, fill = true) => { c.beginPath(); c.arc(x * s, y * s, r * s, 0, TAU); if (fill) { c.fillStyle = col; c.fill(); } else { c.strokeStyle = col; c.lineWidth = W(.035); c.stroke(); } };
-  const mark = (x, y) => { O(x, y, .1, G, false); O(x, y, .03, G); };
-  const D = {
-    split(t) { L(.12, .78, .88, .22); O(.12, .78, .05); const k = lerp(.2, .62, ez(ph(t, .1, .7))), x = lerp(.12, .88, k), y = lerp(.78, .22, k); L(x - .07, y - .1, x + .07, y + .1, G); },
-    angle(t) { const a = lerp(.25, 1.15, ez(ph(t, .1, .7))); L(.15, .8, .88, .8); L(.15, .8, .15 + .7 * Math.cos(a), .8 - .7 * Math.sin(a), G); O(.15, .8, .05); },
-    centre(t) { c.strokeStyle = I; c.lineWidth = W(.035); c.lineCap = 'round'; c.beginPath(); c.arc(.5 * s, .52 * s, .36 * s, Math.PI * .75, Math.PI * 1.55); c.stroke(); const k = ez(ph(t, .1, .7)); mark(lerp(.8, .5, k), lerp(.8, .52, k)); },
-    corner(t) { L(.18, .74, .32, .28); L(.32, .28, .8, .28); const k = ez(ph(t, .1, .7)); mark(lerp(.48, .66, k), lerp(.5, .74, k)); },
-    crossing(t) { L(.1, .88, .34, .6); L(.9, .88, .7, .62); const k = ez(ph(t, .1, .7)); mark(lerp(.28, .52, k), lerp(.18, .38, k)); },
-    fill(t) { const h = lerp(.05, .5, ez(ph(t, .1, .7))); c.beginPath(); c.moveTo(.5 * s, .14 * s); c.lineTo(.86 * s, .86 * s); c.lineTo(.14 * s, .86 * s); c.closePath(); c.save(); c.clip(); c.fillStyle = G; c.fillRect(0, (.86 - h * .72) * s, s, s); c.restore(); c.strokeStyle = I; c.lineWidth = W(.035); c.lineJoin = 'round'; c.stroke(); },
-    count(t) { if (t < .45) for (const [x, y] of [[.2, .25], [.5, .18], [.78, .3], [.32, .5], [.62, .52], [.84, .66], [.18, .76], [.46, .8], [.7, .84]]) O(x, y, .045); else { c.fillStyle = G; c.font = `500 ${s * .62}px ${FD}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', s * .5, s * .54); } },
-    clock(t) { O(.5, .5, .38, M, false); c.strokeStyle = t > .78 ? G : I; c.lineWidth = W(.04); c.lineCap = 'round'; c.beginPath(); c.arc(.5 * s, .5 * s, .38 * s, -Math.PI / 2, -Math.PI / 2 + TAU * .8 * Math.min(t, .78) / .78); c.stroke(); if (t > .78) O(.5, .5, .1, G); },
-    colour(t) { c.fillStyle = `hsl(${t < .4 ? 20 : lerp(200, 20, ez(ph(t, .45, .85)))} 80% 58%)`; c.fillRect(.16 * s, .16 * s, .68 * s, .68 * s); },
-    tunnel(t) { const x = lerp(.05, .78, ph(t, 0, .8)); if (x < .42) O(x, .5, .07); c.fillStyle = M; c.fillRect(.4 * s, .22 * s, .6 * s, .56 * s); L(.78, .14, .78, .86, t > .8 ? G : I, .03); if (t > .8) O(.78, .5, .07, G); },
-    level(t) { c.save(); c.translate(.5 * s, .5 * s); c.rotate(.3); c.strokeStyle = M; c.lineWidth = W(.025); c.strokeRect(-.34 * s, -.34 * s, .68 * s, .68 * s); c.restore(); const a = lerp(.5, 0, ez(ph(t, .1, .7))); L(.5 - .3 * Math.cos(a), .5 - .3 * Math.sin(a), .5 + .3 * Math.cos(a), .5 + .3 * Math.sin(a), G); },
-    halve(t) { L(.14, .82, .9, .82); L(.14, .82, .5, .16); const a = lerp(.15, .53, ez(ph(t, .1, .7))); L(.14, .82, .14 + .72 * Math.cos(a), .82 - .72 * Math.sin(a), G); O(.14, .82, .05); },
-    match(t) { c.strokeStyle = I; c.lineWidth = W(.035); c.strokeRect(.08 * s, .32 * s, .36 * s, .36 * s); O(.72, .5, lerp(.08, .2, ez(ph(t, .1, .7))), G, false); },
-    landing(t) { L(.06, .84, .94, .84, M, .025); O(.12, .84, .035, M); const k = ph(t, 0, .45) * .45; if (t < .45) O(.12 + .76 * k, .84 - 2.6 * k * (1 - k), .06); if (t > .5) mark(lerp(.6, .88, ez(ph(t, .5, .85))), .84); },
-    recall(t) { const P = [[.24, .3], [.74, .24], [.56, .76]]; if (t < .35) P.forEach(p => O(p[0], p[1], .06)); else if (t > .45) { O(P[0][0], P[0][1], .06); O(P[1][0], P[1][1], .06); const q = ez(ph(t, .5, .85)); mark(lerp(.3, .56, q), lerp(.6, .76, q)); } },
-    hold(t) { const on = t < .4; O(.5, .36, .2, on ? G : M, on); c.fillStyle = M; c.fillRect(.14 * s, .74 * s, .72 * s, .1 * s); c.fillStyle = G; c.fillRect(.14 * s, .74 * s, .72 * s * ph(t, .5, .9), .1 * s); }
-  };
-  return (ctx, size, type, t) => { c = ctx; s = size; c.clearRect(0, 0, s, s); if (D[type]) D[type](t); };
-})();
-const demoCtx = $('demoCv').getContext('2d'); demoCtx.scale(2, 2);
 
 
 /* ---------- the mascot: one glossy eye. The lid is night itself, so a squint reads like a moon phase. ---------- */
@@ -1208,7 +1179,7 @@ const streakNow = () => save.stats.last >= todayNo() - 1 ? save.stats.streak : 0
 const hero = surface('heroCanvas'), resS = surface('resCanvas');
 
 /* ---------- game state ---------- */
-const game = { mode: null, day: 0, idx: 0, types: [], inst: null, phase: 'idle', t0: 0, deadline: 0, revealAt: 0, res: null, holdT: 0, after: null, grace: 0, readyUntil: 0, afterReady: '', skipped: false };
+const game = { mode: null, day: 0, idx: 0, types: [], inst: null, phase: 'idle', t0: 0, deadline: 0, revealAt: 0, res: null, holdT: 0, after: null, grace: 0, readyUntil: 0, afterReady: '', skipped: false, briefText: false };
 /* READY: the pause before anything flashes up or starts moving. GRACE: how long a chart may be studied before its clock starts by itself. */
 const READY = 1400, GRACE = 8000;
 /* Once only. From the moment a test shows its puzzle it is marked as running in the save, with the time it began.
@@ -1230,6 +1201,7 @@ const journey = { from: 0, to: 0, t0: 0 };
 const isExam = () => game.mode === 'daily';
 const curRec = () => save.days[game.day];
 const el = { play: $('play'), strip: $('strip'), prompt: $('prompt'), duo: $('duo'), duoBar: $('duo').firstElementChild, brief: $('brief'), ctlNumber: $('ctlNumber'), ctlColour: $('ctlColour'), zone: $('zone'), verdict: $('verdict'), vScore: $('vScore'), hint: $('hint'), primary: $('primary'), numRange: $('numRange'), cH: $('cH'), cS: $('cS'), cL: $('cL') };
+const hintText = $('hintText'), secsEl = $('secs');
 
 /* ---------- sound and haptics: tiny synthesised tones, never during a timing test ---------- */
 let actx = null;
@@ -1287,7 +1259,7 @@ function renderStrip() {
   el.strip.innerHTML = game.types.map((t, i) => {
     const r = rec.rounds[i];
     if (r) return `<li class="done${r.score < 40 ? ' lo' : ''}"><i style="--v:${Math.max(.05, r.score / 100)}"></i>${r.score}</li>`;
-    return `<li class="${i === game.idx ? 'now' : ''}"><i></i>${i === game.idx ? CH[t].name : ''}</li>`;
+    return `<li class="${i === game.idx ? 'now' : ''}"><i></i></li>`;
   }).join('');
 }
 
@@ -1306,11 +1278,13 @@ function openRound(travel) {
   el.play.classList.toggle('wide-dock', def.kind === 'colour');
   el.prompt.textContent = inst.prompt;
   el.brief.classList.toggle('plain', !exam);
-  $('briefNo').textContent = exam ? `Test ${game.idx + 1} of 5` : warm ? 'Warm-up' : 'Practice';
-  $('briefName').textContent = warm ? 'One to try' : def.name;
-  $('briefNote').textContent = (game.skipped ? 'The test before this one was left unfinished and scores 0. ' : '') + (warm ? 'This round does not count. It only shows you how a test works.' : inst.resumed ? 'You already started this test and its clock kept running, so answer right away.' : seen ? 'You have already seen it, so you go straight to your answer.' : def.kind === 'timing' ? 'One tap decides it.' : def.note || `${def.clock} seconds. The clock starts with your first touch.`);
-  game.skipped = false;
-  $('howSteps').innerHTML = def.how.map(t => `<li>${t}</li>`).join('');
+  $('briefName').textContent = warm ? 'Warm-up' : def.name;
+  /* The question at the top says what to do. Below it only what is unusual about this round. */
+  const note = [game.skipped ? 'The test before this one was left unfinished and scores 0.' : '', warm ? 'This round does not count. It only shows you how a test works.' : inst.resumed ? 'You already started this test and its clock kept running, so answer right away.' : seen ? 'You have already seen it, so you go straight to your answer.' : ''].filter(Boolean).join(' ');
+  game.skipped = false; game.briefText = !!note;
+  const hb = $('howBox'); $('briefNote').textContent = note; $('briefNote').hidden = !note;
+  $('howSteps').innerHTML = warm ? WARM_HOW.map(t => `<li>${t}</li>`).join('') : ''; $('howSteps').hidden = !warm; hb.classList.toggle('solo', !warm);
+  if (warm) $('briefPanel').append(hb); else if (hb.parentNode !== el.zone) el.zone.prepend(hb);
   stage.setAttribute('aria-label', `${def.name} test. ${inst.prompt}`);
   if (exam) {
     const rec = curRec(), tot = totalOf(rec), last = rec.rounds.length ? rec.rounds[rec.rounds.length - 1].score : 0;
@@ -1327,18 +1301,19 @@ function setPhase(ph) {
   game.phase = ph;
   const inst = game.inst, def = inst.def, kind = def.kind, play = ph === 'play';
   const spatial = kind === 'point' || kind === 'angle' || kind === 'level', tap = kind === 'timing' || kind === 'hold';
-  const clocked = play && spatial && !inst.noClock;
-  el.brief.hidden = ph !== 'brief'; $('howBox').hidden = ph !== 'brief';
+  const clocked = play && !!def.clock && !inst.noClock && !tap;
+  el.brief.hidden = ph !== 'brief'; $('howBox').hidden = ph !== 'brief' || !game.briefText;
   el.zone.hidden = play && tap;
   el.ctlNumber.hidden = !(play && kind === 'number');
   el.ctlColour.hidden = !(play && kind === 'colour');
-  el.verdict.hidden = !(ph === 'reveal' || clocked);
+  el.verdict.hidden = ph !== 'reveal';
   el.vScore.classList.remove('low');
-  $('vGain').textContent = ''; $('vZones').hidden = true;
-  if (clocked) { lastSecs = def.clock; el.vScore.textContent = def.clock; $('vTier').textContent = game.grace ? 'seconds on the clock' : 'seconds left'; $('vDetail').textContent = (def.hint || HINTS[kind]) + (game.grace ? ' The clock starts with your first touch.' : ''); }
-  el.hint.hidden = ph === 'reveal' || ph === 'brief' || clocked;
+  $('vGain').textContent = '';
+  secsEl.hidden = !clocked; secsEl.classList.remove('low');
+  if (clocked) { lastSecs = def.clock; secsEl.textContent = `${def.clock} s`; }
+  el.hint.hidden = ph === 'reveal' || ph === 'brief';
   el.hint.classList.toggle('coach', game.mode === 'warm');
-  el.hint.textContent = ph === 'ready' ? 'Get ready.' : ph === 'stim' ? def.stimHint || (kind === 'number' ? 'Watch closely.' : 'Memorise it.') : play ? inst.coach || def.hint || HINTS[kind] || '' : '';
+  hintText.textContent = ph === 'ready' ? 'Get ready.' : ph === 'stim' ? def.stimHint || (kind === 'number' ? 'Watch closely.' : 'Memorise it.') : play ? inst.coach || (kind === 'point' && isTouched() ? ADJUST : def.hint || HINTS[kind]) || '' : '';
   el.primary.hidden = ph === 'stim' || ph === 'ready';
   el.primary.classList.toggle('huge', play && tap);
   if (ph === 'brief') { el.primary.disabled = false; el.primary.textContent = inst.resumed ? 'Continue' : inst.seen ? 'Answer' : game.mode === 'warm' ? 'Try it' : def.go || 'Start'; }
@@ -1369,7 +1344,6 @@ function startRound() {
 function startClock(now) {
   if (!game.grace || game.phase !== 'play') return;
   const def = game.inst.def; game.grace = 0; game.deadline = now + def.clock * 1000; markClock();
-  $('vTier').textContent = 'seconds left'; $('vDetail').textContent = def.hint || HINTS[def.kind];
 }
 function drawReady(f) {
   const cx = S / 2, cy = S / 2, r = S * .17;
@@ -1415,10 +1389,7 @@ function lock(timeout) {
   }
   setPhase('reveal');
   $('vTier').textContent = tier(score); $('vDetail').textContent = detail; el.vScore.textContent = reduced ? score : 0;
-  const tol = inst.tol || def.tol, zs = $('vZones');
-  if (inst.unit && tol) { [90, 70, 50].forEach((sc, i) => { zs.children[i].textContent = `${sc}${i ? '' : ' points'} within ${inst.unit(errFor(sc, tol))}`; }); zs.hidden = false; }
-  if (isExam()) { const s1 = sightParts(totalOf(curRec())); $('vGain').textContent = score ? `+${score} points. You now see ${s1.v} ${s1.u}.` : `No points. You still see ${s1.v} ${s1.u}.`; }
-  else if (game.mode === 'warm') $('vGain').textContent = 'Gold marks the truth. Coral is your miss.';
+  if (game.mode === 'warm') $('vGain').textContent = 'Gold marks the truth. Coral is your miss.';
   $('live').textContent = `${score} points. ${tier(score)}. ${detail}`;
   sfx.lock(); sfx.reveal(score);
   setMood(moodOf(score));
@@ -1450,7 +1421,7 @@ function primaryAction() {
 }
 
 /* ---------- input ---------- */
-const touched = () => { if (game.phase !== 'play') return; startClock(performance.now()); el.primary.disabled = false; if (game.mode === 'warm') el.hint.textContent = 'Good. Drag anywhere on the chart to nudge your mark. Lock in when it looks right.'; };
+const touched = () => { if (game.phase !== 'play') return; startClock(performance.now()); el.primary.disabled = false; if (game.mode === 'warm') hintText.textContent = 'Good. Drag anywhere on the chart to adjust. Lock in when it looks right.'; else if (game.inst.def.kind === 'point') hintText.textContent = ADJUST; };
 function setPoint(p) { const i = game.inst; i.input = i.constrain ? i.constrain(p) : { x: clamp(p.x, .02, .98), y: clamp(p.y, .02, .98) }; touched(); }
 function setAngle(o) { const i = game.inst; i.input = i.line ? ((o % 180) + 180) % 180 : clamp(o, 0, 180); i.touched = true; touched(); }
 function setLevel(h) { const i = game.inst; i.input = clamp(h, 0, 1); i.touched = true; touched(); }
@@ -1559,13 +1530,12 @@ function frame(now) {
       else if (game.deadline) {
         const left = (game.deadline - now) / (def.clock * 1000), secs = Math.max(0, Math.ceil(left * def.clock));
         el.duoBar.style.transform = `scaleX(${clamp(left, 0, 1)})`;
-        if (secs !== lastSecs) { lastSecs = secs; el.duo.classList.toggle('low', secs <= 5); if (!el.verdict.hidden) { el.vScore.textContent = secs; el.vScore.classList.toggle('low', secs <= 5); } }
+        if (secs !== lastSecs) { lastSecs = secs; el.duo.classList.toggle('low', secs <= 5); if (!secsEl.hidden) { secsEl.textContent = `${secs} s`; secsEl.classList.toggle('low', secs <= 5); } }
         if (left <= 0) lock(true);
       }
     }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, S, S);
     if (game.phase === 'brief') {
-      DEMO(demoCtx, 64, inst.type, reduced ? .64 : (now % 2800) / 2800);
       if (isExam()) {
         const t = clamp((now - journey.t0) / 1600, 0, 1), e = reduced ? 1 : t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, p = lerp(journey.from, journey.to, e);
         drawScene(g, S, S, p, now, { eyeTop: eyeTopOf('briefEye'), aim: .52, fade: .34 });
@@ -1613,7 +1583,7 @@ function renderResult() {
   $('resLine').textContent = `${total} of 500 points.` + (nx ? ` Next stop: ${nx.name}, from ${nx.at} points.` : ' There is nothing farther to see.');
   resAnim = { to: total, t0: performance.now() + 350, dur: reduced ? 0 : 900 + total * 4.4, key: -1 };
   setDist(sightParts(reduced ? total : 0)); $('resHead').classList.toggle('rolling', !reduced);
-  $('recap').innerHTML = rec.rounds.map(r => `<li><b>${CH[r.type].name}</b><p>${r.detail}</p><span class="pts">${r.score}</span></li>`).join('');
+  $('recap').innerHTML = rec.rounds.map(r => `<li><b>${CH[r.type].name}</b><span class="pts">${r.score}</span></li>`).join('');
   $('ladder').innerHTML = STOPS.map((st, j) => `<li class="${j <= s.i ? 'got' : j === s.i + 1 ? 'nxt' : ''}"><b>${cap(st.name)}</b><span>${st.v} ${st.u}</span><i>${st.at}</i></li>`).join('');
   $('resStats').innerHTML = statsHTML();
   $('copyBtn').textContent = SHARE_LABEL; $('copyBox').hidden = true;
@@ -1676,7 +1646,7 @@ async function cmpRender() {
   const shown = !!(cmp.api && rec && rec.done && !rec.late && viewDay === todayNo());
   box.hidden = !shown; if (!shown) return;
   $('cmpBtn').hidden = on; $('cmpNote').hidden = on; $('cmpStrip').hidden = true; $('cmpAxis').hidden = true;
-  if (!on) { $('cmpText').textContent = 'How far did the other players see today?'; return; }
+  $('cmpText').hidden = !on; if (!on) return;
   if (cmp.busy) return; cmp.busy = true;
   $('cmpText').textContent = 'Looking up the other results.';
   const mine = totalOf(rec), day = viewDay, fail = 'The other results cannot be reached right now.';
