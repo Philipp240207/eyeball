@@ -2039,6 +2039,501 @@ addFormDefs('blink', { meteors: { name: 'Meteors', def: { go: 'Watch the sky', s
     judge() { const err = Math.abs(this.input - n) / n; return { err, detail: this.input === n ? `There were ${n}, exactly what you counted.` : `There were ${n}. You said ${this.input}.` }; }
   };
 } } });
+/* ---------- Step 9: the last fourteen new tests ---------- */
+const footOn = (A, ang, P) => { const ux = Math.cos(ang), uy = Math.sin(ang), s = (P.x - A.x) * ux + (P.y - A.y) * uy; return { s, p: { x: A.x + ux * s, y: A.y + uy * s } }; };
+const polyArea = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p.x * q.y - q.x * p.y; } return a / 2; };
+const polyCentroid = P => { const A = polyArea(P); let x = 0, y = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], cr = p.x * q.y - q.x * p.y; x += (p.x + q.x) * cr; y += (p.y + q.y) * cr; } return { x: x / (6 * A), y: y / (6 * A) }; };
+const inPoly = (P, t) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a.y > t.y) !== (b.y > t.y) && t.x < (b.x - a.x) * (t.y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; };
+const fillPoly = (P, col, alpha) => { g.save(); if (alpha != null) g.globalAlpha = alpha; g.fillStyle = col; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p.x * S, p.y * S) : g.moveTo(p.x * S, p.y * S)); g.closePath(); g.fill(); g.restore(); };
+const strokePoly = (P, col, w, dash) => pathLine([...P, P[0]], col, w, dash);
+const greyOf = L => { const v = Math.round(clamp(L, 0, 100) * 2.55); return `rgb(${v},${v},${v})`; };
+const boxFill = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x * S, y * S, w * S, h * S); };
+const angDiff = (a, b) => { let d = ((a - b) % 360 + 540) % 360 - 180; return d === -180 ? 180 : d; };
+const tick = (p, ang, col, half = .028, w = LW) => seg(along(p, ang, -half), along(p, ang, half), col, w);
+/* how far a ray from p at angle ang runs before it leaves the chart (margin m) */
+const rayRoom = (p, ang, m) => { let s = 0; while (s < 1.5 && inBox(along(p, ang, s + .01), m)) s += .01; return s; };
+
+/* Behind (the Poggendorff illusion): a slanted line runs behind a bar. Where does it come out? */
+const mkBehind = () => function (d) {
+  const w = d.f(.12, .22), xl = .5 - w / 2, xr = .5 + w / 2, side = d.sign();
+  let th, yIn, yT, Lv, ok = false;
+  for (let i = 0; i < 300 && !ok; i++) {
+    th = d.f(22, 48) * DEG * d.sign(); yIn = d.f(.28, .72); yT = yIn + Math.tan(th) * w; Lv = d.f(.24, .36);
+    const y0 = yIn - Math.sin(th) * Lv, x0 = xl - Math.cos(th) * Lv;
+    ok = yT > .16 && yT < .84 && y0 > .1 && y0 < .9 && x0 > .05;
+  }
+  if (!ok) { th = 32 * DEG; yIn = .4; yT = yIn + Math.tan(th) * w; Lv = .28; }
+  const F = p => side > 0 ? p : { x: 1 - p.x, y: p.y };
+  const start = F({ x: xl - Math.cos(th) * Lv, y: yIn - Math.sin(th) * Lv }), enter = F({ x: xl, y: yIn }), T = F({ x: xr, y: yT }), xOut = T.x;
+  const bx = Math.min(F({ x: xl, y: 0 }).x, F({ x: xr, y: 0 }).x);
+  return {
+    prompt: 'The line runs behind the bar. Tap where it comes out on the other side.',
+    input: null,
+    constrain: p => ({ x: xOut, y: clamp(p.y, .1, .9) }),
+    truth: () => T,
+    zone: () => ({ type: 'line', at: T, dir: Math.PI / 2, unit: 1 }),
+    unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k) {
+      seg(start, enter, C.ink, LW);
+      boxFill(bx, .08, w, .84, C.wash); g.save(); g.strokeStyle = C.line; g.lineWidth = LW * .8; g.strokeRect(bx * S, .08 * S, w * S, .84 * S); g.restore();
+      if (ph === 'reveal') {
+        const dir = Math.atan2(T.y - enter.y, T.x - enter.x), out = along(T, dir, .1 * k);
+        seg(enter, { x: lerp(enter.x, T.x, Math.min(1, k * 1.4)), y: lerp(enter.y, T.y, Math.min(1, k * 1.4)) }, C.green, LW * .8, [.016, .016]);
+        if (k > .7) seg(T, out, C.green, LW * .8, [.016, .016]);
+        if (this.input) seg(this.input, { x: xOut, y: lerp(this.input.y, T.y, k) }, C.red, LW * 1.7);
+        ring(T, S * .018, C.green, LW);
+      }
+      if (this.input) { tick(this.input, 0, C.ink, .035); disc(this.input, Math.max(3, S * .008), C.ink); }
+    },
+    judge() { const err = Math.abs(this.input.y - T.y), o = fmt(err * 100); return { err, detail: o === '0' ? 'Exactly where it comes out.' : `You were ${o}% of the chart\u2019s height too ${this.input.y < T.y ? 'high' : 'low'}.` }; }
+  };
+};
+
+/* Meet: two dots race towards each other at different speeds and vanish. Where would they meet? */
+const mkMeet = () => function (d) {
+  const ang = d.f(-.42, .42), L = d.f(.62, .76), c = { x: .5, y: d.f(.34, .62) }, A = along(c, ang, -L / 2), B = along(c, ang, L / 2);
+  const r = d.f(1.35, 2.6), fastA = d.chance(.5), vSum = L / d.f(1.6, 2.4), vA = vSum * (fastA ? r : 1) / (r + 1), vB = vSum - vA, Tm = L / vSum;
+  const M = along(A, ang, vA * Tm), tv = Tm * d.f(.42, .6), pA = t => along(A, ang, vA * t), pB = t => along(B, ang, -vB * t);
+  return {
+    prompt: 'Two dots race towards each other and vanish. Tap where they would meet.',
+    input: null, stim: tv * 1000 + 350,
+    constrain: p => along(A, ang, clamp(footOn(A, ang, p).s, .02, L - .02)),
+    truth: () => M,
+    zone: () => ({ type: 'line', at: M, dir: ang, unit: 1 }),
+    unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k, el) {
+      seg(A, B, C.line, LW * .8); tick(A, ang + Math.PI / 2, C.muted); tick(B, ang + Math.PI / 2, C.muted);
+      const t = ph === 'stim' ? Math.min(el, tv) : tv;
+      seg(A, pA(t), C.muted, LW * .9); seg(B, pB(t), C.muted, LW * .9);
+      if (ph === 'stim') { if (el < tv) { disc(pA(t), S * .022, C.ink); disc(pB(t), S * .022, C.ink); } return; }
+      if (ph === 'reveal') {
+        seg(pA(tv), { x: lerp(pA(tv).x, M.x, k), y: lerp(pA(tv).y, M.y, k) }, C.green, LW, [.016, .016]);
+        seg(pB(tv), { x: lerp(pB(tv).x, M.x, k), y: lerp(pB(tv).y, M.y, k) }, C.green, LW, [.016, .016]);
+        if (this.input) seg(this.input, { x: lerp(this.input.x, M.x, k), y: lerp(this.input.y, M.y, k) }, C.red, LW * 1.7);
+        ring(M, S * .022, C.green, LW);
+      }
+      if (this.input) { tick(this.input, ang + Math.PI / 2, C.ink, .035); disc(this.input, Math.max(3, S * .008), C.ink); }
+    },
+    judge() { const err = dist(this.input, M), o = fmt(err * 100); return { err, detail: o === '0' ? 'Right where they meet.' : `You were ${o}% of the chart\u2019s width off.` }; }
+  };
+};
+
+/* Rails (the Ponzo illusion): between converging rails the upper bar looks longer than it is. */
+const mkRails = () => function (d) {
+  const apex = { x: .5, y: d.f(.03, .09) }, base = .95, spread = d.f(.36, .44);
+  const half = y => spread * (y - apex.y) / (base - apex.y);
+  const yA = d.f(.36, .42), yB = d.f(.74, .8), L = Math.min(d.f(.17, .25), 2 * half(yA) - .04), Lmin = .06, Lmax = .62, cx = .5;
+  const toL = h => Lmin + h * (Lmax - Lmin), hT = (L - Lmin) / (Lmax - Lmin);
+  let h0; do { h0 = d.f(.04, .96); } while (Math.abs(toL(h0) - L) < L * .25);
+  const rails = () => {
+    for (const s of [-1, 1]) seg(apex, { x: .5 + s * spread, y: base }, C.muted, LW);
+    for (let j = 1; j <= 12; j++) { const y = apex.y + (base - apex.y) * Math.pow(j / 12, 1.7), h = half(y); seg({ x: .5 - h - .01, y }, { x: .5 + h + .01, y }, C.line, LW * .7); }
+  };
+  const bar = (len, y, col) => { seg({ x: cx - len / 2, y }, { x: cx + len / 2, y }, col, LW * 2.2); };
+  return {
+    prompt: 'Stretch the lower bar until it is exactly as long as the upper one. Ignore the rails.',
+    input: h0, touched: false, H: (Lmax - Lmin) / 2, horiz: true, cx,
+    tapLevel: p => (Math.abs(p.x - cx) * 2 - Lmin) / (Lmax - Lmin),
+    truth: () => hT,
+    unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k) {
+      rails(); const LB = toL(this.input);
+      bar(L, yA, C.ink); bar(LB, yB, C.ink);
+      if (ph === 'reveal') {
+        for (const s of [-1, 1]) {
+          const xT = cx + s * L / 2;
+          seg({ x: xT, y: yA + .025 }, { x: xT, y: lerp(yA + .025, yB + .05, k) }, C.green, LW * .7, [.016, .016]);
+          seg({ x: cx + s * LB / 2, y: yB }, { x: lerp(cx + s * LB / 2, xT, k), y: yB }, C.red, LW * 2.2);
+        }
+        label('same length', { x: cx, y: yB + .1 }, C.green, .04);
+      }
+    },
+    judge() { const r = toL(this.input) / L, err = Math.abs(r - 1), o = fmt(err * 100); return { err, detail: o === '0' ? 'Exactly the same length.' : `Your bar is ${o}% too ${lenWord(r, 'long', 'short')}.` }; }
+  };
+};
+
+/* Times: how many times longer is one bar than the other? Answered in tenths. */
+const mkTimes = () => function (d) {
+  let R; do { R = d.i(14, 75) / 10; } while (Math.abs(R - Math.round(R)) < .15 && d.chance(.6));
+  const a = d.f(.055, Math.min(.13, .78 / R)), b = a * R, yA = d.f(.28, .38), yB = d.f(.56, .66);
+  const xA = d.f(.1, .9 - a), xB = d.f(.1, Math.max(.1, .9 - b));
+  const bar = (x, y, len, col, w = LW * 2.4) => { seg({ x, y }, { x: x + len, y }, col, w); tick({ x, y }, Math.PI / 2, col, .022, LW); tick({ x: x + len, y }, Math.PI / 2, col, .022, LW); };
+  return {
+    prompt: 'How many times longer is the long bar than the short one?',
+    input: null, nmin: 10, nmax: 90, nstart: 30, nlabel: 'How many times longer, in tenths',
+    truth: () => Math.round(R * 10),
+    unit: e => `${fmt(e)}`,
+    draw(ph, k) {
+      bar(xA, yA, a, C.ink); bar(xB, yB, b, C.ink);
+      if (ph === 'play') label(this.input == null ? '?' : (this.input / 10).toFixed(1) + ' times', { x: .5, y: .86 }, this.input == null ? C.line : C.ink, .07, FD, 400, false);
+      if (ph === 'reveal') {
+        const n = R * k, y = yB - .055;
+        for (let j = 0; j < Math.ceil(n); j++) { const x0 = xB + a * j, x1 = xB + a * Math.min(j + 1, n); seg({ x: x0, y }, { x: x1, y }, j % 2 ? C.muted : C.green, LW * 1.8); }
+        label(`${R.toFixed(1)} times`, { x: .5, y: .88 }, C.green, .06);
+      }
+    },
+    judge() { const v = this.input / 10, err = Math.abs(v - R) / R; return { err, detail: Math.abs(v - R) < .05 ? `It is ${R.toFixed(1)} times, exactly what you said.` : `It is ${R.toFixed(1)} times. You said ${v.toFixed(1)}.` }; }
+  };
+};
+
+/* Turn: rotate a shape until it sits exactly like its twin. */
+const TURN_SHAPES = [
+  [[1, 0], [.3, .5], [.3, .18], [-.55, .18], [-.85, .55], [-.98, .4], [-.75, .05], [-.75, -.18], [.3, -.18], [.3, -.38]],
+  [[.95, .15], [.95, .58], [-.25, .58], [-.25, -.88], [.2, -.88], [.2, .15]],
+  [[-.72, .95], [-.72, -.95], [.95, -.48], [-.52, -.02], [-.52, .95]]
+];
+const mkTurn = () => function (d) {
+  const shape = d.pick(TURN_SHAPES), sc = .15, cT = { x: .5, y: .27 }, V = { x: .5, y: .69 }, rKnob = .21;
+  const target = d.f(0, 360); let s0; do { s0 = d.f(0, 360); } while (Math.abs(angDiff(s0, target)) < 45);
+  const place = (c, deg) => { const a = deg * DEG, ca = Math.cos(a), sa = Math.sin(a); return shape.map(([x, y]) => ({ x: c.x + (x * ca - y * sa) * sc, y: c.y + (x * sa + y * ca) * sc })); };
+  const body = (c, deg, col, fill) => { const P = place(c, deg); if (fill) fillPoly(P, fill); strokePoly(P, col, LW); };
+  return {
+    prompt: 'Turn the lower shape until it sits exactly like the upper one.',
+    V, phi: 0, dir: 1, maxA: 360, wrap: true, input: s0, touched: false,
+    truth: () => target,
+    zone: () => ({ type: 'arc', c: V, r: rKnob, a: target * DEG }),
+    unit: e => `${fmt(e)}°`,
+    draw(ph, k) {
+      body(cT, target, C.ink, C.wash);
+      if (ph === 'play') arcStroke(V, rKnob, 0, TAU, C.line, LW * .5, [.01, .012]);
+      body(V, this.input, C.ink, C.wash);
+      if (ph === 'play') ring(along(V, this.input * DEG, rKnob), Math.max(7, S * .02), C.ink, LW * .8, C.stage);
+      if (ph === 'reveal') {
+        g.save(); g.globalAlpha = k; strokePoly(place(V, target), C.green, LW, [.014, .014]); g.restore();
+        const dl = angDiff(target, this.input), a0 = this.input * DEG, a1 = a0 + dl * DEG * k;
+        arcStroke(V, rKnob, a0, a1, C.red, LW * 1.7, null, dl < 0);
+      }
+    },
+    judge() { const err = Math.abs(angDiff(this.input, target)); return { err, detail: err < .5 ? 'Exactly the same turn.' : `You were ${fmt(err)}° off.` }; }
+  };
+};
+
+/* Hop: a dot hops to four places. Where did it land the second (or third) time? */
+const mkHop = () => function (d) {
+  const pts = []; let tries = 0;
+  while (pts.length < 5 && tries++ < 4000) { const p = { x: d.f(.12, .88), y: d.f(.14, .8) }; if (pts.every(q => dist(p, q) > .24)) pts.push(p); }
+  while (pts.length < 5) pts.push([{ x: .2, y: .2 }, { x: .8, y: .25 }, { x: .25, y: .75 }, { x: .75, y: .7 }, { x: .5, y: .45 }][pts.length]);
+  const ask = d.pick([2, 3]), T = pts[ask], hop = .42, rest = .4, t0 = .35, at = j => t0 + (j - 1) * (hop + rest), end = at(4) + hop + .6;
+  const posAt = t => {
+    if (t < t0) return { p: pts[0], land: -1, since: 9 };
+    for (let j = 1; j <= 4; j++) {
+      const s = at(j);
+      if (t < s + hop) { const u = clamp((t - s) / hop, 0, 1), a = pts[j - 1], b = pts[j]; return { p: { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u) - Math.sin(u * Math.PI) * .07 }, land: -1, since: 9 }; }
+      if (t < s + hop + rest || j === 4) return { p: pts[j], land: j, since: t - s - hop };
+    }
+    return { p: pts[4], land: 4, since: 9 };
+  };
+  const word = ask === 2 ? 'second' : 'third';
+  return {
+    prompt: `Watch the dot hop four times. Then tap where it landed the ${word} time.`,
+    input: null, stim: end * 1000,
+    truth: () => T,
+    zone: () => ({ type: 'ring', at: T, unit: 1 }),
+    unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k, el) {
+      if (ph === 'stim') {
+        const s = posAt(el);
+        if (s.land > 0 && s.since < .35) { const f = s.since / .35; ring(s.p, S * (.025 + .05 * f), `rgba(242,236,221,${.5 * (1 - f)})`, LW * .8); }
+        disc(s.p, S * .024, C.ink); return;
+      }
+      if (ph === 'reveal') {
+        const path = []; for (let j = 0; j <= 4; j++) path.push(pts[j]);
+        g.save(); g.globalAlpha = k; pathLine(path, C.line, LW * .7, [.012, .014]);
+        for (let j = 1; j <= 4; j++) { disc(pts[j], Math.max(3, S * .009), j === ask ? C.green : C.muted); label(String(j), { x: pts[j].x, y: pts[j].y - .045 }, j === ask ? C.green : C.muted, .036, FB, 600, false); }
+        g.restore();
+        if (this.input) seg(this.input, { x: lerp(this.input.x, T.x, k), y: lerp(this.input.y, T.y, k) }, C.red, LW * 1.7);
+        ring(T, S * .024, C.green, LW);
+      }
+      if (this.input) reticle(this.input, C.ink);
+    },
+    judge() { const err = dist(this.input, T), o = fmt(err * 100); return { err, detail: o === '0' ? 'Right on its landing spot.' : `You were ${o}% of the chart\u2019s width away.` }; }
+  };
+};
+
+/* Rhythm: four flashes keep a steady beat, then stop. Tap the next four beats. */
+const mkRhythm = () => function (d) {
+  const T = d.f(.46, .76), b0 = .7, life = .12, flashes = [0, 1, 2, 3].map(j => b0 + j * T), beats = [4, 5, 6, 7].map(j => b0 + j * T), c = { x: .5, y: .38 };
+  const lamp = on => {
+    if (!on) { ring(c, .12 * S, C.line, LW); return; }
+    g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(c.x * S, c.y * S, 0, c.x * S, c.y * S, .36 * S); gr.addColorStop(0, 'rgba(233,181,80,.5)'); gr.addColorStop(1, 'rgba(233,181,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); g.restore(); disc(c, .12 * S, C.green);
+  };
+  const tEnd = beats[3] + T, X = t => .1 + .8 * clamp(t / tEnd, 0, 1);
+  return {
+    prompt: 'The light flashes four times to a steady beat. Then keep the beat going: tap four more times, right on it.',
+    input: null, taps: 4, tapFrom: b0 + 3.45 * T, limit: beats[3] + Math.max(1, 1.5 * T), got: null,
+    get lateText() { const n = (this.got || []).length; return n ? `You tapped ${n} of the four beats before the time ran out.` : 'You never tapped. The beat went on without you.'; },
+    truth: () => beats,
+    unit: e => `${e.toFixed(2)} s`,
+    draw(ph, k, el) {
+      const taps = this.got || (Array.isArray(this.input) ? this.input : []);
+      if (ph !== 'reveal') {
+        lamp(ph === 'play' && flashes.some(x => el >= x && el < x + life));
+        for (let j = 0; j < 4; j++) { const p = { x: .5 + (j - 1.5) * .08, y: .66 }; if (j < taps.length) disc(p, S * .016, C.ink); else ring(p, S * .016, C.line, LW * .8); }
+        if (ph === 'play') label(el < flashes[3] + life ? 'watch the beat' : taps.length ? 'keep going' : 'now you', { x: .5, y: .76 }, C.muted, .04, FB, 400, false);
+        return;
+      }
+      lamp(false);
+      const y = .7;
+      seg({ x: .1, y }, { x: .9, y }, C.line, LW * .7);
+      for (const f of flashes) seg({ x: X(f), y: y - .025 }, { x: X(f), y: y + .025 }, C.muted, LW);
+      beats.forEach((b, j) => { if (j / 4 <= k) { seg({ x: X(b), y: y - .045 }, { x: X(b), y: y + .045 }, C.green, LW * 1.2); } });
+      taps.slice(0, 4).forEach((t, j) => { if (j / 4 <= k) disc({ x: X(t), y: y + .075 }, Math.max(3, S * .011), C.red); });
+      label('the beat', { x: X(beats[0]) - .02, y: y - .08 }, C.green, .034, FB, 600, false);
+      label('your taps', { x: X(beats[0]) - .02, y: y + .13 }, C.red, .034, FB, 600, false);
+    },
+    judge() {
+      const taps = this.got || (Array.isArray(this.input) ? this.input : []);
+      if (taps.length < 4) return { err: 9, detail: 'Not all four beats were tapped.' };
+      const offs = beats.map((b, j) => taps[j] - b), err = offs.reduce((a, v) => a + Math.abs(v), 0) / 4, mean = offs.reduce((a, v) => a + v, 0) / 4;
+      return { err, detail: err < .01 ? 'Right on the beat, every time.' : `Your taps were ${err.toFixed(2)} s off the beat on average` + (Math.abs(mean) > .02 ? `, mostly ${mean < 0 ? 'early' : 'late'}.` : '.') };
+    }
+  };
+};
+
+/* Grey (simultaneous contrast): the same grey looks lighter on dark and darker on light. Safe for colour-blind players. */
+const mkGrey = () => function (d) {
+  const darkLeft = d.chance(.5), bgD = d.f(6, 18), bgL = d.f(80, 94), LT = d.f(38, 62), Lmin = 12, Lmax = 92;
+  const toL = h => Lmin + h * (Lmax - Lmin), hT = (LT - Lmin) / (Lmax - Lmin);
+  const yourBg = darkLeft ? bgL : bgD;
+  let h0; do { h0 = d.f(.04, .96); } while (Math.abs(toL(h0) - LT) < 14 || Math.abs(toL(h0) - yourBg) < 14);
+  const cl = { x: .27, y: .34 }, cr = { x: .73, y: .34 }, hs = .085, x0 = .12, x1 = .88, yS = .9;
+  const patch = (c, L) => boxFill(c.x - hs, c.y - hs, hs * 2, hs * 2, greyOf(L));
+  return {
+    prompt: 'Make the right patch exactly as light as the left one. Ignore the backgrounds.',
+    input: h0, touched: false, H: .8, horiz: true, cx: -1,
+    tapLevel(p) { return p.y > .8 ? (p.x - x0) / (x1 - x0) : this.input; },
+    truth: () => hT,
+    unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k) {
+      const L = toL(this.input);
+      boxFill(.04, .06, .46, .56, greyOf(darkLeft ? bgD : bgL)); boxFill(.5, .06, .46, .56, greyOf(darkLeft ? bgL : bgD));
+      patch(cl, LT); patch(cr, L);
+      if (ph === 'play' && !this.touched) { g.save(); g.globalAlpha = .45; g.strokeStyle = C.muted; g.lineWidth = Math.max(1, LW * .5); g.setLineDash([S * .01, S * .01]); g.strokeRect((cr.x - hs - .012) * S, (cr.y - hs - .012) * S, (hs * 2 + .024) * S, (hs * 2 + .024) * S); g.restore(); }
+      if (ph === 'reveal') {
+        g.save(); g.globalAlpha = k; boxFill(.04, .66, .92, .16, greyOf(50));
+        const a = { x: .5 - hs - .01, y: .74 }, b = { x: .5 + hs + .01, y: .74 }; patch(a, LT); patch(b, L);
+        g.restore();
+        label('the same background', { x: .5, y: .87 }, C.muted, .034, FB, 600, false);
+        return;
+      }
+      if (ph === 'play') {
+        const gr = g.createLinearGradient(x0 * S, 0, x1 * S, 0); gr.addColorStop(0, greyOf(Lmin)); gr.addColorStop(1, greyOf(Lmax));
+        g.save(); g.fillStyle = gr; g.beginPath(); g.roundRect ? g.roundRect(x0 * S, (yS - .022) * S, (x1 - x0) * S, .044 * S, .022 * S) : g.rect(x0 * S, (yS - .022) * S, (x1 - x0) * S, .044 * S); g.fill(); g.restore();
+        ring({ x: x0 + (x1 - x0) * this.input, y: yS }, Math.max(8, S * .03), C.ink, LW, greyOf(L));
+      }
+    },
+    judge() { const L = toL(this.input), err = Math.abs(L - LT), o = Math.round(err); return { err, detail: o === 0 ? 'Exactly the same grey.' : `Your patch is ${o} shade${o === 1 ? '' : 's'} too ${L > LT ? 'light' : 'dark'}, on a scale of 100.` }; }
+  };
+};
+
+/* Balance: where would this odd flat shape balance on a pin? (Its centre of mass.) */
+const mkBalance = () => function (d) {
+  let P, G, ok = false;
+  for (let i = 0; i < 600 && !ok; i++) {
+    const n = d.i(6, 9), c = { x: d.f(.44, .56), y: d.f(.42, .52) }, a0 = d.f(0, TAU);
+    P = []; for (let j = 0; j < n; j++) { const a = a0 + (j + d.f(-.3, .3)) / n * TAU, r = d.f(.1, .34); P.push({ x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r }); }
+    if (!P.every(p => inBox(p, .06))) continue;
+    G = polyCentroid(P);
+    const xs = P.map(p => p.x), ys = P.map(p => p.y), bc = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+    ok = Math.abs(polyArea(P)) > .05 && inPoly(P, G) && dist(G, bc) > .03;
+  }
+  if (!ok) { P = [{ x: .3, y: .3 }, { x: .75, y: .35 }, { x: .6, y: .5 }, { x: .7, y: .75 }, { x: .28, y: .7 }]; G = polyCentroid(P); }
+  return {
+    prompt: 'Tap the point where this shape would balance on the tip of a pin.',
+    input: null,
+    truth: () => G,
+    zone: () => ({ type: 'ring', at: G, unit: 1 }),
+    unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k) {
+      fillPoly(P, C.wash); strokePoly(P, C.ink, LW);
+      if (ph === 'reveal') {
+        g.save(); g.globalAlpha = k; seg(G, { x: G.x, y: Math.min(.97, G.y + .3) }, C.green, LW * .9); disc({ x: G.x, y: Math.min(.97, G.y + .3) }, Math.max(3, S * .01), C.green); g.restore();
+        if (this.input) seg(this.input, { x: lerp(this.input.x, G.x, k), y: lerp(this.input.y, G.y, k) }, C.red, LW * 1.7);
+        disc(G, Math.max(4, S * .014), C.green);
+      }
+      if (this.input) reticle(this.input, C.ink);
+    },
+    judge() { const err = dist(this.input, G), o = fmt(err * 100); return { err, detail: o === '0' ? 'It balances right there.' : `You were ${o}% of the chart\u2019s width away from the balance point.` }; }
+  };
+};
+
+/* Share: what share of the dots are hollow rings? */
+const mkShare = () => function (d) {
+  const N = d.i(48, 120); let p; do { p = d.i(10, 90); } while ([25, 50, 75].some(v => Math.abs(p - v) < 3));
+  const md = clamp(.55 / Math.sqrt(N), .035, .07), pts = []; let tries = 0;
+  while (pts.length < N && tries++ < 30000) { const q = { x: d.f(.08, .92), y: d.f(.08, .76) }; if (pts.every(o => dist(o, q) > md)) pts.push(q); }
+  const n = pts.length, nh = clamp(Math.round(n * p / 100), 1, n - 1), pct = Math.round(100 * nh / n), order = d.shuffle(pts.map((_, j) => j)), hollow = new Set(order.slice(0, nh)), r = md * .3;
+  return {
+    prompt: 'What share of the dots are hollow rings? Answer in percent.',
+    input: null, nmin: 1, nmax: 99, nstart: 50, nlabel: 'Share of rings in percent',
+    truth: () => pct,
+    unit: e => `${fmt(e)} points`,
+    draw(ph, k) {
+      const lit = ph === 'reveal' ? Math.round(nh * k) : 0; let seen = 0;
+      pts.forEach((q, j) => { if (hollow.has(j)) { ring(q, r * S, seen++ < lit ? C.green : C.ink, LW * .9); } else disc(q, r * S, C.ink); });
+      if (ph === 'play') label(this.input == null ? '?' : this.input + '%', { x: .5, y: .87 }, this.input == null ? C.line : C.ink, .075, FD, 400, false);
+      if (ph === 'reveal') label(`${nh} of ${n} are rings: ${pct}%`, { x: .5, y: .88 }, C.green, .05);
+    },
+    judge() { const err = Math.abs(this.input - pct); return { err, detail: err === 0 ? `It is ${pct}%, exactly what you said.` : `It is ${pct}%. You said ${this.input}%.` }; }
+  };
+};
+
+/* Slide: a puck slows down evenly and vanishes. Where does it stop? */
+const mkSlide = () => function (d) {
+  let P0, ang, D, room, ok = false;
+  for (let i = 0; i < 400 && !ok; i++) { ang = d.f(0, TAU); D = d.f(.36, .62); P0 = { x: d.f(.12, .88), y: d.f(.14, .84) }; room = rayRoom(P0, ang, .06); ok = room > D * 1.25; }
+  if (!ok) { ang = 0; D = .5; P0 = { x: .12, y: .5 }; room = .8; }
+  const Ts = d.f(1.7, 2.6), v0 = 2 * D / Ts, acc = v0 / Ts, tv = Ts * d.f(.36, .56), sAt = t => t >= Ts ? D : v0 * t - acc * t * t / 2, sv = sAt(tv), T = along(P0, ang, D);
+  return {
+    prompt: 'The puck slows down evenly and vanishes. Tap where it comes to a stop.',
+    input: null, stim: tv * 1000 + 350,
+    constrain: p => along(P0, ang, clamp(footOn(P0, ang, p).s, sv * .5, room)),
+    truth: () => T,
+    zone: () => ({ type: 'line', at: T, dir: ang, unit: 1 }),
+    unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k, el) {
+      pathLine([P0, along(P0, ang, room)], C.line, LW * .6, [.006, .016]); ring(P0, S * .028, C.muted, LW * .8);
+      const s = ph === 'stim' ? sAt(Math.min(el, tv)) : sv;
+      if (ph === 'stim') { if (el < tv) { seg(along(P0, ang, Math.max(0, s - .07)), along(P0, ang, s), 'rgba(242,236,221,.22)', LW * 3); disc(along(P0, ang, s), S * .028, C.ink); } return; }
+      if (ph === 'reveal') {
+        const V = along(P0, ang, sv); seg(V, along(P0, ang, lerp(sv, D, k)), C.green, LW, [.016, .016]); ring(T, S * .028, C.green, LW);
+        if (this.input) seg(this.input, { x: lerp(this.input.x, T.x, k), y: lerp(this.input.y, T.y, k) }, C.red, LW * 1.7);
+      }
+      if (this.input) { tick(this.input, ang + Math.PI / 2, C.ink, .035); disc(this.input, Math.max(3, S * .008), C.ink); }
+    },
+    judge() { const s = footOn(P0, ang, this.input).s, err = Math.abs(s - D), o = fmt(err * 100); return { err, detail: o === '0' ? 'Right where it stops.' : `You were ${o}% of the chart\u2019s width ${s < D ? 'short' : 'too far'}.` }; }
+  };
+};
+
+/* Parallel (the Zoellner illusion): cross strokes make parallel lines look tilted. */
+const mkParallel = () => function (d) {
+  const alpha = 90 + d.f(6, 24) * d.sign(), A = { x: .3, y: .5 }, V = { x: .7, y: .5 }, len = .74, hatch = d.f(36, 50) * DEG, n = 12;
+  const tr = ((alpha % 180) + 180) % 180; let b0; do { b0 = tr + d.f(6, 18) * d.sign(); } while (false);
+  const lineWith = (c, deg, side, col) => {
+    const a = deg * DEG, p1 = along(c, a, -len / 2), p2 = along(c, a, len / 2); seg(p1, p2, col, LW);
+    for (let j = 1; j < n; j++) { const q = along(p1, a, len * j / n), ha = a + side * hatch; seg(along(q, ha, -.042), along(q, ha, .042), col, LW * .75); }
+  };
+  return {
+    prompt: 'Turn the right line until it runs exactly parallel to the left one. Ignore the short cross strokes.',
+    V, phi: 0, dir: 1, line: true, input: ((b0 % 180) + 180) % 180, touched: false,
+    truth: () => tr,
+    zone: () => ({ type: 'arc', c: V, r: len / 2, a: alpha * DEG }),
+    unit: e => `${fmt(e)}°`,
+    draw(ph, k) {
+      lineWith(A, alpha, 1, C.ink); lineWith(V, this.input, -1, C.ink);
+      if (ph === 'play') ring(along(V, this.input * DEG, len / 2), Math.max(7, S * .02), C.ink, LW * .8, C.stage);
+      if (ph === 'reveal') {
+        g.save(); g.globalAlpha = k; seg(along(V, alpha * DEG, -len / 2), along(V, alpha * DEG, len / 2), C.green, LW, [.016, .016]); g.restore();
+        let dl = tr - this.input; if (dl > 90) dl -= 180; if (dl < -90) dl += 180;
+        const a0 = this.input * DEG, a1 = a0 + dl * DEG * k; arcStroke(V, len / 2 - .02, a0, a1, C.red, LW * 1.7, null, dl < 0);
+      }
+    },
+    judge() { let dl = Math.abs(this.input - tr) % 180; dl = Math.min(dl, 180 - dl); return { err: dl, detail: dl < .25 ? 'Exactly parallel.' : `Your line was ${fmt(dl)}° off parallel.` }; }
+  };
+};
+
+/* Circle: draw a perfect circle in one stroke. */
+function resample(P, n) {
+  const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + dist(P[i - 1], P[i]));
+  const tot = L[L.length - 1] || 1, out = []; let j = 0;
+  for (let i = 0; i < n; i++) { const s = tot * i / (n - 1); while (j < P.length - 2 && L[j + 1] < s) j++; const u = (s - L[j]) / ((L[j + 1] - L[j]) || 1); out.push({ x: lerp(P[j].x, P[j + 1].x, clamp(u, 0, 1)), y: lerp(P[j].y, P[j + 1].y, clamp(u, 0, 1)) }); }
+  return out;
+}
+function fitCircle(P) {
+  const n = P.length; let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, sxz = 0, syz = 0, sz = 0;
+  for (const p of P) { const z = p.x * p.x + p.y * p.y; sx += p.x; sy += p.y; sxx += p.x * p.x; syy += p.y * p.y; sxy += p.x * p.y; sxz += p.x * z; syz += p.y * z; sz += z; }
+  const det3 = (a, b, c, d2, e, f, g2, h, i) => a * (e * i - f * h) - b * (d2 * i - f * g2) + c * (d2 * h - e * g2);
+  const M = det3(sxx, sxy, sx, sxy, syy, sy, sx, sy, n);
+  const cen = { x: sx / n, y: sy / n };
+  if (Math.abs(M) < 1e-12) return { c: cen, r: P.reduce((a, p) => a + dist(p, cen), 0) / n };
+  const Dd = det3(-sxz, sxy, sx, -syz, syy, sy, -sz, sy, n) / M, Ee = det3(sxx, -sxz, sx, sxy, -syz, sy, sx, -sz, n) / M, Ff = det3(sxx, sxy, -sxz, sxy, syy, -syz, sx, sy, -sz) / M;
+  const c = { x: -Dd / 2, y: -Ee / 2 }, r2 = c.x * c.x + c.y * c.y - Ff;
+  return r2 > 0 ? { c, r: Math.sqrt(r2) } : { c: cen, r: P.reduce((a, p) => a + dist(p, cen), 0) / n };
+}
+function circleStats(raw) {
+  const P = resample(raw, 160), f = fitCircle(P), rs = P.map(p => dist(p, f.c)), mean = rs.reduce((a, v) => a + v, 0) / rs.length;
+  const sd = Math.sqrt(rs.reduce((a, v) => a + (v - mean) * (v - mean), 0) / rs.length), dev = rs.reduce((a, v) => a + Math.abs(v - mean), 0) / rs.length / mean;
+  let sweep = 0; for (let i = 1; i < P.length; i++) sweep += wrapAng(Math.atan2(P[i].y - f.c.y, P[i].x - f.c.x) - Math.atan2(P[i - 1].y - f.c.y, P[i - 1].x - f.c.x));
+  return { c: f.c, r: mean, cv: sd / mean, dev, sweep: Math.abs(sweep) / DEG, gap: dist(raw[0], raw[raw.length - 1]) / mean };
+}
+const wrapAng = a => { while (a > Math.PI) a -= TAU; while (a <= -Math.PI) a += TAU; return a; };
+const mkCircle = () => function (d) {
+  const c = { x: .5, y: .47 }, R0 = .27;
+  const ideal = Array.from({ length: 97 }, (_, j) => ({ x: c.x + Math.cos(j / 96 * TAU - Math.PI / 2) * R0, y: c.y + Math.sin(j / 96 * TAU - Math.PI / 2) * R0 }));
+  return {
+    prompt: 'Draw a perfect circle in one stroke, as round as you can.',
+    input: null, touched: false,
+    truth: () => ({ pts: ideal }),
+    unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k) {
+      const pts = this.input && this.input.pts;
+      if (ph !== 'reveal' && !(pts && pts.length > 1)) { arcStroke(c, R0, 0, TAU, C.line, LW * .5, [.006, .02]); label('draw here', c, C.muted, .04, FB, 400, false); }
+      if (pts && pts.length > 1) pathLine(pts, C.ink, LW * 1.4);
+      if (ph === 'reveal' && pts && pts.length > 7) {
+        const st = circleStats(pts);
+        arcStroke(st.c, st.r, -Math.PI / 2, -Math.PI / 2 + TAU * k, C.green, LW * .9, [.016, .016]);
+        if (k > .5) for (let i = 1; i < pts.length; i++) { const m = { x: (pts[i].x + pts[i - 1].x) / 2, y: (pts[i].y + pts[i - 1].y) / 2 }; if (Math.abs(dist(m, st.c) - st.r) > st.r * .05) seg(pts[i - 1], pts[i], C.red, LW * 1.6); }
+        label(`${clamp(Math.round(100 - st.dev * 100 * 4), 0, 100)}% round`, { x: .5, y: .88 }, C.green, .05);
+      }
+    },
+    judge() {
+      const st = circleStats(this.input.pts), why = [];
+      let err = st.cv;
+      if (st.sweep < 330) { err += (330 - st.sweep) / 360 * .6; why.push(st.sweep < 250 ? 'It is far from a full circle.' : 'It does not quite close.'); }
+      else if (st.gap > .25 && st.sweep < 400) { err += (st.gap - .25) * .3; why.push('Its ends do not quite meet.'); }
+      if (st.r < .1) { err += (.1 - st.r) * 2; why.push('Draw it bigger next time.'); }
+      const o = fmt(st.dev * 100);
+      return { err, detail: (o === '0' ? 'A perfect circle.' : `On average it strays ${o}% from a perfect circle.`) + (why.length ? ' ' + why.join(' ') : '') };
+    }
+  };
+};
+
+/* Nearest: tap the point on the line that is closest to the dot. */
+const mkNearest = () => function (d) {
+  let ang, F, P, ok = false;
+  for (let i = 0; i < 500 && !ok; i++) {
+    ang = d.f(0, Math.PI); const m = ((ang / DEG) % 90 + 90) % 90; if (m < 12 || m > 78) continue;
+    F = { x: d.f(.3, .7), y: d.f(.3, .7) }; P = along(F, ang + Math.PI / 2, d.f(.12, .3) * d.sign()); ok = inBox(P, .1);
+  }
+  if (!ok) { ang = .7; F = { x: .5, y: .5 }; P = along(F, ang + Math.PI / 2, .2); }
+  const [A, B] = clipLine(F, ang, .04), u = Math.atan2(B.y - A.y, B.x - A.x), len = dist(A, B);
+  return {
+    prompt: 'Tap the point on the line that is closest to the dot.',
+    input: null,
+    constrain: p => along(A, u, clamp(footOn(A, u, p).s, .01, len - .01)),
+    truth: () => F,
+    zone: () => ({ type: 'line', at: F, dir: u, unit: 1 }),
+    unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k) {
+      seg(A, B, C.ink, LW); disc(P, Math.max(5, S * .019), C.ink);
+      if (ph === 'reveal') {
+        seg(P, { x: lerp(P.x, F.x, k), y: lerp(P.y, F.y, k) }, C.green, LW * .8, [.016, .016]);
+        if (k > .6) { const nrm = Math.atan2(P.y - F.y, P.x - F.x), q = .03, a = along(F, u, q), b = along(along(F, u, q), nrm, q), c2 = along(F, nrm, q); pathLine([a, b, c2], C.green, LW * .8); }
+        if (this.input) seg(this.input, { x: lerp(this.input.x, F.x, k), y: lerp(this.input.y, F.y, k) }, C.red, LW * 1.7);
+        ring(F, S * .018, C.green, LW);
+      }
+      if (this.input) { tick(this.input, u + Math.PI / 2, C.ink, .035); disc(this.input, Math.max(3, S * .008), C.ink); }
+    },
+    judge() { const err = dist(this.input, F), o = fmt(err * 100); return { err, detail: o === '0' ? 'Exactly the closest point.' : `You were ${o}% of the chart\u2019s width off.` }; }
+  };
+};
+
+Object.assign(CH, {
+  behind: { name: 'Behind', kind: 'point', clock: 20, tol: .14, hint: 'Tap the edge where the line comes out.', make: mkBehind() },
+  meet: { name: 'Meet', kind: 'point', clock: 12, tol: .2, stim: 1, go: 'Start the race', stimHint: 'Watch both dots.', hint: 'Tap the track where they meet.', make: mkMeet() },
+  rails: { name: 'Rails', kind: 'level', clock: 20, tol: .35, hint: 'Drag left or right to stretch the bar.', make: mkRails() },
+  times: { name: 'Times', kind: 'number', clock: 20, tol: .4, hint: 'Slide to how many times longer it is.', make: mkTimes() },
+  turn: { name: 'Turn', kind: 'angle', clock: 20, tol: 28, hint: 'Drag around the shape to turn it.', make: mkTurn() },
+  hop: { name: 'Hop', kind: 'point', clock: 12, tol: .2, stim: 1, go: 'Start the hops', stimHint: 'Remember where it lands.', hint: 'Tap where it landed.', make: mkHop() },
+  rhythm: { name: 'Rhythm', kind: 'timing', go: 'Start the beat', stop: 'Tap', tol: .3, make: mkRhythm() },
+  grey: { name: 'Grey', kind: 'level', clock: 20, tol: 22, hint: 'Drag left or right to make the patch lighter or darker.', make: mkGrey() },
+  balance: { name: 'Balance', kind: 'point', clock: 20, tol: .15, hint: 'Tap the balance point.', make: mkBalance() },
+  share: { name: 'Share', kind: 'number', clock: 20, tol: 25, hint: 'Slide to the share you see.', make: mkShare() },
+  slide: { name: 'Slide', kind: 'point', clock: 12, tol: .16, stim: 1, go: 'Push the puck', stimHint: 'Watch it slow down.', hint: 'Tap where it stops.', make: mkSlide() },
+  parallel: { name: 'Parallel', kind: 'angle', clock: 20, tol: 15, hint: 'Drag around the line to turn it.', make: mkParallel() },
+  circle: { name: 'Circle', kind: 'draw', clock: 20, tol: .18, hint: 'Draw in one go, then lock in. Draw again to start over.', make: mkCircle() },
+  nearest: { name: 'Nearest', kind: 'point', clock: 20, tol: .12, hint: 'Tap the line.', make: mkNearest() }
+});
 const SPATIAL = ['split', 'angle', 'centre', 'corner', 'crossing', 'fill', 'level', 'halve', 'match'], EVENT = ['count', 'clock', 'colour', 'tunnel', 'landing', 'recall', 'hold'], ORDER = SPATIAL.concat(EVENT);
 const HINTS = {
   point: 'Tap to place your mark.',
@@ -2253,7 +2748,7 @@ function lineup(day) {
 /* ---------- rotation v3, from Daily No. 21 on ----------
    Five families. Every Daily mixes at least four of them, a test rests for a few days before it comes back,
    and when it comes back it comes in another form if it has one. New tests premiere on fixed days, for everyone. */
-const V3 = 21;
+const V3 = 21, V4 = 28;
 const FAMILY = {
   split: 'geo', angle: 'geo', centre: 'geo', corner: 'geo', crossing: 'geo', halve: 'geo', mirror: 'geo', balance: 'geo', nearest: 'geo', turn: 'geo', circle: 'geo',
   fill: 'amt', match: 'amt', count: 'amt', slice: 'amt', times: 'amt', share: 'amt', blink: 'amt',
@@ -2300,6 +2795,26 @@ function makePlan(d) {
   const want = sp && sp.want ? sp.want.filter(t => liveOn(t, d)) : null;
   const minGap = clamp(Math.floor(pool.length / 5) - 1, 1, 6), gapOf = t => d - (PLAN.last[t] || -99);
   const jit = {}; for (const t of pool) jit[t] = rnd.next();
+  /* From No. 28, with the full set of tests, the mix of families comes first and the rest second, and among the tests
+     that have rested long enough the pick is a weighted draw, so the same tests do not keep turning up together. */
+  if (d >= V4) {
+    /* tests that a special night in the next three days will need are kept back, so they come to it rested */
+    const soon = new Set(); for (let k = 1; k <= 3; k++) { const s2 = SPECIAL[specialOn(d + k)]; if (s2 && s2.want) s2.want.forEach(t => soon.add(t)); }
+    while (picked.length < 5) {
+      let c = pool.filter(t => !picked.includes(t));
+      if (!c.length) break;
+      const wl = want ? want.filter(t => !picked.includes(t)) : [];
+      if (wl.length) { const w = c.filter(t => wl.includes(t)); if (w.length) c = w; }
+      else { const fresh = c.filter(t => !fam[FAMILY[t]]), ok = c.filter(t => (fam[FAMILY[t]] || 0) < 2); if (Object.keys(fam).length < 4 && fresh.length) c = fresh; else if (ok.length) c = ok; const kept = c.filter(t => !soon.has(t)); if (kept.length) c = kept; }
+      const rested = c.filter(t => gapOf(t) > minGap);
+      if (rested.length) {
+        const wts = rested.map(t => Math.min(gapOf(t), 30) - minGap), tot = wts.reduce((a, v) => a + v, 0);
+        let r = rnd.next() * tot, pick = rested[rested.length - 1];
+        for (let i = 0; i < rested.length; i++) { r -= wts[i]; if (r <= 0) { pick = rested[i]; break; } }
+        take(pick);
+      } else { c.sort((a, b) => (gapOf(b) - gapOf(a)) || (jit[a] - jit[b])); take(c[0]); }
+    }
+  }
   while (picked.length < 5) {
     let c = pool.filter(t => !picked.includes(t));
     if (!c.length) break;
@@ -2400,6 +2915,7 @@ function demoInput(D, f) {
   else if (D.kind === 'angle' || D.kind === 'level') { i.input = lerp(D.from, T, f); i.touched = true; }
   else if (D.kind === 'number') i.input = Math.max(i.nmin || 1, Math.round(lerp(i.nmin || 1, T, f)));
   else if (D.kind === 'colour') i.input = { h: lerp(D.from.h, T.h, f), s: lerp(D.from.s, T.s, f), l: lerp(D.from.l, T.l, f) };
+  else if (D.kind === 'draw') { i.input = { pts: T.pts.slice(0, Math.max(2, Math.ceil(T.pts.length * f))) }; i.touched = f >= 1; }
   else i.input = T;
 }
 function drawDemo(now) {
@@ -2410,7 +2926,7 @@ function drawDemo(now) {
     if (t < sShow) { if (D.kind === 'point') i.input = null; i.draw('stim', 0, t * (stimMs / 1000) / sShow); }
     else if (t < sShow + play) {
       const u = t - sShow, timed = D.kind === 'timing' || D.kind === 'hold';
-      if (timed) { i.input = null; i.holding = D.kind === 'hold' && u > .5 && u < play - .2; i.draw('play', 0, D.kind === 'timing' ? u * D.truth / play : u); }
+      if (timed) { const tt = Array.isArray(D.truth) ? D.truth[D.truth.length - 1] : D.truth; i.input = null; i.got = null; i.holding = D.kind === 'hold' && u > .5 && u < play - .2; i.draw('play', 0, D.kind === 'timing' ? u * tt / play : u); }
       else { demoInput(D, ease(clamp((u - .45) / 1.2, 0, 1))); i.draw('play', 0, u); }
     } else {
       const k = ease(clamp((t - sShow - play) / .8, 0, 1)); demoInput(D, 1); i.holding = false;
@@ -2696,7 +3212,7 @@ const READY = 1400, GRACE = 8000;
 /* Once only. From the moment a test shows its puzzle it is marked as running in the save, with the time it began.
    Reloading the page then brings it back with whatever time is left, never with a fresh start; a test that was
    moving (Clock, Tunnel) or whose time is used up scores 0. */
-const budgetOf = (def, inst) => { const stim = inst.stim || def.stim || 0, spatial = def.kind === 'point' || def.kind === 'angle' || def.kind === 'level'; return stim + (spatial && !stim ? GRACE : 0) + (def.clock || 0) * 1000 + (def.kind === 'hold' ? inst.limit * 1000 : 0) + 1500; };
+const budgetOf = (def, inst) => { const stim = inst.stim || def.stim || 0, spatial = def.kind === 'point' || def.kind === 'angle' || def.kind === 'level' || def.kind === 'draw'; return stim + (spatial && !stim ? GRACE : 0) + (def.clock || 0) * 1000 + (def.kind === 'hold' ? inst.limit * 1000 : 0) + 1500; };
 function markLive() { if (!isExam()) return; const rec = curRec(); if (!rec.live || rec.live.i !== game.idx) { rec.live = { i: game.idx, at: Date.now() }; persist(); } }
 function markClock() { if (!isExam()) return; const l = curRec().live; if (l && l.i === game.idx && !l.clk) { l.clk = Date.now(); persist(); } }
 function timeLeft(def, inst, live) { const now = Date.now(); return live.clk ? def.clock * 1000 - (now - live.clk) : Math.min(live.at + budgetOf(def, inst) - now, def.clock * 1000); }
@@ -2829,7 +3345,7 @@ const isTouched = () => { const i = game.inst; return i.input != null && i.touch
 function setPhase(ph) {
   game.phase = ph; FLIPX = game.seeing === 'flipped' && (ph === 'stim' || ph === 'play' || ph === 'reveal');
   const inst = game.inst, def = inst.def, kind = def.kind, play = ph === 'play';
-  const spatial = kind === 'point' || kind === 'angle' || kind === 'level', tap = kind === 'timing' || kind === 'hold';
+  const spatial = kind === 'point' || kind === 'angle' || kind === 'level' || kind === 'draw', tap = kind === 'timing' || kind === 'hold';
   const clocked = play && !!def.clock && !inst.noClock && !tap;
   el.brief.hidden = ph !== 'brief'; $('howBox').hidden = ph !== 'brief' || !game.briefText;
   el.zone.hidden = play && tap;
@@ -2885,7 +3401,7 @@ function drawReady(f) {
 }
 function enterPlay(now) {
   const inst = game.inst, def = inst.def;
-  const graceful = (def.kind === 'point' || def.kind === 'angle' || def.kind === 'level') && !(inst.stim || def.stim) && !!def.clock && !inst.noClock && !inst.resumed;
+  const graceful = (def.kind === 'point' || def.kind === 'angle' || def.kind === 'level' || def.kind === 'draw') && !(inst.stim || def.stim) && !!def.clock && !inst.noClock && !inst.resumed;
   game.t0 = now; game.holdT = 0; game.grace = graceful ? now + GRACE : 0; game.deadline = def.clock && !inst.noClock && !graceful ? now + def.clock * 1000 : 0;
   if (inst.resumed) game.deadline = now + Math.max(1, timeLeft(def, inst, curRec().live));
   markLive(); if (game.deadline) markClock();
@@ -2945,7 +3461,12 @@ function next() {
   if (game.mode === 'practice') { openRound(false); return; }
   if (game.idx < 4) { game.idx++; openRound(true); } else { viewDay = game.day; viewRec = curRec(); show('result'); sfx.result(); }
 }
-function stopTiming(now) { if (game.phase !== 'play' || now < guardUntil) return; game.inst.input = (now - game.t0) / 1000; lock(false); }
+function stopTiming(now) {
+  if (game.phase !== 'play' || now < guardUntil) return;
+  const inst = game.inst, t = (now - game.t0) / 1000;
+  if (inst.taps) { if (t < (inst.tapFrom || 0)) return; (inst.got = inst.got || []).push(t); if (inst.got.length < inst.taps) return; }
+  inst.input = t; lock(false);
+}
 function holdStart() { if (game.phase !== 'play' || game.inst.def.kind !== 'hold' || game.holdT || performance.now() < guardUntil) return; game.holdT = performance.now(); game.inst.holding = true; el.duo.hidden = true; buzz(6); }
 function holdEnd() { if (!game.holdT || game.phase !== 'play') return; game.inst.input = (performance.now() - game.holdT) / 1000; game.inst.holding = false; lock(false); }
 function primaryAction() {
@@ -2958,7 +3479,7 @@ function primaryAction() {
 /* ---------- input ---------- */
 const touched = () => { if (game.phase !== 'play') return; startClock(performance.now()); el.primary.disabled = false; if (game.mode === 'warm') hintText.textContent = 'Good. Drag anywhere on the chart to adjust. Lock in when it looks right.'; else if (game.inst.def.kind === 'point') hintText.textContent = ADJUST; };
 function setPoint(p) { const i = game.inst; i.input = i.constrain ? i.constrain(p) : { x: clamp(p.x, .02, .98), y: clamp(p.y, .02, .98) }; touched(); }
-function setAngle(o) { const i = game.inst; i.input = i.line ? ((o % 180) + 180) % 180 : clamp(o, 0, i.maxA || 180); i.touched = true; touched(); }
+function setAngle(o) { const i = game.inst; i.input = i.line ? ((o % 180) + 180) % 180 : i.wrap ? ((o % 360) + 360) % 360 : clamp(o, 0, i.maxA || 180); i.touched = true; touched(); }
 function setLevel(h) { const i = game.inst; i.input = clamp(h, 0, 1); i.touched = true; touched(); }
 function setNumber(n) { const i = game.inst; i.input = clamp(Math.round(n), i.nmin || 1, i.nmax || 160); el.numRange.value = i.input; touched(); }
 const norm = e => { const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width; return { x: FLIPX ? 1 - x : x, y: (e.clientY - r.top) / r.height }; };
@@ -2970,10 +3491,11 @@ stage.addEventListener('pointerdown', e => {
   const inst = game.inst, kind = inst.def.kind;
   if (kind === 'timing') { e.preventDefault(); stopTiming(performance.now()); return; }
   if (kind === 'hold') { e.preventDefault(); try { stage.setPointerCapture(e.pointerId); } catch (err) {} holdStart(); return; }
-  if (kind !== 'point' && kind !== 'angle' && kind !== 'level') return;
+  if (kind !== 'point' && kind !== 'angle' && kind !== 'level' && kind !== 'draw') return;
   e.preventDefault(); startClock(performance.now());
   try { stage.setPointerCapture(e.pointerId); } catch (err) {}
   const p = norm(e);
+  if (kind === 'draw') { inst.input = { pts: [{ x: clamp(p.x, 0, 1), y: clamp(p.y, 0, 1) }] }; inst.touched = false; el.primary.disabled = true; drag = { id: e.pointerId, draw: true }; return; }
   drag = { id: e.pointerId, p0: p, moved: false, fresh: false };
   if (kind === 'point') { if (!inst.input) { setPoint(p); drag.fresh = true; } drag.start = { x: inst.input.x, y: inst.input.y }; }
   else if (kind === 'angle') { drag.a = angAt(p); drag.start = inst.input; drag.acc = 0; }
@@ -2981,7 +3503,9 @@ stage.addEventListener('pointerdown', e => {
 });
 stage.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id || game.phase !== 'play') return;
-  const inst = game.inst, kind = inst.def.kind, p = norm(e), dx = p.x - drag.p0.x, dy = p.y - drag.p0.y;
+  const inst = game.inst, kind = inst.def.kind, p = norm(e);
+  if (drag.draw) { const pts = inst.input && inst.input.pts; if (!pts) return; const q = { x: clamp(p.x, 0, 1), y: clamp(p.y, 0, 1) }, l = pts[pts.length - 1]; if (Math.hypot(q.x - l.x, q.y - l.y) * S >= 2 && pts.length < 4000) pts.push(q); return; }
+  const dx = p.x - drag.p0.x, dy = p.y - drag.p0.y;
   if (!drag.moved && Math.hypot(dx, dy) * S < 5) return;
   drag.moved = true;
   if (kind === 'point') setPoint({ x: drag.start.x + dx, y: drag.start.y + dy });
@@ -2992,6 +3516,7 @@ function endDrag(e) {
   if (game.holdT) { holdEnd(); return; }
   if (!drag || e.pointerId !== drag.id) return;
   const d = drag; drag = null;
+  if (d.draw) { if (game.phase !== 'play') return; const i = game.inst; if (i.input && i.input.pts.length >= 8) { i.touched = true; touched(); } else { i.input = null; i.touched = false; el.primary.disabled = true; } return; }
   if (game.phase !== 'play' || e.type === 'pointercancel' || d.moved || d.fresh) return;
   const inst = game.inst, kind = inst.def.kind, p = norm(e);
   if (kind === 'point') setPoint(p);
