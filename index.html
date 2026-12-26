@@ -143,7 +143,7 @@ main{flex:1;display:flex;flex-direction:column}
 <section id="home" class="screen home">
   <div class="home-copy">
     <h1>Eyeball</h1>
-    <p class="tagline">How far can you see today?</p>
+    <p class="tagline" id="tagline">How far can you see today?</p>
     <p class="today" id="homeToday" hidden></p>
     <p class="cond" id="homeCond" hidden></p>
     <div class="actions">
@@ -391,7 +391,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <div class="res-rest">
     <ol class="recap" id="recap"></ol>
     <details class="ladder">
-      <summary>All 13 stops, and the points each one takes</summary>
+      <summary id="ladderSum">All 20 stops, and the points each one takes</summary>
       <ol id="ladder"></ol>
     </details>
     <dl class="stats" id="resStats"></dl>
@@ -1933,20 +1933,28 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
    Every stop is something a naked eye really can see. Between two stops the distance grows on a log scale. */
 const LY = 9.4607e15; // metres in a light-year
 const STOPS = [
-  { at: 0, name: 'the tip of your nose', short: 'Nose tip', d: .03, v: '3', u: 'cm', icon: 'nose', fact: 'That is as short-sighted as it gets.' },
-  { at: 40, name: 'your phone', short: 'Your phone', d: .3, v: '30', u: 'cm', icon: 'phone', fact: 'That is about where you hold it. Look up now and then.' },
-  { at: 80, name: 'the house across the street', short: 'House opposite', d: 20, v: '20', u: 'm', icon: 'house', fact: 'A start. There is a lot more out there.' },
-  { at: 120, name: 'the horizon at sea', short: 'The horizon', d: 5e3, v: '5', u: 'km', icon: 'boat', fact: 'From the beach, the horizon is only about 5 km away.' },
-  { at: 160, name: 'the Space Station', short: 'Space Station', d: 4e5, v: '400', u: 'km', icon: 'iss', fact: 'It circles the Earth about every 90 minutes, and you can spot it without a telescope.' },
-  { at: 210, name: 'the Moon', short: 'The Moon', d: 3.844e8, v: '384,400', u: 'km', icon: 'moon', fact: 'Its light takes 1.3 seconds to reach your eye.' },
-  { at: 260, name: 'the Sun', short: 'The Sun', d: 1.496e11, v: '150 million', u: 'km', icon: 'sun', fact: 'Its light is 8 minutes old when it arrives. Never look straight at it.' },
-  { at: 300, name: 'Saturn', short: 'Saturn', d: 1.4e12, v: '1.4 billion', u: 'km', icon: 'saturn', fact: 'It is the farthest planet that is easy to see without a telescope.' },
-  { at: 340, name: 'Sirius', short: 'Sirius', d: 8.6 * LY, v: '8.6', u: 'light-years', icon: 'sirius', fact: 'It is the brightest star in the night sky.' },
-  { at: 380, name: 'the North Star', short: 'North Star', d: 430 * LY, v: '430', u: 'light-years', icon: 'polaris', fact: 'It sits almost exactly above the North Pole.' },
-  { at: 420, name: 'the Orion Nebula', short: 'Orion Nebula', d: 1300 * LY, v: '1,300', u: 'light-years', icon: 'orion', fact: 'New stars are born in this cloud. It shows up as the fuzzy star in Orion\'s sword.' },
-  { at: 460, name: 'the Large Magellanic Cloud', short: 'Magellanic Cloud', d: 160000 * LY, v: '160,000', u: 'light-years', icon: 'lmc', fact: 'It is a small galaxy next door, visible from the southern half of the world.' },
-  { at: 500, name: 'the Andromeda Galaxy', short: 'Andromeda', d: 2.5e6 * LY, v: '2.5 million', u: 'light-years', icon: 'andromeda', fact: 'It is the farthest thing most people can ever see with the naked eye. Its light left 2.5 million years ago.' }
+  { at: 0, name: 'the tip of your nose', short: 'Nose tip', d: .03, v: '3', u: 'cm', icon: 'nose', facts: ['That is as short-sighted as it gets.', 'Your brain usually edits your own nose out of what you see.', 'Close one eye, then the other, and watch your nose jump from side to side.', 'Up this close, your eyes have to cross to see anything sharp.'] },
+  { at: 30, name: 'your phone', short: 'Your phone', d: .3, v: '30', u: 'cm', icon: 'phone', facts: ['That is about where you hold it. Look up now and then.', 'A common rule for screen time: every 20 minutes, look about 6 metres away for 20 seconds.', 'Reading glasses are made for about this distance.', 'The closest point your eyes can focus on moves farther away as you get older.'] },
+  { at: 60, name: 'the house across the street', short: 'House opposite', d: 20, v: '20', u: 'm', icon: 'house', facts: ['A start. There is a lot more out there.', 'A person 20 metres away looks about as tall as your thumb held at arm\u2019s length.', 'Sound needs about a seventeenth of a second to cross this distance.', 'From here on, your eyes judge distance mostly from size, shading and overlap.'] },
+  { at: 90, name: 'the horizon at sea', short: 'The horizon', d: 5e3, v: '5', u: 'km', icon: 'boat', facts: ['From the beach, the horizon is only about 5 km away.', 'From the top of a 100-metre tower, the horizon moves out to about 36 km.', 'Ships sink below the horizon hull first, one of the oldest clues that the Earth is round.', 'The higher you stand, the farther the horizon, because the Earth curves away below you.'] },
+  { at: 115, name: 'an airliner overhead', short: 'Airliner', d: 1e4, v: '10', u: 'km', icon: 'plane', facts: ['Airliners cruise about 10 to 12 km up.', 'Up there the air is around minus 50 \u00B0C.', 'A cruising jet flies above about three quarters of all the air in the atmosphere.', 'Contrails are thin clouds made from the water vapour in the engines\u2019 exhaust.'] },
+  { at: 140, name: 'the Space Station', short: 'Space Station', d: 4e5, v: '400', u: 'km', icon: 'iss', facts: ['It circles the Earth about every 90 minutes, and you can spot it without a telescope.', 'Its crew sees about 16 sunrises every day.', 'It flies at about 28,000 km per hour.', 'It crosses the sky as a bright, steady dot in a few minutes, without blinking like a plane.'] },
+  { at: 170, name: 'the Moon', short: 'The Moon', d: 3.844e8, v: '384,400', u: 'km', icon: 'moon', facts: ['Its light takes 1.3 seconds to reach your eye.', 'It always shows us the same face.', 'It drifts about 3.8 cm farther from Earth every year.', 'All the other planets would fit side by side in the gap between Earth and the Moon.', 'Twelve people have walked on it, all between 1969 and 1972.'] },
+  { at: 195, name: 'Venus', short: 'Venus', d: 4e10, v: '40 million', u: 'km', icon: 'venus', facts: ['At its closest, Venus comes nearer to Earth than any other planet.', 'It is the brightest planet in the night sky.', 'A day on Venus lasts longer than its year.', 'Its thick clouds trap so much heat that its surface is hotter than Mercury\u2019s.'] },
+  { at: 220, name: 'the Sun', short: 'The Sun', d: 1.496e11, v: '150 million', u: 'km', icon: 'sun', facts: ['Its light is 8 minutes old when it arrives. Never look straight at it.', 'More than a million Earths would fit inside it.', 'It holds more than 99.8% of all the mass in the solar system.', 'Its visible surface is about 5,500 \u00B0C.'] },
+  { at: 245, name: 'Mars', short: 'Mars', d: 2.25e11, v: '225 million', u: 'km', icon: 'mars', facts: ['On average Mars is about 225 million km away, but it swings much closer every two years or so.', 'Its red colour comes from rust, iron oxide, in its dust.', 'It has the tallest volcano in the solar system, Olympus Mons.', 'A day on Mars lasts about 24 hours and 40 minutes.'] },
+  { at: 270, name: 'Jupiter', short: 'Jupiter', d: 5.9e11, v: '590 million', u: 'km', icon: 'jupiter', facts: ['At its closest, Jupiter is about 590 million km away. At its farthest, almost 970 million.', 'It is more massive than all the other planets put together.', 'Binoculars show its four biggest moons, first seen by Galileo in 1610.', 'A day on Jupiter lasts less than 10 hours.'] },
+  { at: 295, name: 'Saturn', short: 'Saturn', d: 1.4e12, v: '1.4 billion', u: 'km', icon: 'saturn', facts: ['It is the farthest planet that is easy to see without a telescope.', 'Its rings are hundreds of thousands of kilometres wide, yet in most places only tens of metres thick.', 'It is less dense than water.', 'Sunlight takes about 80 minutes to get there.'] },
+  { at: 320, name: 'Sirius', short: 'Sirius', d: 8.6 * LY, v: '8.6', u: 'light-years', icon: 'sirius', facts: ['It is the brightest star in the night sky.', 'The light you see left it about eight and a half years ago.', 'It has a tiny companion, a white dwarf called Sirius B.', 'It is about twice as heavy as the Sun and some 25 times as bright.'] },
+  { at: 345, name: 'Vega', short: 'Vega', d: 25 * LY, v: '25', u: 'light-years', icon: 'vega', facts: ['In about 12,000 years it will be the North Star.', 'Astronomers once used it to set the zero point of the brightness scale.', 'It spins so fast that it bulges at its middle.', 'It is one corner of the Summer Triangle.'] },
+  { at: 370, name: 'the North Star', short: 'North Star', d: 430 * LY, v: '430', u: 'light-years', icon: 'polaris', facts: ['It sits almost exactly above the North Pole.', 'It is not the brightest star. It ranks only around 48th.', 'The whole northern sky turns around it while it barely moves.', 'From the southern half of the world, it never rises.'] },
+  { at: 395, name: 'Betelgeuse', short: 'Betelgeuse', d: 550 * LY, v: '550', u: 'light-years', icon: 'betelgeuse', facts: ['It is a red supergiant that will one day explode as a supernova.', 'Placed where the Sun is, it would reach past the orbit of Mars.', 'In 2019 and 2020 it dimmed so much that people wondered if it was about to explode. A cloud of dust was to blame.', 'Its distance is hard to measure. The best guesses lie between 400 and 600 light-years.'] },
+  { at: 420, name: 'the Orion Nebula', short: 'Orion Nebula', d: 1300 * LY, v: '1,300', u: 'light-years', icon: 'orion', facts: ['New stars are born in this cloud. It shows up as the fuzzy star in Orion\u2019s sword.', 'It is the closest large star-forming region to Earth.', 'It is about 24 light-years across.', 'Four hot young stars at its centre, the Trapezium, light it up.'] },
+  { at: 445, name: 'the heart of the Milky Way', short: 'Milky Way heart', d: 26000 * LY, v: '26,000', u: 'light-years', icon: 'milkyway', facts: ['You cannot see the centre itself through the dust, but its glow fills the sky around Sagittarius.', 'A black hole about four million times heavier than the Sun sits there.', 'The Sun takes about 230 million years to circle it once.', 'From a dark place, the Milky Way shows as a glowing band across the sky.'] },
+  { at: 470, name: 'the Large Magellanic Cloud', short: 'Magellanic Cloud', d: 160000 * LY, v: '160,000', u: 'light-years', icon: 'lmc', facts: ['It is a small galaxy next door, visible from the southern half of the world.', 'It is named after Ferdinand Magellan, whose crew wrote about it in the 1520s.', 'In 1987 a star in it exploded, the closest supernova seen in almost 400 years.', 'It circles our Milky Way and will one day merge with it.'] },
+  { at: 500, name: 'the Andromeda Galaxy', short: 'Andromeda', d: 2.5e6 * LY, v: '2.5 million', u: 'light-years', icon: 'andromeda', facts: ['It is the farthest thing most people can ever see with the naked eye. Its light left 2.5 million years ago.', 'It is heading our way and will merge with the Milky Way in about 4 to 5 billion years.', 'It holds about a trillion stars.', 'In long-exposure photos it spans about six full Moons across the sky.'] }
 ];
+STOPS.forEach(s => { s.fact = s.facts[0]; });
 function fmtDist(m) {
   const sig = v => (+v.toPrecision(2)).toLocaleString('en-US', { maximumFractionDigits: 2 });
   if (m < 1) return [sig(m * 100), 'cm'];
@@ -1959,14 +1967,15 @@ function fmtDist(m) {
   return [sig(ly / 1e6) + ' million', 'light-years'];
 }
 /* What the eye reaches at p points: stop index i, and the distance as value and unit. */
-function sightParts(p) {
-  p = clamp(p, 0, 500); let i = 0; STOPS.forEach((s, j) => { if (p >= s.at) i = j; });
-  const a = STOPS[i], b = STOPS[Math.min(i + 1, STOPS.length - 1)], f = b.at > a.at ? (p - a.at) / (b.at - a.at) : 0;
+function sightParts(p, jk) {
+  const L = jk === 'micro' ? MICRO : STOPS;
+  p = clamp(p, 0, 500); let i = 0; L.forEach((s, j) => { if (p >= s.at) i = j; });
+  const a = L[i], b = L[Math.min(i + 1, L.length - 1)], f = b.at > a.at ? (p - a.at) / (b.at - a.at) : 0;
   if (f < 1e-6) return { i, exact: true, v: a.v, u: a.u };
-  const [v, u] = fmtDist(Math.exp(lerp(Math.log(a.d), Math.log(b.d), f)));
+  const m = Math.exp(lerp(Math.log(a.d), Math.log(b.d), f)), [v, u] = jk === 'micro' ? fmtSize(m) : fmtDist(m);
   return { i, exact: false, v, u };
 }
-const whereText = s => s.exact ? (s.i ? 'as far as ' : 'no farther than ') + STOPS[s.i].name : 'past ' + STOPS[s.i].name;
+const whereText = (s, jk) => { const L = jk === 'micro' ? MICRO : STOPS; return jk === 'micro' ? (s.exact ? (s.i ? 'as small as ' : 'no smaller than ') + L[s.i].name : 'smaller than ' + L[s.i].name) : s.exact ? (s.i ? 'as far as ' : 'no farther than ') + L[s.i].name : 'past ' + L[s.i].name; };
 
 /* ---------- the sky: dusk on the ground, deep space at the top ---------- */
 const SKY = [[-60, [247, 178, 98]], [-22, [240, 138, 92]], [8, [204, 94, 114]], [42, [126, 70, 150]], [82, [60, 50, 130]], [128, [27, 34, 96]], [178, [13, 20, 62]], [260, [9, 13, 40]], [420, [6, 8, 27]], [560, [13, 7, 27]]];
@@ -2016,7 +2025,9 @@ function drawScene(c, W, H, p, now, o) {
   const x0 = W / 2, eyeTop = o.eyeTop || H * .8, yR = eyeTop * (o.aim || .44), pp = eyeTop / 105;
   const qAt = y => p + (yR - y) / pp, yAt = q => yR + (p - q) * pp;
   c.clearRect(0, 0, W, H);
-  if (!o.bare) {
+  const skyAt = o.micro ? skyMRGB : skyRGB;
+  if (!o.bare && o.micro) microSky(c, W, H, p, now, qAt, yR, pp);
+  else if (!o.bare) {
     const gr = c.createLinearGradient(0, 0, 0, H);
     for (let i = 0; i <= 12; i++) { const k = skyRGB(qAt(H * i / 12)); gr.addColorStop(i / 12, `rgb(${k[0]},${k[1]},${k[2]})`); }
     c.fillStyle = gr; c.fillRect(0, 0, W, H);
@@ -2042,12 +2053,12 @@ function drawScene(c, W, H, p, now, o) {
     const len = q % 50 === 0 ? 8 : 4; c.strokeStyle = `rgba(${GOLD},${q <= p ? .7 : .28})`; c.beginPath(); c.moveTo(x0 - len, y); c.lineTo(x0 + len + 1, y); c.stroke();
   }
   const u = clamp(W * .13, 34, 64), fs = clamp(W * .05, 15, 21), fadeY = H * (o.fade || .04), tx = x0 + u * .78, room = W - tx - 12;
-  for (const s of STOPS) {
+  for (const s of (o.micro ? MICRO : STOPS)) {
     const y = yAt(s.at); if (y < -u || y > eyeTop) continue;
     const reached = p >= s.at - .001, a = (reached ? 1 : .5) * clamp((y - fadeY) / (H * .06), 0, 1) * clamp((eyeTop - u * .55 - y) / (u * .6), 0, 1);
     if (a <= .01) continue;
-    c.globalAlpha = a; IC[s.icon](c, x0, y, u);
-    const onDusk = !o.bare && lum(skyRGB(qAt(y))) > .3, txt = onDusk ? DUSK_INK : IVORY;
+    c.globalAlpha = a; (o.micro ? ICM : IC)[s.icon](c, x0, y, u);
+    const onDusk = !o.bare && lum(skyAt(qAt(y))) > .3, txt = onDusk ? DUSK_INK : IVORY;
     c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = `rgb(${txt})`;
     let f = fs; c.font = `italic 500 ${f}px ${FD}`; const wn = c.measureText(s.short).width; if (wn > room) { f *= room / wn; c.font = `italic 500 ${f}px ${FD}`; }
     c.fillText(s.short, tx, y - fs * .02);
@@ -2425,6 +2436,124 @@ function skyMore(c, W, H, now, o) {
 }
 /* A faint full Moon over the chart on Moon night. */
 function stageMoon() { if (game.special !== 'moon') return; g.save(); g.globalAlpha = .22; sphere(g, .9 * S, .1 * S, .065 * S, [[0, '#FFFDF4'], [.55, '#DDD9CC'], [1, '#8C8885']]); g.restore(); }
+/* ---------- step 5: the journeys. Up to the stars on most nights, down into the very small on Microscope nights ---------- */
+const MICRO = [
+  { at: 0, name: 'a grain of rice', short: 'Grain of rice', d: 6e-3, v: '6', u: 'mm', icon: 'rice', facts: ['Your eye sees it without trying.', 'A grain of rice weighs about 25 milligrams.', 'Rice is the main food for more than half of the world.'] },
+  { at: 40, name: 'a flea', short: 'Flea', d: 2e-3, v: '2', u: 'mm', icon: 'flea', facts: ['A flea can jump about a hundred times its own length.', 'Fleas have no wings. They jump instead.', 'Their legs work like springs, loaded with a rubbery protein called resilin.'] },
+  { at: 80, name: 'a grain of sand', short: 'Grain of sand', d: 5e-4, v: '0.5', u: 'mm', icon: 'sand', facts: ['Most sand is quartz, worn down from rock over millions of years.', 'A handful of sand holds hundreds of thousands of grains.', 'Some beaches are pink or black because their sand is made of shells or volcanic rock.'] },
+  { at: 120, name: 'the width of a hair', short: 'A hair', d: 7e-5, v: '0.07', u: 'mm', icon: 'hair', facts: ['That is about as thin as the bare eye can see.', 'Hair grows about a centimetre a month.', 'Hair is made of keratin, the same stuff as your nails.'] },
+  { at: 160, name: 'a pollen grain', short: 'Pollen grain', d: 2.5e-5, v: '25', u: 'micrometres', icon: 'pollen', facts: ['From here on you need a microscope.', 'Every plant has its own pollen shape, so pollen in old mud tells scientists which plants grew there.', 'Bees carry pollen home in little baskets on their back legs.'] },
+  { at: 210, name: 'a red blood cell', short: 'Red blood cell', d: 8e-6, v: '8', u: 'micrometres', icon: 'rbc', facts: ['Your body makes about two million of them every second.', 'A drop of blood holds about 250 million of them.', 'They have no nucleus, which leaves more room for the oxygen they carry.', 'Each one lives about four months.'] },
+  { at: 260, name: 'a bacterium', short: 'Bacterium', d: 2e-6, v: '2', u: 'micrometres', icon: 'bacterium', facts: ['Your body carries roughly as many bacteria as it has cells of its own.', 'Some bacteria double in number every 20 minutes.', 'Antonie van Leeuwenhoek was the first to see them, in the 1670s.'] },
+  { at: 300, name: 'a flu virus', short: 'Flu virus', d: 1e-7, v: '100', u: 'nanometres', icon: 'virus', facts: ['Viruses are too small for ordinary microscopes. It takes an electron microscope to see them.', 'A virus cannot copy itself. It needs a living cell to do that.', 'About 80 flu viruses would fit side by side across one red blood cell.'] },
+  { at: 340, name: 'a ribosome', short: 'Ribosome', d: 2.5e-8, v: '25', u: 'nanometres', icon: 'ribosome', facts: ['Ribosomes are the tiny machines that build proteins in every cell.', 'A busy human cell holds millions of them.', 'Their shape was worked out atom by atom, which won a Nobel Prize in 2009.'] },
+  { at: 380, name: 'a haemoglobin molecule', short: 'Haemoglobin', d: 5e-9, v: '5', u: 'nanometres', icon: 'protein', facts: ['Haemoglobin is the protein that carries oxygen in your blood.', 'Each red blood cell holds about 270 million of them.', 'Each one can carry four oxygen molecules.'] },
+  { at: 420, name: 'the width of DNA', short: 'DNA strand', d: 2e-9, v: '2', u: 'nanometres', icon: 'dna', facts: ['Unwound, the DNA in one of your cells would stretch about 2 metres.', 'Its double helix was described in 1953.', 'All the DNA in your body, end to end, would reach the Sun and back many times.'] },
+  { at: 460, name: 'a water molecule', short: 'Water molecule', d: 3e-10, v: '0.3', u: 'nanometres', icon: 'water', facts: ['One oxygen atom and two hydrogen atoms, bent at an angle of about 104.5\u00B0.', 'A single drop of water holds about 1.7 sextillion molecules, a 17 followed by 20 zeros.', 'Its bent shape is why ice is lighter than water and floats.'] },
+  { at: 500, name: 'a single atom', short: 'An atom', d: 1e-10, v: '0.1', u: 'nanometres', icon: 'atom', facts: ['Special microscopes can picture atoms one by one.', 'An atom is almost entirely empty space around a tiny nucleus.', 'Ten million atoms in a row would span about a millimetre.', 'Most of the atoms in you, apart from hydrogen, were made inside stars.'] }
+];
+MICRO.forEach(s => { s.fact = s.facts[0]; });
+const jkOf = rec => rec && rec.special === 'micro' ? 'micro' : 'up';
+const listOf = jk => jk === 'micro' ? MICRO : STOPS;
+const factOf = (st, day) => st.facts ? st.facts[hash(`fact-${day}-${st.icon}`) % st.facts.length] : st.fact;
+function fmtSize(m) {
+  const sig = v => (+v.toPrecision(2)).toLocaleString('en-US', { maximumFractionDigits: 3 });
+  if (m >= 1e-3) return [sig(m * 1e3), 'mm'];
+  if (m >= 1e-6) return [sig(m * 1e6), m * 1e6 < 1.05 ? 'micrometre' : 'micrometres'];
+  return [sig(m * 1e9), 'nanometres'];
+}
+
+/* New pictures for the longer journey up. */
+Object.assign(IC, {
+  plane(c, x, y, u) {
+    c.save(); c.translate(x, y); c.rotate(-.35); const k = u * .5, col = '#E9E4D6';
+    const tr = c.createLinearGradient(-k * 2.2, 0, -k * .45, 0); tr.addColorStop(0, 'rgba(242,236,221,0)'); tr.addColorStop(1, 'rgba(242,236,221,.5)');
+    c.strokeStyle = tr; c.lineWidth = Math.max(1, k * .07); c.beginPath(); for (const s of [-1, 1]) { c.moveTo(-k * 2.2, s * k * .07); c.lineTo(-k * .45, s * k * .07); } c.stroke();
+    c.fillStyle = col; c.beginPath(); c.ellipse(0, 0, k * .62, k * .085, 0, 0, TAU); c.fill();
+    for (const s of [-1, 1]) { poly(c, [[-k * .05, 0], [-k * .3, s * k * .55], [-k * .14, s * k * .55], [k * .2, 0]], col); poly(c, [[-k * .48, 0], [-k * .63, s * k * .2], [-k * .55, s * k * .2], [-k * .38, 0]], col); }
+    c.restore();
+  },
+  venus(c, x, y, u) { lighter(c, () => { glow(c, x, y, u * .9, '255,240,200', .5); glow(c, x, y, u * .3, '255,250,235', .9); }); circ(c, x, y, u * .1, '#FFF9E8'); },
+  mars(c, x, y, u) {
+    const r = u * .26; lighter(c, () => glow(c, x, y, r * 2.2, '255,120,70', .25)); sphere(c, x, y, r, [[0, '#F7B48A'], [.6, '#D2683A'], [1, '#7A2E1A']]);
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.fillStyle = 'rgba(90,30,20,.35)'; c.beginPath(); c.ellipse(x - r * .2, y + r * .1, r * .45, r * .18, -.3, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,245,235,.7)'; c.beginPath(); c.ellipse(x, y - r * .86, r * .35, r * .14, 0, 0, TAU); c.fill(); c.restore();
+  },
+  jupiter(c, x, y, u) {
+    const r = u * .34; sphere(c, x, y, r, [[0, '#F6E7CF'], [.6, '#D9B98E'], [1, '#8C6A45']]);
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
+    for (const [dy, h, col] of [[-.45, .12, 'rgba(160,110,70,.55)'], [-.15, .1, 'rgba(180,125,80,.5)'], [.15, .14, 'rgba(150,100,62,.55)'], [.48, .1, 'rgba(170,120,80,.45)']]) { c.fillStyle = col; c.fillRect(x - r, y + dy * r - h * r / 2, r * 2, h * r); }
+    c.fillStyle = 'rgba(200,90,60,.8)'; c.beginPath(); c.ellipse(x + r * .3, y + r * .28, r * .18, r * .1, 0, 0, TAU); c.fill(); c.restore();
+  },
+  vega(c, x, y, u) { lighter(c, () => { glow(c, x, y, u * .7, '170,200,255', .42); spikes(c, x, y, u * .75, '215,232,255', 1.1); glow(c, x, y, u * .16, '255,255,255', 1); }); },
+  betelgeuse(c, x, y, u) { lighter(c, () => { glow(c, x, y, u, '255,110,60', .45); glow(c, x, y, u * .45, '255,170,100', .8); spikes(c, x, y, u * .6, '255,190,140', 1); glow(c, x, y, u * .14, '255,236,210', 1); }); },
+  milkyway(c, x, y, u) {
+    const a = -.4, ca = Math.cos(a), sa = Math.sin(a);
+    lighter(c, () => { c.save(); c.translate(x, y); c.rotate(a); c.scale(1, .3); glow(c, 0, 0, u * 1.1, '235,220,200', .5); glow(c, 0, 0, u * .55, '255,236,210', .6); c.restore(); });
+    c.save(); c.translate(x, y); c.rotate(a); c.strokeStyle = 'rgba(10,8,25,.55)'; c.lineWidth = u * .06; c.beginPath(); c.moveTo(-u * .8, u * .02); c.quadraticCurveTo(0, -u * .05, u * .8, u * .03); c.stroke(); c.restore();
+    const d = dice('milky'); for (let i = 0; i < 30; i++) { const p = d.f(-1, 1) * u * .9, q = d.f(-1, 1) * u * .22; circ(c, x + ca * p - sa * q, y + sa * p + ca * q, d.f(.4, 1.1), 'rgba(255,248,235,.8)'); }
+  }
+});
+
+/* Pictures for the journey down. */
+const ICM = {
+  rice(c, x, y, u) { c.save(); c.translate(x, y); c.rotate(-.5); const gr = c.createLinearGradient(0, -u * .1, 0, u * .1); gr.addColorStop(0, '#FFFBEF'); gr.addColorStop(1, '#D9D2BE'); c.fillStyle = gr; c.beginPath(); c.ellipse(0, 0, u * .36, u * .12, 0, 0, TAU); c.fill(); c.restore(); },
+  flea(c, x, y, u) {
+    c.save(); c.translate(x, y); c.strokeStyle = 'rgba(242,236,221,.8)'; c.lineWidth = Math.max(1, u * .025); c.lineCap = 'round';
+    for (const [x1, y1, x2, y2, x3, y3] of [[-.05, .08, -.2, .22, -.32, .3], [.05, .1, .14, .3, .34, .34], [.12, .06, .3, .1, .42, .26]]) { c.beginPath(); c.moveTo(x1 * u, y1 * u); c.lineTo(x2 * u, y2 * u); c.lineTo(x3 * u, y3 * u); c.stroke(); }
+    c.fillStyle = '#B07A3C'; c.beginPath(); c.ellipse(0, 0, u * .26, u * .15, -.15, 0, TAU); c.fill(); c.strokeStyle = 'rgba(242,236,221,.6)'; c.stroke();
+    c.fillStyle = '#8A5A2A'; c.beginPath(); c.ellipse(-u * .26, -u * .03, u * .08, u * .07, 0, 0, TAU); c.fill(); c.restore();
+  },
+  sand(c, x, y, u) { const d = dice('sand'); for (const [dx, dy, r, col] of [[-.18, .06, .14, '#E8D6B0'], [.12, -.06, .12, '#CDB892'], [.08, .16, .09, '#F2E6CC']]) { const pts = Array.from({ length: 7 }, (_, i) => { const a = i / 7 * TAU, rr = r * u * d.f(.75, 1.1); return [x + dx * u + Math.cos(a) * rr, y + dy * u + Math.sin(a) * rr]; }); poly(c, pts, col); } },
+  hair(c, x, y, u) { c.save(); c.strokeStyle = '#B98C55'; c.lineWidth = u * .08; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - u * .5, y + u * .25); c.bezierCurveTo(x - u * .1, y - u * .3, x + u * .1, y + u * .3, x + u * .5, y - u * .25); c.stroke(); c.strokeStyle = 'rgba(255,240,210,.45)'; c.lineWidth = u * .02; c.stroke(); c.restore(); },
+  pollen(c, x, y, u) { const r = u * .24; c.save(); c.strokeStyle = '#E9B550'; c.lineWidth = Math.max(1, u * .025); c.beginPath(); for (let i = 0; i < 22; i++) { const a = i / 22 * TAU; c.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); c.lineTo(x + Math.cos(a) * r * 1.3, y + Math.sin(a) * r * 1.3); } c.stroke(); c.restore(); sphere(c, x, y, r, [[0, '#FBE3A0'], [.7, '#E2A63C'], [1, '#9A6A1E']]); },
+  rbc(c, x, y, u) { const r = u * .3; sphere(c, x, y, r, [[0, '#F5856A'], [.7, '#C8372C'], [1, '#7A1A18']]); c.save(); c.fillStyle = 'rgba(120,20,22,.45)'; c.beginPath(); c.ellipse(x, y, r * .45, r * .42, 0, 0, TAU); c.fill(); c.restore(); },
+  bacterium(c, x, y, u) {
+    c.save(); c.translate(x, y); c.rotate(-.3); c.strokeStyle = 'rgba(150,230,200,.6)'; c.lineWidth = Math.max(1, u * .018);
+    c.beginPath(); for (let i = 0; i <= 20; i++) { const t = i / 20; c.lineTo(u * (.34 + t * .3), u * .05 * Math.sin(t * 12)); } c.stroke();
+    rrect(c, -u * .34, -u * .12, u * .68, u * .24, u * .12, '#6FC9A8'); c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(-u * .26, -u * .07, u * .5, u * .04); c.restore();
+  },
+  virus(c, x, y, u) {
+    const r = u * .22; c.save(); c.strokeStyle = '#F0705A'; c.lineWidth = Math.max(1, u * .025);
+    for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, x2 = x + Math.cos(a) * r * 1.45, y2 = y + Math.sin(a) * r * 1.45; c.beginPath(); c.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); c.lineTo(x2, y2); c.stroke(); circ(c, x2, y2, u * .03, '#F7A391'); }
+    c.restore(); sphere(c, x, y, r, [[0, '#F7B3A3'], [.7, '#D25A47'], [1, '#7E2A22']]);
+  },
+  ribosome(c, x, y, u) { sphere(c, x - u * .06, y + u * .06, u * .24, [[0, '#B9A6F2'], [.7, '#7B63C8'], [1, '#3D2D7A']]); sphere(c, x + u * .14, y - u * .12, u * .15, [[0, '#9FE0E6'], [.7, '#4FA6B5'], [1, '#235660']]); },
+  protein(c, x, y, u) { c.save(); c.strokeStyle = '#E9B550'; c.lineWidth = u * .06; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); const d = dice('fold'); let px = x - u * .3, py = y; c.moveTo(px, py); for (let i = 0; i < 9; i++) { const nx = x + d.f(-.32, .32) * u, ny = y + d.f(-.28, .28) * u; c.quadraticCurveTo((px + nx) / 2 + d.f(-.12, .12) * u, (py + ny) / 2 + d.f(-.12, .12) * u, nx, ny); px = nx; py = ny; } c.stroke(); c.restore(); },
+  dna(c, x, y, u) {
+    c.save(); const h = u * .8, w = u * .22;
+    for (let i = 0; i <= 8; i++) { const t = i / 8, yy = y - h / 2 + h * t, a = t * TAU * 1.5; c.strokeStyle = 'rgba(242,236,221,.45)'; c.lineWidth = Math.max(1, u * .02); c.beginPath(); c.moveTo(x + Math.sin(a) * w, yy); c.lineTo(x - Math.sin(a) * w, yy); c.stroke(); }
+    for (const [ph, col] of [[0, '#E9B550'], [Math.PI, '#8FB8FF']]) { c.strokeStyle = col; c.lineWidth = Math.max(1.5, u * .045); c.beginPath(); for (let i = 0; i <= 40; i++) { const t = i / 40; c.lineTo(x + Math.sin(t * TAU * 1.5 + ph) * w, y - h / 2 + h * t); } c.stroke(); }
+    c.restore();
+  },
+  water(c, x, y, u) { const a = 104.5 / 2 * DEG; for (const s of [-1, 1]) sphere(c, x + Math.sin(s * a) * u * .3, y + Math.cos(a) * u * .3, u * .12, [[0, '#FFFFFF'], [.7, '#D8DCE6'], [1, '#8A90A0']]); sphere(c, x, y, u * .22, [[0, '#FF9A8A'], [.7, '#E0493A'], [1, '#86241C']]); },
+  atom(c, x, y, u) {
+    c.save(); c.strokeStyle = 'rgba(190,210,255,.6)'; c.lineWidth = Math.max(1, u * .02);
+    for (const r of [0, Math.PI / 3, -Math.PI / 3]) { c.beginPath(); c.ellipse(x, y, u * .38, u * .13, r, 0, TAU); c.stroke(); }
+    c.restore(); lighter(c, () => glow(c, x, y, u * .2, '255,200,140', .6)); circ(c, x, y, u * .06, '#FFD9A0');
+    for (const [r, t] of [[0, .3], [Math.PI / 3, 2.2], [-Math.PI / 3, 4.1]]) { const ex = Math.cos(t) * u * .38, ey = Math.sin(t) * u * .13; circ(c, x + ex * Math.cos(r) - ey * Math.sin(r), y + ex * Math.sin(r) + ey * Math.cos(r), u * .03, '#CFE0FF'); }
+  }
+};
+
+/* The backdrop of the journey down: lamp-lit at the bottom, deep water-blue at the top, cells drifting by. */
+const SKYM = [[-60, [236, 190, 130]], [0, [196, 140, 112]], [60, [110, 80, 130]], [160, [40, 52, 96]], [300, [12, 26, 48]], [560, [4, 10, 22]]];
+function skyMRGB(q) {
+  q = clamp(q, -60, 560);
+  for (let i = 1; i < SKYM.length; i++) if (q <= SKYM[i][0]) { const a = SKYM[i - 1], b = SKYM[i], f = (q - a[0]) / (b[0] - a[0]); return a[1].map((v, k) => Math.round(lerp(v, b[1][k], f))); }
+  return SKYM[SKYM.length - 1][1];
+}
+const CELLS = (() => { const d = dice('eyeball-cells'); return Array.from({ length: 70 }, (_, i) => ({ z: [.5, .75, 1][i % 3], q: d.f(-20, 620), x: d.next(), r: d.f(3, 15), a: d.f(.08, .22), ph: d.f(0, TAU), ring: d.chance(.65) })); })();
+function microSky(c, W, H, p, now, qAt, yR, pp) {
+  const gr = c.createLinearGradient(0, 0, 0, H);
+  for (let i = 0; i <= 12; i++) { const k = skyMRGB(qAt(H * i / 12)); gr.addColorStop(i / 12, `rgb(${k[0]},${k[1]},${k[2]})`); }
+  c.fillStyle = gr; c.fillRect(0, 0, W, H);
+  for (const s of CELLS) {
+    const y = yR + (p - s.q) * pp * s.z; if (y < -20 || y > H + 20) continue;
+    const x = (s.x + .015 * (reduced ? 0 : Math.sin(now / 3800 + s.ph))) * W, r = s.r * (.6 + W / 900);
+    if (s.ring) { c.strokeStyle = `rgba(190,230,240,${s.a})`; c.lineWidth = 1; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); circ(c, x + r * .2, y - r * .15, r * .22, `rgba(190,230,240,${s.a * .8})`); }
+    else circ(c, x, y, Math.max(1, r * .25), `rgba(220,240,255,${s.a * 1.4})`);
+  }
+  const vg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .42, W / 2, H / 2, Math.max(W, H) * .78); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
+}
 const KEY = 'eyeball.v1';
 let save;
 const blank = () => ({ v: 1, days: {}, stats: { played: 0, sum: 0, best: 0, streak: 0, max: 0, last: 0 }, practice: {}, warm: false });
@@ -2822,9 +2951,9 @@ function frame(now) {
       if (game.demo) drawDemo(now);
       else if (isExam()) {
         const t = clamp((now - journey.t0) / 1600, 0, 1), e = reduced ? 1 : t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, p = lerp(journey.from, journey.to, e);
-        drawScene(g, S, S, p, now, { eyeTop: eyeTopOf('briefEye'), aim: .52, fade: .34, day: game.day });
+        drawScene(g, S, S, p, now, { eyeTop: eyeTopOf('briefEye'), aim: .52, fade: .34, day: game.day, micro: game.special === 'micro' });
         const key = Math.round(p * 8);
-        if (key !== readKey) { readKey = key; const s = sightParts(p); $('readV').textContent = s.v; $('readN').textContent = `${s.u}, ${s.exact && !s.i ? STOPS[0].name : whereText(s)}`; }
+        if (key !== readKey) { readKey = key; const jk = game.special === 'micro' ? 'micro' : 'up', s = sightParts(p, jk); $('readV').textContent = s.v; $('readN').textContent = `${s.u}, ${s.exact && !s.i ? listOf(jk)[0].name : whereText(s, jk)}`; }
       }
     } else if (game.phase === 'ready') {
       drawReady(reduced ? 1 : clamp((game.readyUntil - now) / READY, 0, 1));
@@ -2838,12 +2967,12 @@ function frame(now) {
       if (game.phase === 'reveal' && game.pin) drawPin(now);
     }
   } else if (current === 'home' && hero.w) {
-    drawScene(hero.c, hero.w, hero.h, reduced ? 262 : 262 + 60 * Math.sin(now / 5600), now, { eyeTop: eyeTopOf('heroEye'), aim: .4, fade: .02, bare: true, day: todayNo() });
+    drawScene(hero.c, hero.w, hero.h, reduced ? 262 : 262 + 60 * Math.sin(now / 5600), now, { eyeTop: eyeTopOf('heroEye'), aim: .4, fade: .02, bare: true, day: todayNo(), micro: plan(todayNo()).special === 'micro' });
   } else if (current === 'result' && resS.w && resAnim) {
     const t = resAnim.dur ? clamp((now - resAnim.t0) / resAnim.dur, 0, 1) : 1, p = resAnim.to * ease(t);
-    drawScene(resS.c, resS.w, resS.h, p, now, { eyeTop: eyeTopOf('resEye'), aim: .46, fade: .03, day: viewDay });
+    drawScene(resS.c, resS.w, resS.h, p, now, { eyeTop: eyeTopOf('resEye'), aim: .46, fade: .03, day: viewDay, micro: resAnim.jk === 'micro' });
     const key = t >= 1 ? -2 : Math.round(p * 8);
-    if (key !== resAnim.key) { resAnim.key = key; setDist(sightParts(t >= 1 ? resAnim.to : p)); if (t >= 1) $('resHead').classList.remove('rolling'); }
+    if (key !== resAnim.key) { resAnim.key = key; setDist(sightParts(t >= 1 ? resAnim.to : p, resAnim.jk), resAnim.jk); if (t >= 1) $('resHead').classList.remove('rolling'); }
   }
   requestAnimationFrame(frame);
 }
@@ -2855,27 +2984,30 @@ function statsHTML() {
 }
 function renderHome() {
   const day = todayNo(), rec = save.days[day], btn = $('startBtn'), note = $('homeToday');
-  if (rec && rec.done) { const s = sightParts(totalOf(rec)); btn.textContent = 'See how far you saw'; note.hidden = false; note.textContent = `Daily No. ${day} is done. You saw ${s.v} ${s.u}, ${whereText(s)}.`; }
-  else if (rec && rec.rounds.length) { const s = sightParts(totalOf(rec)); btn.textContent = `Continue Daily No. ${day}`; note.hidden = false; note.textContent = `You are on test ${rec.rounds.length + 1} of 5 and can see ${s.v} ${s.u} so far.`; }
+  const jk = jkOf(rec), micro = (rec ? rec.special : plan(day).special) === 'micro';
+  $('tagline').textContent = micro ? 'How small can you see today?' : 'How far can you see today?';
+  if (rec && rec.done) { const s = sightParts(totalOf(rec), jk); btn.textContent = jk === 'micro' ? 'See how small you saw' : 'See how far you saw'; note.hidden = false; note.textContent = `Daily No. ${day} is done. You saw ${jk === 'micro' ? 'down to ' : ''}${s.v} ${s.u}, ${whereText(s, jk)}.`; }
+  else if (rec && rec.rounds.length) { const s = sightParts(totalOf(rec), jk); btn.textContent = `Continue Daily No. ${day}`; note.hidden = false; note.textContent = `You are on test ${rec.rounds.length + 1} of 5 and can see ${s.v} ${s.u} so far.`; }
   else { btn.textContent = `Begin Daily No. ${day}`; note.hidden = true; }
   $('homeNext').hidden = !(rec && rec.done); $('archiveBtn').hidden = day < 2; $('labBtn').hidden = !LAB;
   const tz = rec && rec.done ? teaser(day) : ''; $('homeTeaser').textContent = tz; $('homeTeaser').hidden = !tz;
   const pl = plan(day), cd = rec && rec.done ? '' : condText(rec ? rec.special : pl.special, rec ? rec.seeing : pl.seeing); $('homeCond').textContent = cd; $('homeCond').hidden = !cd;
   tickClock();
 }
-function setDist(s) { $('resV').textContent = s.v; $('resU').textContent = `${s.u}, ${s.exact && !s.i ? STOPS[0].name : whereText(s)}`; $('resDist').classList.toggle('long', s.v.length > 7); }
+function setDist(s, jk) { $('resV').textContent = s.v; $('resU').textContent = `${s.u}, ${s.exact && !s.i ? listOf(jk)[0].name : whereText(s, jk)}`; $('resDist').classList.toggle('long', s.v.length > 7); }
 function renderResult() {
   const rec = viewRec; if (!rec) { show('home'); return; }
-  const total = totalOf(rec), s = sightParts(total), nx = STOPS[s.i + 1];
+  const jk = jkOf(rec), L = listOf(jk), total = totalOf(rec), s = sightParts(total, jk), nx = L[s.i + 1];
   const cn = condName(rec.special, rec.seeing);
-  $('resTitle').textContent = `Daily No. ${viewDay}${cn ? ', ' + cn : ''}` + (rec.late ? ', from the archive. You saw' : '. Today you saw');
-  $('resDist').setAttribute('aria-label', `${s.v} ${s.u}, ${whereText(s)}`);
-  $('resSay').textContent = STOPS[s.i].fact;
+  $('resTitle').textContent = `Daily No. ${viewDay}${cn ? ', ' + cn : ''}` + (rec.late ? ', from the archive. You saw' : '. Today you saw') + (jk === 'micro' ? ' down to' : '');
+  $('resDist').setAttribute('aria-label', `${s.v} ${s.u}, ${whereText(s, jk)}`);
+  $('resSay').textContent = factOf(L[s.i], viewDay);
   $('resLine').textContent = `${total} of 500 points.` + (nx ? ` Next stop: ${nx.name}, from ${nx.at} points.` : ' There is nothing farther to see.');
-  resAnim = { to: total, t0: performance.now() + 350, dur: reduced ? 0 : 900 + total * 4.4, key: -1 };
-  setDist(sightParts(reduced ? total : 0)); $('resHead').classList.toggle('rolling', !reduced);
+  resAnim = { to: total, t0: performance.now() + 350, dur: reduced ? 0 : 900 + total * 4.4, key: -1, jk };
+  setDist(sightParts(reduced ? total : 0, jk), jk); $('resHead').classList.toggle('rolling', !reduced);
   $('recap').innerHTML = rec.rounds.map(r => `<li><b>${CH[r.type].name}</b><span class="pts">${r.score}</span></li>`).join('');
-  $('ladder').innerHTML = STOPS.map((st, j) => `<li class="${j <= s.i ? 'got' : j === s.i + 1 ? 'nxt' : ''}"><b>${cap(st.name)}</b><span>${st.v} ${st.u}</span><i>${st.at}</i></li>`).join('');
+  $('ladderSum').textContent = `All ${L.length} stops${jk === 'micro' ? ' of the journey down' : ''}, and the points each one takes`;
+  $('ladder').innerHTML = L.map((st, j) => `<li class="${j <= s.i ? 'got' : j === s.i + 1 ? 'nxt' : ''}"><b>${cap(st.name)}</b><span>${st.v} ${st.u}</span><i>${st.at}</i></li>`).join('');
   $('resStats').innerHTML = statsHTML();
   const tz = viewDay === todayNo() ? teaser(viewDay) : ''; $('resTeaser').textContent = tz; $('resTeaser').hidden = !tz; $('resRest').hidden = !rec.rest;
   $('copyBtn').textContent = SHARE_LABEL; $('copyBox').hidden = true;
@@ -2886,7 +3018,7 @@ function renderArchive() {
   for (let d = today - 1; d >= Math.max(1, today - 30); d--) {
     const rec = save.days[d], date = new Date(EPOCH + (d - 1) * 864e5).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
     let state = 'Play';
-    if (rec && rec.done) { const s = sightParts(totalOf(rec)); state = `${s.v} ${s.u}`; } else if (rec && rec.rounds.length) state = 'Continue';
+    if (rec && rec.done) { const s = sightParts(totalOf(rec), jkOf(rec)); state = `${s.v} ${s.u}`; } else if (rec && rec.rounds.length) state = 'Continue';
     rows.push(`<li><button type="button" class="arch-row${rec && rec.done ? ' done' : ''}" data-day="${d}"><b>No. ${d}</b><span>${date}</span><i>${state}</i></button></li>`);
   }
   $('archList').innerHTML = rows.join('') || '<li class="arch-empty">Nothing here yet. Each Daily moves to the archive the day after.</li>';
@@ -2949,7 +3081,9 @@ async function cmpRender() {
     clearTimeout(timer);
     if (viewRec === rec) {
       const n = others.length, below = others.filter(v => v < mine).length;
-      $('cmpText').textContent = !n ? 'You are the first player today. Look again later.' : n === 1 ? (below ? 'You saw farther than the one other player today.' : 'The one other player today saw at least as far as you.') : `You saw farther than ${below} of ${n} other players today.`;
+      const fw = jkOf(rec) === 'micro' ? ['finer', 'as fine'] : ['farther', 'as far'];
+      $('cmpText').textContent = !n ? 'You are the first player today. Look again later.' : n === 1 ? (below ? `You saw ${fw[0]} than the one other player today.` : `The one other player today saw at least ${fw[1]} as you.`) : `You saw ${fw[0]} than ${below} of ${n} other players today.`;
+      $('cmpAxis').innerHTML = jkOf(rec) === 'micro' ? '<span>Grain of rice</span><span>An atom</span>' : '<span>Nose tip</span><span>Andromeda</span>';
       const strip = $('cmpStrip'); strip.textContent = '';
       const dot = (v, me) => { const i = document.createElement('i'); if (me) i.className = 'me'; i.style.left = (v / 5).toFixed(1) + '%'; strip.appendChild(i); };
       others.forEach(v => dot(v, false)); dot(mine, true);
@@ -2965,9 +3099,9 @@ async function cmpRender() {
 const SHEET = (() => { try { return window.top === window.self && typeof navigator.share === 'function' && matchMedia('(hover: none) and (pointer: coarse)').matches; } catch (e) { return false; } })();
 const SHARE_LABEL = SHEET ? 'Share result' : 'Copy result';
 function shareText() {
-  const rec = viewRec, total = totalOf(rec), s = sightParts(total);
+  const rec = viewRec, jk = jkOf(rec), total = totalOf(rec), s = sightParts(total, jk);
   const cn = condName(rec.special, rec.seeing);
-  let t = `Eyeball No. ${viewDay}${cn ? ', ' + cn : ''}${((rec.special && SPECIAL[rec.special]) || {}).emoji || ''}\n👁 I saw ${s.v} ${s.u}, ${whereText(s)}\n${total}/500 ` + rec.rounds.map(r => r.score >= 85 ? '🟩' : r.score >= 65 ? '🟨' : r.score >= 40 ? '🟧' : '🟥').join('');
+  let t = `Eyeball No. ${viewDay}${cn ? ', ' + cn : ''}${((rec.special && SPECIAL[rec.special]) || {}).emoji || ''}\n${jk === 'micro' ? '🔬 I saw down to' : '👁 I saw'} ${s.v} ${s.u}, ${whereText(s, jk)}\n${total}/500 ` + rec.rounds.map(r => r.score >= 85 ? '🟩' : r.score >= 65 ? '🟨' : r.score >= 40 ? '🟧' : '🟥').join('');
   try { if (window.top === window.self && /^https?:$/.test(location.protocol)) t += `\n${location.origin}${location.pathname}`; } catch (e) {}
   return t;
 }
@@ -3062,7 +3196,7 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ save }));
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
 
-if (navigator.webdriver) window.__eb = { game, CH, ORDER, STOPS, lineup, points, dice, todayNo, sightParts, whereText, getSave: () => save, startPractice, startDaily, setLevel, errFor, cmp, plan, FAMILY, DEBUT, FORMS, FIXED, SPECIAL, SEEING, V3, defOf, makeInst, teaser, streakAlive, liveOn, makeDemo, openRound, condText, MOON_DAYS, fullMoonMs, moonPhase, swapLR };
+if (navigator.webdriver) window.__eb = { game, CH, ORDER, STOPS, lineup, points, dice, todayNo, sightParts, whereText, getSave: () => save, startPractice, startDaily, setLevel, errFor, cmp, plan, FAMILY, DEBUT, FORMS, FIXED, SPECIAL, SEEING, V3, defOf, makeInst, teaser, streakAlive, liveOn, makeDemo, openRound, condText, MOON_DAYS, fullMoonMs, moonPhase, swapLR, MICRO, factOf };
 })();
 </script>
 </body>
