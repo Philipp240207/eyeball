@@ -90,6 +90,7 @@ main{flex:1;display:flex;flex-direction:column}
 .lab-chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:0;border-radius:999px;padding:7px 12px;font-size:14px;background:var(--wash);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair)}
 .chip:hover{background:var(--line)}
+.cond{color:var(--gold-hi);font:italic 400 16px/1.35 var(--display);max-width:26em}
 </style>
 </head>
 <body>
@@ -144,6 +145,7 @@ main{flex:1;display:flex;flex-direction:column}
     <h1>Eyeball</h1>
     <p class="tagline">How far can you see today?</p>
     <p class="today" id="homeToday" hidden></p>
+    <p class="cond" id="homeCond" hidden></p>
     <div class="actions">
       <button class="btn" id="startBtn" type="button">Begin today's Daily</button>
     </div>
@@ -154,12 +156,16 @@ main{flex:1;display:flex;flex-direction:column}
     </div>
     <div class="how-wrap" id="howList" hidden>
     <ul class="how">
-      <li>Five quick tests a day, drawn from sixteen, the same five for everyone.</li>
+      <li>Five quick tests a day, drawn from five families of tests, the same five for everyone.</li>
       <li>Each test first tells you what to do. Nothing starts until you press its button, so take your time to read.</li>
       <li>Judge a length, an angle, a count, a colour or a moment by eye. Each test is worth up to 100 points and scored strictly.</li>
       <li>Every point sends your line of sight farther out: past the Moon and Saturn, up to the Andromeda Galaxy at 500 points.</li>
       <li>Most tests run on a 20-second clock that starts with your first touch, so leave the ruler in the drawer.</li>
       <li>After each test, the gold glow shows how close you had to be: the bright core is 90 points, the middle band 70, the outer edge 50.</li>
+      <li>New tests premiere every week, and tests come back in new forms. The first time you meet one, an example shows how it works.</li>
+      <li>Some nights have their own seeing: haze, twinkle, wind or a mirrored chart. Sundays bring Illusion and Microscope nights, a full moon brings Moon night, a meteor shower Meteor night.</li>
+      <li>The Moon on the start screen is tonight’s real Moon.</li>
+      <li>Miss one night in a week and your streak survives it.</li>
       <li>There is one new Daily each day, and every test in it can be taken once. If you leave a test that is already running, its clock keeps going.</li>
     </ul>
     <label class="pref"><input type="checkbox" id="prefColour"><span>Swap the Colour test for another one. For players who are colour-blind.</span></label>
@@ -505,8 +511,10 @@ function reticle(p, col) {
 }
 function label(str, p, col, size = .045, font = FB, weight = 600, halo = true) {
   g.save(); g.font = `${weight} ${Math.round(S * size)}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  if (halo) { g.lineJoin = 'round'; g.lineWidth = Math.max(3, S * .016); g.strokeStyle = C.stage; g.strokeText(str, p.x * S, p.y * S); }
-  g.fillStyle = col; g.fillText(str, p.x * S, p.y * S); g.restore();
+  let x = p.x * S, y = p.y * S;
+  if (FLIPX) { const m = g.getTransform(); if (m.a < 0) { const dx = m.a * x + m.c * y + m.e, dy = m.b * x + m.d * y + m.f, sc = Math.hypot(m.a, m.b); g.setTransform(sc, 0, 0, sc, dx, dy); x = 0; y = 0; } }
+  if (halo) { g.lineJoin = 'round'; g.lineWidth = Math.max(3, S * .016); g.strokeStyle = C.stage; g.strokeText(str, x, y); }
+  g.fillStyle = col; g.fillText(str, x, y); g.restore();
 }
 const big = (str, p, col, size) => label(str, p, col, size, FD, 400, false);
 
@@ -1846,6 +1854,68 @@ const mkLevelX = mode => function (d) {
   };
 };
 addFormDefs('level', { room: { name: 'Crooked room', make: mkLevelX('room') }, horizon: { name: 'Tilted horizon', make: mkLevelX('horizon') } });
+/* ---------- step 4: a windy Bounce, and meteors to count on shower nights ---------- */
+addFormDefs('bounce', { wind: { name: 'Wind', make(d) {
+  const fy = d.chance(.5), top = .12, bot = .88, left = .08, right = .92, y0 = .84, vy = d.f(.55, .72), t1 = (y0 - top) / vy, t2 = t1 + (bot - top) / vy;
+  let ax = d.sign() * d.f(.06, .11), vx = 0, x0 = .5;
+  for (let i = 0; i < 200; i++) {
+    vx = d.f(.1, .24) * d.sign(); const f = t => vx * t + .5 * ax * t * t; let lo = Infinity, hi = -Infinity;
+    for (let j = 0; j <= 40; j++) { const v = f(t2 * j / 40); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    const a = left + .04 - lo, b = right - .04 - hi; if (b > a) { x0 = d.f(a, b); break; }
+    ax *= .85;
+  }
+  const tc = t1 + d.f(.15, .35) * (t2 - t1), F = p => ({ x: p.x, y: fy ? 1 - p.y : p.y });
+  const P = t => F({ x: x0 + vx * t + .5 * ax * t * t, y: t <= t1 ? y0 - vy * t : top + vy * (t - t1) });
+  const pts = (a, b) => { const out = []; for (let j = 0; j <= 50; j++) out.push(P(lerp(a, b, j / 50))); if (a < t1 && b > t1) { out.push(P(t1)); out.sort((p, q) => (p.y - q.y) * (fy ? 1 : -1)); } return out; };
+  const land = P(t2), wallY = land.y;
+  const streaks = () => { const t = performance.now() / 1000; g.save(); g.strokeStyle = 'rgba(164,168,196,.35)'; g.lineWidth = Math.max(1, LW * .5); g.lineCap = 'round'; for (let j = 0; j < 8; j++) { const yy = .2 + j * .085, xx = ((j * .41 + t * .2 * Math.sign(ax)) % 1 + 1) % 1; g.beginPath(); g.moveTo(xx * S, yy * S); g.lineTo((xx + .06 * Math.sign(ax)) * S, yy * S); g.stroke(); } g.restore(); };
+  return {
+    prompt: 'A wind pushes the ball sideways. Tap the bright edge where it will arrive.',
+    input: null, stim: tc * 1000 + 350,
+    constrain: p => ({ x: clamp(p.x, left + .01, right - .01), y: wallY }),
+    truth: () => land, zone: () => ({ type: 'line', at: land, dir: 0, unit: 1 }), unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k, el) {
+      streaks();
+      g.save(); g.strokeStyle = C.line; g.lineWidth = LW; g.strokeRect(left * S, top * S, (right - left) * S, (bot - top) * S); g.restore();
+      seg({ x: left, y: wallY }, { x: right, y: wallY }, C.ink, LW * 1.2); disc(P(0), LW * 1.5, C.muted);
+      if (ph === 'stim') { const t = Math.min(el, tc); pathLine(pts(0, t), C.line, LW * .7); if (el < tc) disc(P(t), S * .024, C.ink); return; }
+      pathLine(pts(0, tc), C.line, LW * .7);
+      if (ph === 'reveal') { pathLine(pts(tc, tc + (t2 - tc) * k), C.green, LW * .8, [.02, .02]); if (this.input) seg(this.input, { x: lerp(this.input.x, land.x, k), y: wallY }, C.red, LW * 1.7); ring(land, S * .024, C.green, LW); }
+      if (this.input) seg({ x: this.input.x, y: wallY - .04 }, { x: this.input.x, y: wallY + .04 }, C.ink, LW);
+    },
+    judge() { const err = Math.abs(this.input.x - land.x), o = fmt(err * 100); return { err, detail: o === '0' ? 'Right where it arrives.' : `You were ${o}% of the chart\u2019s width off.` }; }
+  };
+} } });
+
+/* A falling star, drawn on context c in pixels. */
+function streak(c, x, y, len, ang, age, life) {
+  const f = age / life; if (!(f > 0 && f < 1)) return;
+  const hx = x + Math.cos(ang) * len * f, hy = y + Math.sin(ang) * len * f, tl = len * .45 * Math.min(1, f * 2.2), a = f < .7 ? 1 : (1 - f) / .3;
+  c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+  const gr = c.createLinearGradient(hx - Math.cos(ang) * tl, hy - Math.sin(ang) * tl, hx, hy); gr.addColorStop(0, 'rgba(242,236,221,0)'); gr.addColorStop(1, `rgba(242,236,221,${.9 * a})`);
+  c.strokeStyle = gr; c.lineWidth = Math.max(1.2, len * .02); c.beginPath(); c.moveTo(hx - Math.cos(ang) * tl, hy - Math.sin(ang) * tl); c.lineTo(hx, hy); c.stroke();
+  c.fillStyle = `rgba(255,250,236,${a})`; c.beginPath(); c.arc(hx, hy, Math.max(1.2, len * .018), 0, TAU); c.fill(); c.restore();
+}
+addFormDefs('blink', { meteors: { name: 'Meteors', def: { go: 'Watch the sky', stimHint: 'Count the falling stars.' }, make(d) {
+  const n = d.i(6, 14), at = []; let t = .7;
+  for (let j = 0; j < n; j++) { at.push(t); t += d.f(.2, .42); }
+  const life = .42, end = at[n - 1] + life + .5, ms = at.map(() => ({ x: d.f(.15, .85), y: d.f(.08, .45), len: d.f(.22, .36), ang: d.f(55, 125) * DEG }));
+  return {
+    prompt: 'Count the falling stars. How many streak across the sky?',
+    input: null, stim: end * 1000, noStimBar: true, nmin: 1, nmax: 40, nstart: 10, nlabel: 'How many falling stars',
+    truth: () => n, unit: e => `${Math.max(1, Math.round(e * n))}`,
+    draw(ph, k, el) {
+      if (ph === 'stim') { for (let j = 0; j < n; j++) streak(g, ms[j].x * S, ms[j].y * S, ms[j].len * S, ms[j].ang, el - at[j], life); return; }
+      if (ph === 'play') { big(this.input == null ? '?' : String(this.input), { x: .5, y: .44 }, this.input == null ? C.line : C.ink, .3); label('falling stars', { x: .5, y: .74 }, C.muted, .05, FB, 400, false); }
+      if (ph === 'reveal') {
+        const shown = Math.round(n * k);
+        for (let j = 0; j < shown; j++) { const m = ms[j]; seg({ x: m.x, y: m.y }, along({ x: m.x, y: m.y }, m.ang, m.len * .9), 'rgba(233,181,80,.7)', LW * .7); }
+        label(`${n} falling stars`, { x: .5, y: .9 }, C.green, .05);
+      }
+    },
+    judge() { const err = Math.abs(this.input - n) / n; return { err, detail: this.input === n ? `There were ${n}, exactly what you counted.` : `There were ${n}. You said ${this.input}.` }; }
+  };
+} } });
 const SPATIAL = ['split', 'angle', 'centre', 'corner', 'crossing', 'fill', 'level', 'halve', 'match'], EVENT = ['count', 'clock', 'colour', 'tunnel', 'landing', 'recall', 'hold'], ORDER = SPATIAL.concat(EVENT);
 const HINTS = {
   point: 'Tap to place your mark.',
@@ -2099,23 +2169,24 @@ function makePlan(d) {
   while (picked.length < 5) {
     let c = pool.filter(t => !picked.includes(t));
     if (!c.length) break;
-    if (want && want.length) { const w = c.filter(t => want.includes(t)); if (w.length) c = w; }
+    const wl = want ? want.filter(t => !picked.includes(t)) : [];
+    if (wl.length) { const w = c.filter(t => wl.includes(t)); if (w.length) c = w; }
     const rested = c.filter(t => gapOf(t) > minGap); if (rested.length) c = rested;
-    if (!(want && want.length)) {
+    if (!wl.length) {
       const fresh = c.filter(t => !fam[FAMILY[t]]), ok = c.filter(t => (fam[FAMILY[t]] || 0) < 2);
       if (Object.keys(fam).length < 4 && fresh.length) c = fresh; else if (ok.length) c = ok;
     }
     c.sort((a, b) => (gapOf(b) - gapOf(a)) || (jit[a] - jit[b]));
     take(c[0]);
   }
-  const types = rnd.shuffle(picked), forms = types.map(t => pickForm(t, d, special, fixed));
+  const types = rnd.shuffle(picked), seeing = special ? 'clear' : seeingOn(d, types), forms = types.map(t => pickForm(t, d, special, fixed, seeing));
   for (const t of types) { PLAN.last[t] = d; PLAN.count[t] = (PLAN.count[t] || 0) + 1; }
-  return { day: d, types, forms: forms.some(Boolean) ? forms : null, seeing: special ? 'clear' : seeingOn(d, types), special, premieres: types.filter(t => DEBUT[t] === d) };
+  return { day: d, types, forms: forms.some(Boolean) ? forms : null, seeing, special, premieres: types.filter(t => DEBUT[t] === d) };
 }
-function pickForm(t, d, special, fixed) {
+function pickForm(t, d, special, fixed, seeing) {
   if (fixed && fixed.forms && t in fixed.forms) return fixed.forms[t];
   if (DEBUT[t] && !PLAN.count[t]) return null; // a premiere always shows the test in its first form
-  const list = FORMS[t] || [], own = list.find(f => f.only && f.only === special && (f.from || 0) <= d);
+  const list = FORMS[t] || [], own = list.find(f => f.only && (f.only === special || f.only === seeing) && (f.from || 0) <= d);
   if (own) return own.id;
   const rot = [null].concat(list.filter(f => !f.only && (f.from || 0) <= d).map(f => f.id));
   if (rot.length < 2) return null;
@@ -2253,9 +2324,10 @@ SPECIAL.newyear2 = { name: 'New Year\u2019s Day', teaser: 'Tomorrow is the first
 
 /* Extras drawn into the sky behind the line of sight, for the Daily the scene belongs to. */
 function skyExtras(c, W, H, now, o) {
-  if (!o.day || reduced) return;
+  if (!o.day) return;
   const pl = plan(o.day), sp = pl.special && SPECIAL[pl.special];
-  if (sp && sp.sky === 'fireworks') {
+  if (typeof skyMore === 'function') skyMore(c, W, H, now, o);
+  if (sp && sp.sky === 'fireworks' && !reduced) {
     const period = 1100, k0 = Math.floor(now / period), m = Math.min(W, H * 1.2);
     for (let j = k0 - 2; j <= k0; j++) { const dd = dice('fw-' + j); burst(c, dd.f(.12, .88) * W, dd.f(.06, .3) * H, dd.f(.07, .12) * m, (now - j * period) / 1000, 1.9, SPARK[dd.pick(['gold', 'ivory', 'coral', 'gold'])], 18); }
   }
@@ -2268,6 +2340,91 @@ for (const [t, ids] of Object.entries({
   tunnel: ['speedup', 'slowdown', 'train', 'comet', 'boat'], landing: ['bounce', 'lake'], hold: ['two'], colour: ['between'], recall: ['more', 'turn'], level: ['room', 'horizon']
 })) addForms(t, ids.map(id => ({ id, from: F3 })));
 addForms('landing', [{ id: 'moon', only: 'moon' }, { id: 'wind', only: 'wind' }]);
+/* ---------- step 4: tonight's seeing, special nights and the real sky ----------
+   Seeing starts with Daily No. 27, special nights with No. 28 (the Quadrantid meteors), Sundays from No. 35. */
+const SEEING_FROM = 27, SPECIAL_FROM = 28, SUNDAYS_FROM = 35;
+Object.assign(SEEING, {
+  haze: { name: 'Haze', note: 'Every line is fainter tonight.' },
+  twinkle: { name: 'Twinkle', note: 'The picture shimmers tonight.' },
+  flipped: { name: 'Flipped', note: 'Left and right are swapped tonight.' },
+  wind: { name: 'Wind', note: 'A wind blows tonight, and thrown or rolling balls drift with it.' }
+});
+seeingOn = (d, types) => {
+  if (d < SEEING_FROM) return 'clear';
+  const r = dice('seeing-' + d); if (r.next() < .5) return 'clear';
+  const opts = ['haze', 'twinkle', 'flipped'].concat(types.some(t => t === 'landing' || t === 'bounce') ? ['wind', 'wind'] : []);
+  return opts[Math.floor(r.next() * opts.length)];
+};
+addForms('blink', [{ id: 'meteors', only: 'meteor' }]); addForms('bounce', [{ id: 'wind', only: 'wind' }]);
+
+/* Full moons, from the standard algorithm (Meeus, Astronomical Algorithms, ch. 49, main terms). */
+function fullMoonMs(k) {
+  const T = k / 1236.85, E = 1 - .002516 * T - .0000074 * T * T, jde = 2451550.09766 + 29.530588861 * k + .00015437 * T * T;
+  const M = (2.5534 + 29.1053567 * k) * DEG, Mp = (201.5643 + 385.81693528 * k + .0107582 * T * T) * DEG, F = (160.7108 + 390.67050284 * k - .0016118 * T * T) * DEG, Om = (124.7746 - 1.56375588 * k + .0020672 * T * T) * DEG;
+  const c = -.40614 * Math.sin(Mp) + .17302 * E * Math.sin(M) + .01614 * Math.sin(2 * Mp) + .01043 * Math.sin(2 * F) + .00734 * E * Math.sin(Mp - M) - .00515 * E * Math.sin(Mp + M) + .00209 * E * E * Math.sin(2 * M) - .00111 * Math.sin(Mp - 2 * F) - .00057 * Math.sin(Mp + 2 * F) + .00056 * E * Math.sin(2 * Mp + M) - .00042 * Math.sin(3 * Mp) + .00042 * E * Math.sin(M + 2 * F) + .00038 * E * Math.sin(M - 2 * F) - .00024 * E * Math.sin(2 * Mp - M) - .00017 * Math.sin(Om);
+  return (jde + c - 2440587.5) * 864e5;
+}
+const dayOfMs = ms => { const t = new Date(ms); return Math.round((Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()) - EPOCH) / 864e5) + 1; };
+const MOON_DAYS = new Set(Array.from({ length: 140 }, (_, i) => dayOfMs(fullMoonMs(330.5 + i))).filter(d => d >= 1));
+const METEORS = [[1, 3], [4, 22], [5, 5], [8, 12], [10, 21], [11, 17], [12, 13], [12, 21]];
+const dateUTC = d => new Date(EPOCH + (d - 1) * 864e5);
+specialOn = d => {
+  if (FIXED[d] && FIXED[d].special) return FIXED[d].special;
+  if (d < SPECIAL_FROM) return null;
+  if (MOON_DAYS.has(d)) return 'moon';
+  const t = dateUTC(d); if (METEORS.some(([m, x]) => m === t.getUTCMonth() + 1 && x === t.getUTCDate())) return 'meteor';
+  if (d >= SUNDAYS_FROM && d % 7 === 0) return ((d - SUNDAYS_FROM) / 7) % 2 ? 'micro' : 'illusion';
+  return null;
+};
+Object.assign(SPECIAL, {
+  moon: { name: 'Moon night', teaser: 'Tomorrow is Moon night: a full moon, and thrown things fall slowly.', note: 'Moon night. The Moon is full, and thrown things fall slowly.', want: ['landing'], sky: 'moon', emoji: ' \uD83C\uDF15' },
+  meteor: { name: 'Meteor night', teaser: 'Tomorrow a meteor shower peaks, and one test counts falling stars.', note: 'Meteor night. A meteor shower peaks, and one test counts falling stars.', want: ['blink'], sky: 'meteors', emoji: ' \u2604\uFE0F' },
+  illusion: { name: 'Illusion night', teaser: 'Tomorrow is Illusion night: every test plays a trick on your eye.', note: 'Illusion night. Every test plays a trick on your eye.', want: Object.keys(FAMILY).filter(t => FAMILY[t] === 'ill'), emoji: ' \uD83C\uDF00' },
+  micro: { name: 'Microscope night', teaser: 'Tomorrow is Microscope night: your score dives into the very small.', note: 'Microscope night. Tonight your score dives into the very small instead of climbing.', journey: 'micro', emoji: ' \uD83D\uDD2C' }
+});
+SPECIAL.newyear.note = 'New Year\u2019s Eve. Fireworks in the sky, and one test counts down to midnight.';
+SPECIAL.newyear2.note = 'New Year\u2019s Day. A champagne cork flies in one of the tests.';
+/* The line that says what is special about a Daily. */
+function condText(special, seeing) {
+  const sp = special && SPECIAL[special];
+  if (sp && sp.note) return sp.note;
+  if (seeing && seeing !== 'clear' && SEEING[seeing]) return `Tonight\u2019s seeing: ${SEEING[seeing].name}. ${SEEING[seeing].note}`;
+  return '';
+}
+const condName = (special, seeing) => (special && SPECIAL[special] && SPECIAL[special].name) || (seeing && seeing !== 'clear' && SEEING[seeing] ? SEEING[seeing].name : '');
+/* Flipped nights mirror the picture, so words about sides and turning swap too. */
+const swapLR = s => s.replace(/\b(anticlockwise|clockwise|left|right)\b/g, w => ({ anticlockwise: 'clockwise', clockwise: 'anticlockwise', left: 'right', right: 'left' })[w]);
+
+/* ---------- seeing on the stage: haze, twinkle; and the flipped picture ---------- */
+let FLIPX = false, fxOn = '';
+function stageFx(now) {
+  const sv = current === 'play' && game.inst && (game.phase === 'stim' || game.phase === 'play') ? game.seeing : 'clear';
+  if (sv === 'haze') { if (fxOn !== 'haze') { stage.style.opacity = '.5'; stage.style.filter = 'blur(.5px)'; stage.style.transform = ''; fxOn = 'haze'; } }
+  else if (sv === 'twinkle' && !reduced) { const t = now / 1000; stage.style.transform = `translate(${(Math.sin(t * 23) * .8).toFixed(2)}px,${(Math.cos(t * 19) * .8).toFixed(2)}px)`; stage.style.opacity = (.86 + .14 * Math.sin(t * 29) * Math.sin(t * 6)).toFixed(3); fxOn = 'twinkle'; }
+  else if (fxOn) { stage.style.opacity = ''; stage.style.filter = ''; stage.style.transform = ''; fxOn = ''; }
+}
+
+/* ---------- the real sky: tonight's Moon on the start screen, falling stars on shower nights, a full Moon on Moon night ---------- */
+const SOUTH = (() => { try { return /^(Australia|Antarctica)\/|^Pacific\/(Auckland|Chatham|Fiji|Tongatapu|Apia|Noumea|Port_Moresby)|^America\/(Argentina|Sao_Paulo|Santiago|Montevideo|Asuncion|La_Paz|Lima|Buenos_Aires)|^Africa\/(Johannesburg|Maputo|Harare|Lusaka|Windhoek|Gaborone|Maseru|Mbabane|Blantyre|Lubumbashi|Luanda|Dar_es_Salaam)|^Indian\/(Mauritius|Reunion|Antananarivo)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch (e) { return false; } })();
+const moonPhase = ms => { const p = ((ms - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1; return p < 0 ? p + 1 : p; };
+function drawMoonPhase(c, x, y, r, p) {
+  const f = Math.cos(p * TAU), rx = Math.abs(f) * r, crescent = f > 0, litRight = (p < .5) !== SOUTH, H = Math.PI / 2;
+  lighter(c, () => glow(c, x, y, r * 3.2, '214,222,255', .18 * (1 - f) / 2 + .04));
+  circ(c, x, y, r, 'rgba(26,30,58,.92)');
+  c.save(); c.fillStyle = '#F3EEDC'; c.beginPath();
+  if (litRight) { c.arc(x, y, r, -H, H, false); if (crescent) c.ellipse(x, y, rx, r, 0, H, -H, true); else c.ellipse(x, y, rx, r, 0, H, 3 * H, false); }
+  else { c.arc(x, y, r, -H, H, true); if (crescent) c.ellipse(x, y, rx, r, 0, H, 3 * H, false); else c.ellipse(x, y, rx, r, 0, H, -H, true); }
+  c.closePath(); c.fill(); c.restore();
+}
+function skyMore(c, W, H, now, o) {
+  const pl = plan(o.day), sp = pl.special && SPECIAL[pl.special];
+  if (o.bare) { const r = clamp(W * .034, 10, 17), x = W - r * 3.2, y = r * 2.6; drawMoonPhase(c, x, y, r, moonPhase(Date.now())); }
+  if (!sp || reduced) return;
+  if (sp.sky === 'meteors') { const period = 1300, k0 = Math.floor(now / period); for (let j = k0 - 1; j <= k0; j++) { const dd = dice('mt-' + j); streak(c, dd.f(.1, .8) * W, dd.f(.04, .3) * H, dd.f(.18, .3) * Math.min(W, H * 1.2), dd.f(60, 120) * DEG, (now - j * period) / 1000, .7); } }
+  if (sp.sky === 'moon' && !o.bare) { const r = Math.min(W, H) * .07, x = W * .8, y = H * .11; lighter(c, () => glow(c, x, y, r * 3, '214,222,255', .28)); sphere(c, x, y, r, [[0, '#FFFDF4'], [.55, '#DDD9CC'], [1, '#8C8885']]); }
+}
+/* A faint full Moon over the chart on Moon night. */
+function stageMoon() { if (game.special !== 'moon') return; g.save(); g.globalAlpha = .22; sphere(g, .9 * S, .1 * S, .065 * S, [[0, '#FFFDF4'], [.55, '#DDD9CC'], [1, '#8C8885']]); g.restore(); }
 const KEY = 'eyeball.v1';
 let save;
 const blank = () => ({ v: 1, days: {}, stats: { played: 0, sum: 0, best: 0, streak: 0, max: 0, last: 0 }, practice: {}, warm: false });
@@ -2390,6 +2547,7 @@ function openRound(travel) {
   const seen = exam && def.stim && curRec().seen[game.idx];
   inst.seen = !!seen;
   el.play.classList.toggle('wide-dock', def.kind === 'colour');
+  if (game.seeing === 'flipped') inst.prompt = swapLR(inst.prompt);
   el.prompt.textContent = inst.prompt;
   el.brief.classList.toggle('plain', !exam);
   const met = save.met || {}, fresh = !warm && !inst.resumed && !inst.seen, newTest = fresh && !met[type], newForm = fresh && !!form && !newTest && !(save.metF || {})[type + ':' + form];
@@ -2399,7 +2557,7 @@ function openRound(travel) {
   game.demo = !warm && fresh && (game.mode === 'practice' || (exam && (newTest || newForm))) ? makeDemo(type, form) : null;
   game.pin = null;
   /* The question at the top says what to do. Below it only what is unusual about this round. */
-  const note = [game.skipped ? 'The test before this one was left unfinished and scores 0.' : '', warm ? 'This round does not count. It only shows you how a test works.' : inst.resumed ? 'You already started this test and its clock kept running, so answer right away.' : seen ? 'You have already seen it, so you go straight to your answer.' : '', game.demo && exam ? (newForm ? `${def.name} comes in a new form today: ${def.formName}. The example shows how it works.` : premiere ? 'A brand-new test. The example shows how it works.' : 'Your first time with this test. The example shows how it works.') : ''].filter(Boolean).join(' ');
+  const note = [exam && game.idx === 0 && !inst.resumed ? condText(game.special, game.seeing) : '', game.skipped ? 'The test before this one was left unfinished and scores 0.' : '', warm ? 'This round does not count. It only shows you how a test works.' : inst.resumed ? 'You already started this test and its clock kept running, so answer right away.' : seen ? 'You have already seen it, so you go straight to your answer.' : '', game.demo && exam ? (newForm ? `${def.name} comes in a new form today: ${def.formName}. The example shows how it works.` : premiere ? 'A brand-new test. The example shows how it works.' : 'Your first time with this test. The example shows how it works.') : ''].filter(Boolean).join(' ');
   game.skipped = false; game.briefText = !!note;
   const hb = $('howBox'); $('briefNote').textContent = note; $('briefNote').hidden = !note;
   $('howSteps').innerHTML = warm ? WARM_HOW.map(t => `<li>${t}</li>`).join('') : ''; $('howSteps').hidden = !warm; hb.classList.toggle('solo', !warm);
@@ -2417,7 +2575,7 @@ function openRound(travel) {
 const isTouched = () => { const i = game.inst; return i.input != null && i.touched !== false; };
 
 function setPhase(ph) {
-  game.phase = ph;
+  game.phase = ph; FLIPX = game.seeing === 'flipped' && (ph === 'stim' || ph === 'play' || ph === 'reveal');
   const inst = game.inst, def = inst.def, kind = def.kind, play = ph === 'play';
   const spatial = kind === 'point' || kind === 'angle' || kind === 'level', tap = kind === 'timing' || kind === 'hold';
   const clocked = play && !!def.clock && !inst.noClock && !tap;
@@ -2550,7 +2708,7 @@ function setPoint(p) { const i = game.inst; i.input = i.constrain ? i.constrain(
 function setAngle(o) { const i = game.inst; i.input = i.line ? ((o % 180) + 180) % 180 : clamp(o, 0, i.maxA || 180); i.touched = true; touched(); }
 function setLevel(h) { const i = game.inst; i.input = clamp(h, 0, 1); i.touched = true; touched(); }
 function setNumber(n) { const i = game.inst; i.input = clamp(Math.round(n), i.nmin || 1, i.nmax || 160); el.numRange.value = i.input; touched(); }
-const norm = e => { const r = stage.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
+const norm = e => { const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width; return { x: FLIPX ? 1 - x : x, y: (e.clientY - r.top) / r.height }; };
 const wrapPi = a => { while (a > Math.PI) a -= TAU; while (a <= -Math.PI) a += TAU; return a; };
 const angAt = p => Math.atan2(p.y - game.inst.V.y, p.x - game.inst.V.x);
 
@@ -2626,7 +2784,7 @@ document.addEventListener('keydown', e => {
   if (!dx && !dy) return;
   e.preventDefault();
   const m = e.shiftKey ? 5 : 1, inst = game.inst;
-  if (kind === 'point') { const p = inst.input || { x: .5, y: .5 }; setPoint({ x: p.x + dx * .0025 * m, y: p.y + dy * .0025 * m }); }
+  if (kind === 'point') { const p = inst.input || { x: .5, y: .5 }; setPoint({ x: p.x + (FLIPX ? -dx : dx) * .0025 * m, y: p.y + dy * .0025 * m }); }
   else if (kind === 'angle') setAngle(inst.input + (dx - dy) * .25 * m);
   else if (kind === 'level') setLevel(inst.input + (inst.horiz ? dx : -dy) * .004 * m);
   else if (kind === 'number') setNumber((inst.input == null ? +el.numRange.value : inst.input) + (dx - dy) * m);
@@ -2639,6 +2797,7 @@ document.addEventListener('keyup', e => {
 
 /* ---------- loop ---------- */
 function frame(now) {
+  stageFx(now);
   if (current === 'play' && game.inst && S) {
     const inst = game.inst, def = inst.def;
     if (game.phase === 'ready') {
@@ -2671,8 +2830,11 @@ function frame(now) {
       drawReady(reduced ? 1 : clamp((game.readyUntil - now) / READY, 0, 1));
     } else if (game.phase !== 'idle') {
       const k = game.phase === 'reveal' ? (reduced ? 1 : ease(clamp((now - game.revealAt) / 750, 0, 1))) : 0;
+      stageMoon();
+      if (FLIPX) { g.save(); g.translate(S, 0); g.scale(-1, 1); }
       inst.draw(game.phase, k, Math.max(0, (now - game.t0) / 1000));
       if (game.phase === 'reveal' && game.res) { if (inst.zone && game.res.answered) drawZone(inst.zone(), inst.tol || def.tol, k); el.vScore.textContent = Math.round(game.res.score * k); }
+      if (FLIPX) g.restore();
       if (game.phase === 'reveal' && game.pin) drawPin(now);
     }
   } else if (current === 'home' && hero.w) {
@@ -2698,13 +2860,15 @@ function renderHome() {
   else { btn.textContent = `Begin Daily No. ${day}`; note.hidden = true; }
   $('homeNext').hidden = !(rec && rec.done); $('archiveBtn').hidden = day < 2; $('labBtn').hidden = !LAB;
   const tz = rec && rec.done ? teaser(day) : ''; $('homeTeaser').textContent = tz; $('homeTeaser').hidden = !tz;
+  const pl = plan(day), cd = rec && rec.done ? '' : condText(rec ? rec.special : pl.special, rec ? rec.seeing : pl.seeing); $('homeCond').textContent = cd; $('homeCond').hidden = !cd;
   tickClock();
 }
 function setDist(s) { $('resV').textContent = s.v; $('resU').textContent = `${s.u}, ${s.exact && !s.i ? STOPS[0].name : whereText(s)}`; $('resDist').classList.toggle('long', s.v.length > 7); }
 function renderResult() {
   const rec = viewRec; if (!rec) { show('home'); return; }
   const total = totalOf(rec), s = sightParts(total), nx = STOPS[s.i + 1];
-  $('resTitle').textContent = rec.late ? `Daily No. ${viewDay}, from the archive. You saw` : `Daily No. ${viewDay}. Today you saw`;
+  const cn = condName(rec.special, rec.seeing);
+  $('resTitle').textContent = `Daily No. ${viewDay}${cn ? ', ' + cn : ''}` + (rec.late ? ', from the archive. You saw' : '. Today you saw');
   $('resDist').setAttribute('aria-label', `${s.v} ${s.u}, ${whereText(s)}`);
   $('resSay').textContent = STOPS[s.i].fact;
   $('resLine').textContent = `${total} of 500 points.` + (nx ? ` Next stop: ${nx.name}, from ${nx.at} points.` : ' There is nothing farther to see.');
@@ -2802,7 +2966,8 @@ const SHEET = (() => { try { return window.top === window.self && typeof navigat
 const SHARE_LABEL = SHEET ? 'Share result' : 'Copy result';
 function shareText() {
   const rec = viewRec, total = totalOf(rec), s = sightParts(total);
-  let t = `Eyeball No. ${viewDay}${((rec.special && SPECIAL[rec.special]) || {}).emoji || ''}\n👁 I saw ${s.v} ${s.u}, ${whereText(s)}\n${total}/500 ` + rec.rounds.map(r => r.score >= 85 ? '🟩' : r.score >= 65 ? '🟨' : r.score >= 40 ? '🟧' : '🟥').join('');
+  const cn = condName(rec.special, rec.seeing);
+  let t = `Eyeball No. ${viewDay}${cn ? ', ' + cn : ''}${((rec.special && SPECIAL[rec.special]) || {}).emoji || ''}\n👁 I saw ${s.v} ${s.u}, ${whereText(s)}\n${total}/500 ` + rec.rounds.map(r => r.score >= 85 ? '🟩' : r.score >= 65 ? '🟨' : r.score >= 40 ? '🟧' : '🟥').join('');
   try { if (window.top === window.self && /^https?:$/.test(location.protocol)) t += `\n${location.origin}${location.pathname}`; } catch (e) {}
   return t;
 }
@@ -2897,7 +3062,7 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ save }));
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
 
-if (navigator.webdriver) window.__eb = { game, CH, ORDER, STOPS, lineup, points, dice, todayNo, sightParts, whereText, getSave: () => save, startPractice, startDaily, setLevel, errFor, cmp, plan, FAMILY, DEBUT, FORMS, FIXED, SPECIAL, SEEING, V3, defOf, makeInst, teaser, streakAlive, liveOn, makeDemo, openRound };
+if (navigator.webdriver) window.__eb = { game, CH, ORDER, STOPS, lineup, points, dice, todayNo, sightParts, whereText, getSave: () => save, startPractice, startDaily, setLevel, errFor, cmp, plan, FAMILY, DEBUT, FORMS, FIXED, SPECIAL, SEEING, V3, defOf, makeInst, teaser, streakAlive, liveOn, makeDemo, openRound, condText, MOON_DAYS, fullMoonMs, moonPhase, swapLR };
 })();
 </script>
 </body>
