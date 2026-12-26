@@ -4,9 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eyeball</title>
+<meta name="claude:search" content="Eyeball is a daily eye test game: five quick tests a day where you judge lengths, angles, counts, colours and moments by eye. Each point sends your line of sight farther, past the Moon and Saturn up to the Andromeda Galaxy. It looks like a night sky seen from an observatory, with gold line work and a glossy amber eye. Similar to daily puzzle games such as Wordle.">
 <meta name="description" content="A daily eye test for your sense of proportion. The sharper your eye, the farther you see.">
 <meta name="theme-color" content="#070A1A">
-
+<link rel="canonical" href="https://philipp240207.github.io/eyeball/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Eyeball">
+<meta property="og:title" content="Eyeball: how far can you see today?">
+<meta property="og:description" content="A daily eye test. Five quick tests a day, and every point sends your line of sight farther: past the Moon and Saturn, up to the Andromeda Galaxy.">
+<meta property="og:url" content="https://philipp240207.github.io/eyeball/">
+<meta property="og:image" content="https://philipp240207.github.io/eyeball/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A gold line of sight rising from an amber eye into the night sky, past the Moon.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="artifact-thumbnail" href="og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23070A1A'/%3E%3Ccircle cx='50' cy='50' r='40' fill='%23F4F1F8'/%3E%3Ccircle cx='50' cy='50' r='21' fill='%23E9B550'/%3E%3Ccircle cx='50' cy='50' r='9.5' fill='%230B0714'/%3E%3Ccircle cx='43' cy='43' r='4' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"Fraunces";src:url("fonts/fraunces.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -122,6 +135,40 @@ main{flex:1;display:flex;flex-direction:column}
 .eye-table th:first-child,.eye-table td:first-child{text-align:left;color:var(--ink)}
 .eye-empty{color:var(--muted)}
 .res-star{color:var(--gold-hi);font-size:15px;margin-top:6px}
+.cmp-hist{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;align-items:end;width:100%;height:56px;border-bottom:1px solid var(--hair)}
+.cmp-hist i{display:block;border-radius:3px 3px 0 0;background:rgba(242,236,221,.24)}
+.cmp-hist i.me{background:var(--gold)}
+.cmp-more{font-size:15px;line-height:1.45;color:var(--muted);max-width:34em}
+ol.recap li{grid-template-columns:minmax(0,1fr) auto auto}
+.recap .avg{font-style:normal;font-size:13px;color:var(--faint);white-space:nowrap}
+.pic{margin:0;display:grid;gap:8px;justify-items:start}
+.pic img{display:block;width:min(100%,300px);border-radius:14px;box-shadow:0 0 0 1px var(--hair)}
+.pic figcaption{font-size:13px;line-height:1.45;color:var(--faint);max-width:30em}
+.grp{display:grid;gap:16px}
+.grp h3,.grp h4{margin:0}
+.grp-h{font:400 26px/1.1 var(--display);letter-spacing:-.01em}
+.grp-p{color:var(--muted);font-size:15px;line-height:1.45;max-width:34em}
+.grp-board{display:grid;gap:10px}
+.grp-board h4{font:italic 400 19px/1.2 var(--display);color:var(--gold-hi)}
+.grp-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums lining-nums}
+.grp-t th{font-weight:400;font-size:12px;color:var(--faint);text-align:right;padding:0 0 6px 12px}
+.grp-t td{padding:8px 0 8px 12px;border-top:1px solid var(--hair);text-align:right;font-size:15px;white-space:nowrap}
+.grp-t th:first-child,.grp-t td:first-child{text-align:left;padding-left:0}
+.grp-t td:first-child{max-width:0;width:60%;overflow:hidden;text-overflow:ellipsis}
+.grp-t tr.me td{color:var(--gold-hi)}
+.grp-act{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.grp-act .btn{min-height:44px;padding:0 20px}
+.grp-ask{color:var(--ink);font-size:15px;width:100%}
+.grp-form{display:grid;gap:12px;max-width:26em}
+.grp-form label{display:grid;gap:6px;font-size:14px;color:var(--muted)}
+.grp-form input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;width:100%}
+.grp-form input:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.grp-err{color:var(--red);font-size:14px}
+.grp-join{width:min(100%,26em);text-align:left;margin:18px auto 0;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:rgba(14,21,50,.74);display:grid;gap:10px}
+.grp-join p{font-size:15px;line-height:1.45;color:var(--ink)}
+.grp-join b{font-weight:600;color:var(--gold-hi)}
+@media (min-width:900px){.grp-join{margin-left:0}}
+.grp>.text-btn,.grp-act .text-btn{justify-self:start;align-self:center}
 </style>
 </head>
 <body>
@@ -180,6 +227,7 @@ main{flex:1;display:flex;flex-direction:column}
     <div class="actions">
       <button class="btn" id="startBtn" type="button">Begin today's Daily</button>
     </div>
+    <div class="grp-join" id="joinBox" hidden></div>
     <div class="home-links">
       <button class="text-btn" id="archiveBtn" type="button" hidden>Archive</button>
       <button class="text-btn" id="chartBtn" type="button">Star chart</button>
@@ -199,9 +247,10 @@ main{flex:1;display:flex;flex-direction:column}
       <li>The Moon on the start screen is tonight’s real Moon.</li>
       <li>Miss one night in a week and your streak survives it.</li>
       <li>There is one new Daily each day, and every test in it can be taken once. If you leave a test that is already running, its clock keeps going.</li>
+      <li>Your points count toward today’s numbers without your name or any id. A friend group shows the name you pick and your points to that group only.</li>
     </ul>
     <label class="pref"><input type="checkbox" id="prefColour"><span>Swap the Colour test for another one. For players who are colour-blind.</span></label>
-    <label class="pref" id="prefCompareRow" hidden><input type="checkbox" id="prefCompare"><span>Share my daily points, without my name, to compare with other players. With only a few players, others may still guess which result is mine.</span></label>
+    <label class="pref" id="prefPrivateRow" hidden><input type="checkbox" id="prefPrivate"><span>Keep my points out of today’s numbers.</span></label>
     </div>
     <p class="next" id="homeNext" hidden>Next Daily in <span id="homeCountdown"></span></p>
     <p class="teaser" id="homeTeaser" hidden></p>
@@ -371,10 +420,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .res-act{display:grid;gap:16px;margin-top:22px}
 .cmp{display:grid;gap:10px;justify-items:start}
 .cmp-text{font-size:17px}
-.cmp-strip{position:relative;width:100%;height:20px}
-.cmp-strip::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--hair)}
-.cmp-strip i{position:absolute;top:50%;width:7px;height:7px;border-radius:50%;background:rgba(242,236,221,.5);transform:translate(-50%,-50%)}
-.cmp-strip i.me{width:12px;height:12px;background:var(--gold);box-shadow:0 0 0 3px rgba(233,181,80,.25)}
 .cmp-axis{display:flex;justify-content:space-between;width:100%;font-size:12px;color:var(--faint);margin-top:-6px}
 .cmp-note{font-size:13px;line-height:1.45;color:var(--faint);max-width:36em}
 .copy-box{width:100%;min-height:104px;font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:10px}
@@ -406,14 +451,16 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <div class="res-act">
       <div class="actions">
         <button class="btn" id="copyBtn" type="button">Copy result</button>
+        <button class="btn ghost" id="picBtn" type="button">Share picture</button>
       </div>
       <textarea class="copy-box" id="copyBox" readonly hidden aria-label="Your result as text"></textarea>
+      <figure class="pic" id="picBox" hidden><img id="picImg" alt="Your result as a picture"><figcaption id="picCap"></figcaption></figure>
       <div class="cmp" id="cmpBox" hidden>
-        <p class="cmp-text" id="cmpText" hidden></p>
-        <div class="cmp-strip" id="cmpStrip" hidden></div>
+        <p class="cmp-text" id="cmpText"></p>
+        <div class="cmp-hist" id="cmpHist" hidden aria-hidden="true"></div>
         <p class="cmp-axis" id="cmpAxis" hidden><span>Nose tip</span><span>Andromeda</span></p>
-        <button class="btn ghost" id="cmpBtn" type="button">Compare with other players</button>
-        <p class="cmp-note" id="cmpNote">Only your points are shared, never your name.</p>
+        <p class="cmp-more" id="cmpMore" hidden></p>
+        <p class="cmp-note" id="cmpNote"></p>
       </div>
     </div>
   </div>
@@ -422,6 +469,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <div class="eye-slot" id="resEye"></div>
   </div>
   <div class="res-rest">
+    <div class="grp" id="grpBox" hidden></div>
     <ol class="recap" id="recap"></ol>
     <details class="ladder">
       <summary id="ladderSum">All 20 stops, and the points each one takes</summary>
@@ -2848,6 +2896,7 @@ function lock(timeout) {
   setPhase('reveal');
   $('vTier').textContent = score === 100 ? 'Perfect' : tier(score); $('vDetail').textContent = detail; el.vScore.textContent = reduced ? score : 0;
   if (game.mode === 'warm') $('vGain').textContent = 'Gold marks the truth. Coral is your miss.';
+  else if (isExam()) $('vGain').textContent = cmpTestLine(inst.type, score);
   $('live').textContent = `${score} points. ${tier(score)}. ${detail}`;
   sfx.lock(); if (game.pin) sfx.pin(game.pin.perfect); else sfx.reveal(score);
   setMood(moodOf(score));
@@ -2861,7 +2910,7 @@ function finishDaily(rec) {
     st.played++; st.sum += total; st.best = Math.max(st.best, total);
     st.streak = nextStreak(st, game.day, rec); st.max = Math.max(st.max, st.streak); st.last = game.day;
   }
-  logDay(game.day, rec); awardStars(game.day);
+  logDay(game.day, rec); awardStars(game.day); cmpSend(rec, game.day);
   for (const k of Object.keys(save.days)) if (+k < today - 45) delete save.days[k];
 }
 function next() {
@@ -3053,14 +3102,14 @@ function renderResult() {
   $('resLine').textContent = `${total} of 500 points.` + (nx ? ` Next stop: ${nx.name}, from ${nx.at} points.` : ' There is nothing farther to see.');
   resAnim = { to: total, t0: performance.now() + 350, dur: reduced ? 0 : 900 + total * 4.4, key: -1, jk };
   setDist(sightParts(reduced ? total : 0, jk), jk); $('resHead').classList.toggle('rolling', !reduced);
-  $('recap').innerHTML = rec.rounds.map(r => `<li><b>${CH[r.type].name}</b><span class="pts">${r.score}</span></li>`).join('');
+  $('recap').innerHTML = rec.rounds.map(r => `<li data-t="${r.type}"><b>${CH[r.type].name}</b><i class="avg"></i><span class="pts">${r.score}</span></li>`).join('');
   $('ladderSum').textContent = `All ${L.length} stops${jk === 'micro' ? ' of the journey down' : ''}, and the points each one takes`;
   $('ladder').innerHTML = L.map((st, j) => `<li class="${j <= s.i ? 'got' : j === s.i + 1 ? 'nxt' : ''}"><b>${cap(st.name)}</b><span>${st.v} ${st.u}</span><i>${st.at}</i></li>`).join('');
   $('resStats').innerHTML = statsHTML();
   const tz = viewDay === todayNo() ? teaser(viewDay) : ''; $('resTeaser').textContent = tz; $('resTeaser').hidden = !tz; $('resRest').hidden = !rec.rest;
   const ns = Object.entries(save.stars || {}).filter(([, d]) => d === viewDay).map(([id]) => STAR_TEXT[id]).filter(Boolean);
   $('resStar').textContent = ns.length ? (ns.length === 1 ? 'A new star in your chart: ' : 'New stars in your chart: ') + ns.map(([t, k]) => `${t} (${k})`).join('; ') + '.' : ''; $('resStar').hidden = !ns.length;
-  $('copyBtn').textContent = SHARE_LABEL; $('copyBox').hidden = true;
+  $('copyBtn').textContent = SHARE_LABEL; $('copyBox').hidden = true; $('picBtn').textContent = PIC_LABEL; $('picBox').hidden = true; $('picCap').textContent = '';
   tickClock(); cmpRender();
 }
 function renderArchive() {
@@ -3078,71 +3127,8 @@ const SND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3
 function renderPrefs() {
   const st = save.settings, b = $('soundBtn');
   b.innerHTML = st.sound ? SND_ON : SND_OFF; b.setAttribute('aria-pressed', String(st.sound)); b.setAttribute('aria-label', st.sound ? 'Sound is on' : 'Sound is off');
-  $('prefColour').checked = st.noColour; $('prefCompare').checked = st.compare; $('prefCompareRow').hidden = !cmp.api;
+  $('prefColour').checked = st.noColour; $('prefPrivate').checked = !!st.private; $('prefPrivateRow').hidden = !cmp.api;
 }
-
-/* ---------- comparing with other players ----------
-   Inside Claude the page uses Claude's shared storage. On a website of its own it talks to a small Supabase
-   database, if one is entered here (the SQL for it is in backend/supabase.sql). With neither, the feature
-   stays hidden. The key is the project's publishable key, which is made to be public. */
-const BACKEND = { url: 'https://whjwvhugzkgmtlcdmbnj.supabase.co', key: 'sb_publishable_J_kKDaNc8kLL8CBXTfrgfQ_-w_OJBUd' };
-const cmp = { api: null, busy: false };
-function claudeApi(db, uid) {
-  return {
-    async send(day, total, scores) { if (!uid) return false; await db.doc('results/' + uid).set({ day, total, scores }); return true; },
-    async others(day) { const snap = await db.collection('results').where('day', '==', day).limit(500).get(); return snap.docs.filter(d => d.id !== uid).map(d => (d.data() || {}).total); },
-    async forget() { if (uid) await db.doc('results/' + uid).delete(); }
-  };
-}
-function siteApi(url, key) {
-  const head = { apikey: key, 'Content-Type': 'application/json' }; if (/^eyJ/.test(key)) head.Authorization = 'Bearer ' + key;
-  const call = async (fn, body) => { const r = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: head, body: JSON.stringify(body) }); if (!r.ok) throw new Error('backend ' + r.status); return r.status === 204 ? null : r.json().catch(() => null); };
-  const newId = () => { try { return crypto.randomUUID(); } catch (e) { const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; const h = [...b].map(x => x.toString(16).padStart(2, '0')).join(''); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`; } };
-  return {
-    /* each browser gets a random id of its own; it is never shown to anyone and only keeps results apart */
-    async send(day, total, scores) { if (!save.pid) { save.pid = newId(); persist(); } await call('submit_result', { p: save.pid, d: day, t: total, s: scores }); return true; },
-    /* the list holds everyone's totals, so once mine has been sent, one entry equal to it is my own */
-    async others(day, mine, sent) { const rows = await call('day_totals', { d: day }), list = (Array.isArray(rows) ? rows : []).map(r => r && typeof r === 'object' ? r.total : r); if (sent) { const i = list.indexOf(mine); if (i >= 0) list.splice(i, 1); } return list; },
-    async forget() { if (save.pid) await call('forget_player', { p: save.pid }); }
-  };
-}
-async function cmpInit() {
-  try {
-    if (window.claude && window.claude.use) {
-      const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-      if (db) cmp.api = claudeApi(db, user ? await user.id() : null);
-    } else if (BACKEND.url && BACKEND.key) cmp.api = siteApi(BACKEND.url.replace(/\/+$/, ''), BACKEND.key);
-    if (cmp.api) { renderPrefs(); if (current === 'result') cmpRender(); }
-  } catch (e) {}
-}
-async function cmpRender() {
-  const box = $('cmpBox'), rec = viewRec, on = save.settings.compare;
-  const shown = !!(cmp.api && rec && rec.done && !rec.late && viewDay === todayNo());
-  box.hidden = !shown; if (!shown) return;
-  $('cmpBtn').hidden = on; $('cmpNote').hidden = on; $('cmpStrip').hidden = true; $('cmpAxis').hidden = true;
-  $('cmpText').hidden = !on; if (!on) return;
-  if (cmp.busy) return; cmp.busy = true;
-  $('cmpText').textContent = 'Looking up the other results.';
-  const mine = totalOf(rec), day = viewDay, fail = 'The other results cannot be reached right now.';
-  const timer = setTimeout(() => { if (cmp.busy) $('cmpText').textContent = fail; }, 10000);
-  try {
-    if (!rec.sent) { try { if (await cmp.api.send(day, mine, Object.fromEntries(rec.rounds.map(r => [r.type, r.score])))) { rec.sent = true; persist(); } } catch (e) {} }
-    const others = (await cmp.api.others(day, mine, !!rec.sent)).filter(v => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 500);
-    clearTimeout(timer);
-    if (viewRec === rec) {
-      const n = others.length, below = others.filter(v => v < mine).length;
-      const fw = jkOf(rec) === 'micro' ? ['finer', 'as fine'] : ['farther', 'as far'];
-      $('cmpText').textContent = !n ? 'You are the first player today. Look again later.' : n === 1 ? (below ? `You saw ${fw[0]} than the one other player today.` : `The one other player today saw at least ${fw[1]} as you.`) : `You saw ${fw[0]} than ${below} of ${n} other players today.`;
-      $('cmpAxis').innerHTML = jkOf(rec) === 'micro' ? '<span>Grain of rice</span><span>An atom</span>' : '<span>Nose tip</span><span>Andromeda</span>';
-      const strip = $('cmpStrip'); strip.textContent = '';
-      const dot = (v, me) => { const i = document.createElement('i'); if (me) i.className = 'me'; i.style.left = (v / 5).toFixed(1) + '%'; strip.appendChild(i); };
-      others.forEach(v => dot(v, false)); dot(mine, true);
-      strip.hidden = false; $('cmpAxis').hidden = false;
-    }
-  } catch (e) { clearTimeout(timer); $('cmpText').textContent = fail; }
-  cmp.busy = false;
-}
-
 
 /* Phones get their own share menu, so the result goes straight into WhatsApp or Messages. Computers, and the
    page when it runs inside Claude, copy the text instead. */
@@ -3184,8 +3170,6 @@ $('archBack').addEventListener('click', () => show('home'));
 $('archList').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) startDaily(+b.dataset.day); });
 $('soundBtn').addEventListener('click', () => { save.settings.sound = !save.settings.sound; persist(); renderPrefs(); if (save.settings.sound) sfx.start(); });
 $('prefColour').addEventListener('change', e => { save.settings.noColour = e.target.checked; persist(); });
-$('prefCompare').addEventListener('change', e => { save.settings.compare = e.target.checked; persist(); if (!e.target.checked) { for (const r of Object.values(save.days)) delete r.sent; persist(); if (cmp.api) cmp.api.forget().catch(() => {}); } });
-$('cmpBtn').addEventListener('click', () => { save.settings.compare = true; persist(); renderPrefs(); cmpRender(); });
 
 /* ---------- mascots: one in the header that watches the pointer, one in each sky that looks up ---------- */
 $('brandEye').innerHTML = mascotSVG('track');
@@ -3311,6 +3295,382 @@ $('chartBtn').addEventListener('click', () => show('chart'));
 $('resChartBtn').addEventListener('click', () => show('chart'));
 $('chartBack').addEventListener('click', () => show('home'));
 (function loopChart(now) { if (current === 'chart') drawChart(now); requestAnimationFrame(loopChart); })(0);
+/* ---------- Step 7: every result counts, today's numbers, friend groups and the share picture ----------
+   Inside Claude the page uses Claude's shared storage. On its own website it talks to a small Supabase database
+   (the SQL is in backend/supabase.sql). The key is the project's publishable key, which is made to be public.
+   A finished Daily is sent once, with a fresh random id of its own, so no two days can be linked to one player. */
+const BACKEND = { url: 'https://whjwvhugzkgmtlcdmbnj.supabase.co', key: 'sb_publishable_J_kKDaNc8kLL8CBXTfrgfQ_-w_OJBUd' };
+const SITE = 'https://philipp240207.github.io/eyeball/';
+const ON_SITE = (() => { try { return window.top === window.self && /^https?:$/.test(location.protocol) && !window.claude; } catch (e) { return false; } })();
+const SITE_URL = ON_SITE && /github\.io$|^eyeball\./.test(location.hostname) ? location.origin + location.pathname : SITE;
+const cmp = { api: null, v2: null, stats: {}, busy: false, sendP: null, groups: false };
+const okTotal = v => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 500;
+const newId = () => { try { return crypto.randomUUID(); } catch (e) { const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; const h = [...b].map(x => x.toString(16).padStart(2, '0')).join(''); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`; } };
+
+/* today's numbers in one shape: every total, and per test the count, the average and ten 10-point bins */
+function statsFromRows(rows) {
+  const tests = {};
+  for (const r of rows) for (const [k, v] of Object.entries((r && r.scores) || {})) {
+    if (!/^[a-z]{1,12}$/.test(k) || typeof v !== 'number' || !(v >= 0 && v <= 100)) continue;
+    const t = tests[k] || (tests[k] = { n: 0, sum: 0, h: Array(10).fill(0) });
+    t.n++; t.sum += v; t.h[Math.min(9, Math.floor(v / 10))]++;
+  }
+  for (const t of Object.values(tests)) { t.avg = Math.round(t.sum / t.n); delete t.sum; }
+  const totals = rows.map(r => r && r.total).filter(okTotal).sort((a, b) => a - b);
+  return { n: totals.length, totals, tests };
+}
+function normStats(s) {
+  const totals = (Array.isArray(s && s.totals) ? s.totals : []).filter(okTotal).sort((a, b) => a - b), tests = {};
+  if (s && s.tests && typeof s.tests === 'object') for (const [k, t] of Object.entries(s.tests)) {
+    if (!/^[a-z]{1,12}$/.test(k) || !t || !(+t.n > 0) || !Array.isArray(t.h) || t.h.length !== 10) continue;
+    tests[k] = { n: +t.n, avg: Math.round(+t.avg) || 0, h: t.h.map(v => Math.max(0, +v || 0)) };
+  }
+  return { n: totals.length, totals, tests };
+}
+function claudeApi(db, uid) {
+  return {
+    excludesMine: true,
+    async send(day, total, scores) { if (!uid) return false; await db.doc('results/' + uid).set({ day, total, scores }); return true; },
+    async stats(day) { const snap = await db.collection('results').where('day', '==', day).limit(500).get(); return statsFromRows(snap.docs.filter(d => d.id !== uid).map(d => d.data() || {})); },
+    async forget() { if (uid) await db.doc('results/' + uid).delete(); }
+  };
+}
+function siteApi(url, key) {
+  const head = { apikey: key, 'Content-Type': 'application/json' }; if (/^eyJ/.test(key)) head.Authorization = 'Bearer ' + key;
+  const call = async (fn, body) => {
+    const r = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: head, body: JSON.stringify(body) });
+    if (!r.ok) { const e = new Error('backend ' + r.status); e.status = r.status; try { e.body = await r.json(); } catch (x) {} throw e; }
+    return r.status === 204 ? null : r.json().catch(() => null);
+  };
+  return {
+    excludesMine: false, call,
+    async send(day, total, scores, sid) { await call('submit_result', { p: sid, d: day, t: total, s: scores }); return true; },
+    /* day_stats came with the friend groups; until the database has it, the totals alone still work */
+    async stats(day) {
+      if (cmp.v2 !== false) {
+        try { const s = await call('day_stats', { d: day }); cmp.v2 = true; return normStats(s); }
+        catch (e) { if (e.status === 404 || (e.body && e.body.code === 'PGRST202')) cmp.v2 = false; else throw e; }
+      }
+      const rows = await call('day_totals', { d: day });
+      return normStats({ totals: (Array.isArray(rows) ? rows : []).map(r => r && typeof r === 'object' ? r.total : r) });
+    },
+    async forget(ids) { for (const p of ids) await call('forget_player', { p }).catch(() => {}); }
+  };
+}
+function cmpStats(day, maxAge) {
+  const c = cmp.stats[day];
+  if (c && c.p) return c.p;
+  if (c && c.data && Date.now() - c.at < maxAge) return Promise.resolve(c.data);
+  const p = cmp.api.stats(day).then(data => { cmp.stats[day] = { at: Date.now(), data }; return data; }, e => { if (cmp.stats[day]) delete cmp.stats[day].p; throw e; });
+  cmp.stats[day] = Object.assign({}, c, { p });
+  return p;
+}
+/* Sends a finished Daily once: to today's numbers (unless the player keeps out) and to the player's friend groups. */
+function cmpSend(rec, day) {
+  if (!cmp.api || !rec || !rec.done || rec.late || day < todayNo() - 1) return Promise.resolve();
+  const jobs = [];
+  if (!rec.sent && !save.settings.private) {
+    if (!rec.sid) { rec.sid = newId(); persist(); }
+    jobs.push(cmp.api.send(day, totalOf(rec), Object.fromEntries(rec.rounds.map(r => [r.type, r.score])), rec.sid).then(ok => { if (ok) { rec.sent = true; persist(); delete cmp.stats[day]; } }));
+  }
+  if (cmp.groups && (save.groups || []).length) jobs.push(grpPost(rec, day));
+  return (cmp.sendP = Promise.allSettled(jobs));
+}
+/* The line under each test of today's Daily: how this score sits among everyone who has finished today. */
+function cmpTestLine(type, score) {
+  if (!cmp.api || game.day !== todayNo()) return '';
+  const c = cmp.stats[game.day], t = c && c.data && c.data.tests && c.data.tests[type];
+  if (!t || t.n < 5) return '';
+  const b = Math.min(9, Math.floor(score / 10)), below = t.h.slice(0, b).reduce((a, v) => a + v, 0) + t.h[b] / 2;
+  return `Better than about ${clamp(Math.round(100 * below / t.n), 1, 99)}% of today’s players on this test.`;
+}
+async function cmpRender() {
+  const box = $('cmpBox'), rec = viewRec;
+  const shown = !!(cmp.api && rec && rec.done && !rec.late && viewDay === todayNo());
+  box.hidden = !shown; if (!shown || cmp.busy) return;
+  cmp.busy = true;
+  const day = viewDay, mine = totalOf(rec), jk = jkOf(rec), fail = 'The other results cannot be reached right now.';
+  $('cmpText').textContent = 'Looking up the other results.';
+  for (const id of ['cmpHist', 'cmpAxis', 'cmpMore']) $(id).hidden = true;
+  $('cmpNote').textContent = save.settings.private ? 'Your own points are kept out of these numbers.' : 'Your points count here without your name or any id.';
+  const timer = setTimeout(() => { if (cmp.busy) $('cmpText').textContent = fail; }, 10000);
+  try {
+    if (!save.settings.private && !rec.sent) await cmpSend(rec, day); else if (cmp.sendP) await cmp.sendP;
+    const st = await cmpStats(day, 15000);
+    clearTimeout(timer);
+    if (viewRec === rec && current === 'result') {
+      const others = st.totals.slice();
+      if (!cmp.api.excludesMine && rec.sent) { const i = others.indexOf(mine); if (i >= 0) others.splice(i, 1); }
+      const n = others.length, below = others.filter(v => v < mine).length, fw = jk === 'micro' ? ['finer', 'as fine'] : ['farther', 'as far'];
+      $('cmpText').textContent = !n ? 'You are the first player today. Look again later.' : n === 1 ? (below ? `You saw ${fw[0]} than the one other player today.` : `The one other player today saw at least ${fw[1]} as you.`) : `You saw ${fw[0]} than ${below} of ${n} other players today.`;
+      const all = [...others, mine].sort((a, b) => a - b), lines = [];
+      if (n) {
+        const bins = Array(10).fill(0); for (const v of all) bins[Math.min(9, Math.floor(v / 50))]++;
+        const mx = Math.max(...bins), mb = Math.min(9, Math.floor(mine / 50));
+        $('cmpHist').innerHTML = bins.map((v, i) => `<i class="${i === mb ? 'me' : ''}" style="height:${v ? Math.max(8, Math.round(v / mx * 100)) : 0}%"></i>`).join('');
+        $('cmpAxis').innerHTML = jk === 'micro' ? '<span>Grain of rice</span><span>An atom</span>' : '<span>Nose tip</span><span>Andromeda</span>';
+        $('cmpHist').hidden = false; $('cmpAxis').hidden = false;
+        if (n >= 4) lines.push(`The middle result today is ${all[Math.floor(all.length / 2)]} points.`);
+      }
+      const T = st.tests || {}, known = [...new Set(rec.rounds.map(r => r.type))].filter(t => T[t] && T[t].n >= 5).sort((a, b) => T[a].avg - T[b].avg);
+      if (known.length >= 2 && T[known[0]].avg < T[known[known.length - 1]].avg) { const h = known[0], e = known[known.length - 1]; lines.push(`Hardest test today: ${CH[h].name}, average ${T[h].avg}. Easiest: ${CH[e].name}, average ${T[e].avg}.`); }
+      $('cmpMore').textContent = lines.join(' '); $('cmpMore').hidden = !lines.length;
+      for (const li of $('recap').children) { const t = T[li.dataset.t], i = li.querySelector('.avg'); if (i) i.textContent = t && t.n >= 3 ? `Average ${t.avg}` : ''; }
+    }
+  } catch (e) { clearTimeout(timer); $('cmpText').textContent = fail; }
+  cmp.busy = false;
+}
+async function cmpInit() {
+  try {
+    if (window.claude && window.claude.use) {
+      const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+      if (db) cmp.api = claudeApi(db, user ? await user.id() : null);
+    } else if (BACKEND.url && BACKEND.key) cmp.api = siteApi(BACKEND.url.replace(/\/+$/, ''), BACKEND.key);
+    if (!cmp.api) return;
+    renderPrefs();
+    if (ON_SITE) { try { const q = new URLSearchParams(location.search), c = (q.get('join') || '').toUpperCase(); if (/^[A-HJ-NP-Z2-9]{6}$/.test(c)) { save.pendingJoin = c; persist(); history.replaceState(null, '', location.pathname + location.hash); } } catch (e) {} }
+    await cmpStats(todayNo(), 0).catch(() => {});
+    cmp.groups = ON_SITE && cmp.v2 === true;
+    const d = todayNo(), rec = save.days[d];
+    if (rec && rec.done && !rec.late && !rec.sent && !save.settings.private) cmpSend(rec, d);
+    if (cmp.groups) { if (save.pendingJoin) joinPeek(); if ((save.groups || []).length) grpLoad(); }
+    if (current === 'result') { cmpRender(); grpRender(); }
+    if (current === 'home') joinRender();
+  } catch (e) {}
+}
+$('prefPrivate').addEventListener('change', async e => {
+  save.settings.private = e.target.checked; persist();
+  if (!e.target.checked || !cmp.api) return;
+  /* keeping out also takes back what was sent before */
+  const ids = Object.values(save.days).filter(r => r && r.sent && r.sid).map(r => r.sid);
+  if (save.pid) ids.push(save.pid);
+  for (const r of Object.values(save.days)) if (r) delete r.sent;
+  persist(); for (const k of Object.keys(cmp.stats)) delete cmp.stats[k];
+  try { await cmp.api.forget(ids); if (save.pid) { delete save.pid; persist(); } } catch (x) {}
+});
+RENDER.play = () => { if (cmp.api && game.mode === 'daily' && game.day === todayNo()) cmpStats(game.day, 120000).catch(() => {}); };
+
+/* ---------- friend groups: a name, a six-letter code to invite with, and each other's points ---------- */
+const grp = { focus: null, form: false, leave: null, err: '', boards: {}, busy: false, draft: null, peek: undefined, joined: '', loadedAt: 0 };
+function hEl(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'value') e.value = v; else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const x of kids.flat()) if (x != null && x !== false) e.append(x.nodeType ? x : document.createTextNode(String(x)));
+  return e;
+}
+function grpErr(e) {
+  const m = (e && e.body && e.body.message) || '';
+  if (/in too many groups/.test(m)) return 'You are already in three groups. Leave one first.';
+  if (/group is full/.test(m)) return 'This group is full: it already has 50 players.';
+  if (/no such group/.test(m)) return 'This invite link does not lead to a group any more.';
+  if (/too many new groups/.test(m)) return 'Too many groups were made today. Try again tomorrow.';
+  return 'The groups cannot be reached right now. Try again in a moment.';
+}
+const cleanName = (v, n) => String(v || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, n);
+function normBoard(b) {
+  if (!b || !Array.isArray(b.members)) return null;
+  return { name: cleanName(b.name, 24), members: b.members.slice(0, 50).map(m => ({ nick: cleanName(m && m.nick, 16) || 'Player', me: !!(m && m.me), today: m && Number.isInteger(m.today) && m.today >= 0 && m.today <= 500 ? m.today : null, week: m && Number.isInteger(m.week) ? clamp(m.week, 0, 3500) : 0 })) };
+}
+function grpPost(rec, day) {
+  if (!cmp.groups || !save.member || !rec || !rec.done || rec.late) return Promise.resolve();
+  return cmp.api.call('group_post', { p_member: save.member, p_day: day, p_total: totalOf(rec) }).catch(() => {});
+}
+async function grpLoad() {
+  const day = todayNo(); grp.loadedAt = Date.now();
+  await Promise.all((save.groups || []).map(async g => {
+    try {
+      const b = normBoard(await cmp.api.call('group_board', { p_code: g.code, p_member: save.member, p_day: day }));
+      grp.boards[g.code] = b; if (b && b.name) g.name = b.name;
+    } catch (e) {
+      if (/not a member/.test((e.body && e.body.message) || '')) { save.groups = save.groups.filter(x => x.code !== g.code); delete grp.boards[g.code]; }
+      else grp.boards[g.code] = null;
+    }
+  }));
+  persist(); if (current === 'result') grpRender();
+}
+function grpForm() {
+  const d = grp.draft || {}, f = hEl('form', { class: 'grp-form', novalidate: true });
+  const name = hEl('input', { id: 'grpName', maxlength: 24, autocomplete: 'off', placeholder: 'Family, Flat 3B, Team', value: d.name || '' });
+  const nick = hEl('input', { id: 'grpNick', maxlength: 16, autocomplete: 'nickname', value: d.nick != null ? d.nick : save.nick || '' });
+  const keep = () => { grp.draft = { name: name.value, nick: nick.value }; }; name.addEventListener('input', keep); nick.addEventListener('input', keep);
+  f.append(hEl('label', {}, hEl('span', { text: 'Group name' }), name), hEl('label', {}, hEl('span', { text: 'Your name in the group' }), nick),
+    hEl('div', { class: 'grp-act' }, hEl('button', { class: 'btn', type: 'submit' }, 'Make the group'),
+      hEl('button', { class: 'text-btn', type: 'button', onclick: () => { grp.form = false; grp.err = ''; grp.draft = null; grpRender(); } }, 'Cancel')));
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); if (grp.busy) return;
+    const nm = cleanName(name.value, 24), nk = cleanName(nick.value, 16); grp.draft = { name: name.value, nick: nick.value };
+    if (!nm || !nk) { grp.err = !nm ? 'Give the group a name.' : 'Pick a name for yourself in the group.'; grpRender(); return; }
+    grp.busy = true; grp.err = '';
+    try {
+      if (!save.member) { save.member = newId(); persist(); }
+      const r = await cmp.api.call('create_group', { p_name: nm, p_member: save.member, p_nick: nk });
+      if (!r || !/^[A-Z2-9]{6}$/.test(r.code)) throw new Error('unexpected answer');
+      save.nick = nk; save.groups = [...(save.groups || []).filter(g => g.code !== r.code), { code: r.code, name: cleanName(r.name, 24) || nm }]; persist();
+      grp.form = false; grp.draft = null;
+      const rec = save.days[todayNo()]; await grpPost(rec, todayNo());
+      grp.busy = false; grpRender(); grpLoad(); return;
+    } catch (x) { grp.err = grpErr(x); }
+    grp.busy = false; grpRender();
+  });
+  return f;
+}
+async function grpInvite(g, btn) {
+  const t = `Join my Eyeball group “${g.name}”: five quick eye tests a day, and we see each other’s points.\n${SITE_URL}?join=${g.code}`;
+  if (SHEET) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(t); btn.textContent = 'Link copied'; setTimeout(() => { btn.textContent = 'Copy invite link'; }, 1800); }
+  catch (e) { const box = $('copyBox'); box.value = t; box.hidden = false; box.focus(); box.select(); btn.textContent = 'Select and copy above'; }
+}
+async function grpLeave(g) {
+  if (grp.busy) return; grp.busy = true;
+  try { await cmp.api.call('leave_group', { p_code: g.code, p_member: save.member }); save.groups = (save.groups || []).filter(x => x.code !== g.code); delete grp.boards[g.code]; grp.leave = null; grp.err = ''; persist(); }
+  catch (e) { grp.err = grpErr(e); }
+  grp.busy = false; grpRender();
+}
+function grpBoard(g) {
+  const data = grp.boards[g.code], wrap = hEl('div', { class: 'grp-board' }, hEl('h4', { text: g.name }));
+  if (!data) wrap.append(hEl('p', { class: 'grp-p', text: data === null ? 'This group cannot be reached right now.' : 'Looking up the group.' }));
+  else {
+    const rows = data.members.slice().sort((a, b) => (b.today == null ? -1 : b.today) - (a.today == null ? -1 : a.today) || b.week - a.week);
+    wrap.append(hEl('table', { class: 'grp-t' },
+      hEl('thead', {}, hEl('tr', {}, hEl('th', { text: 'Name' }), hEl('th', { text: 'Today' }), hEl('th', { text: '7 days' }))),
+      hEl('tbody', {}, rows.map(m => hEl('tr', { class: m.me ? 'me' : null }, hEl('td', { text: m.nick + (m.me ? ' (you)' : '') }), hEl('td', { text: m.today == null ? 'not yet' : String(m.today) }), hEl('td', { text: String(m.week) }))))));
+    if (data.members.length < 2) wrap.append(hEl('p', { class: 'grp-p', text: 'Only you so far. Send the invite link to bring friends in.' }));
+  }
+  if (grp.leave === g.code) wrap.append(hEl('div', { class: 'grp-act' }, hEl('span', { class: 'grp-ask', text: `Leave ${g.name}?` }),
+    hEl('button', { class: 'btn ghost', type: 'button', onclick: () => grpLeave(g) }, 'Leave the group'),
+    hEl('button', { class: 'text-btn', type: 'button', onclick: () => { grp.leave = null; grpRender(); } }, 'Stay')));
+  else wrap.append(hEl('div', { class: 'grp-act' }, hEl('button', { class: 'btn ghost', type: 'button', onclick: e => grpInvite(g, e.currentTarget) }, SHEET ? 'Invite friends' : 'Copy invite link'),
+    hEl('button', { class: 'text-btn', type: 'button', onclick: () => { grp.leave = g.code; grpRender(); } }, 'Leave')));
+  return wrap;
+}
+function grpRender() {
+  const box = $('grpBox'), rec = viewRec, groups = save.groups || [];
+  const on = !!(cmp.groups && current === 'result' && rec && rec.done && viewDay === todayNo());
+  box.hidden = !on; if (!on) return;
+  const ae = document.activeElement, focusId = grp.focus || (ae && box.contains(ae) && ae.id) || null; grp.focus = null;
+  box.textContent = '';
+  box.append(hEl('h3', { class: 'grp-h', text: groups.length ? 'Your groups' : 'Play with friends' }));
+  if (!groups.length && !grp.form) box.append(hEl('p', { class: 'grp-p', text: 'Make a group, send its link, and see each other’s points every day.' }),
+    hEl('div', { class: 'grp-act' }, hEl('button', { class: 'btn ghost', type: 'button', onclick: () => { grp.form = true; grp.err = ''; grp.focus = 'grpName'; grpRender(); } }, 'Make a group')));
+  for (const g of groups) box.append(grpBoard(g));
+  if (grp.form) box.append(grpForm());
+  else if (groups.length && groups.length < 3) box.append(hEl('button', { class: 'text-btn', type: 'button', onclick: () => { grp.form = true; grp.err = ''; grp.focus = 'grpName'; grpRender(); } }, 'Make another group'));
+  if (grp.err) box.append(hEl('p', { class: 'grp-err', role: 'status', text: grp.err }));
+  const fe = focusId && document.getElementById(focusId); if (fe) { fe.focus({ preventScroll: true }); if (fe.setSelectionRange && fe.value) fe.setSelectionRange(fe.value.length, fe.value.length); }
+}
+RENDER.result = () => { grpRender(); if (cmp.groups && (save.groups || []).length && Date.now() - grp.loadedAt > 20000) grpLoad(); };
+
+/* ---------- the invite card on the start screen ---------- */
+async function joinPeek() {
+  const code = save.pendingJoin; if (!code) return;
+  if ((save.groups || []).some(g => g.code === code)) { delete save.pendingJoin; persist(); return; }
+  try { const n = await cmp.api.call('group_peek', { p_code: code }); grp.peek = typeof n === 'string' && n ? { code, name: cleanName(n, 24) } : { code, gone: true }; }
+  catch (e) { grp.peek = null; }
+  if (current === 'home') joinRender();
+}
+function joinRender() {
+  const box = $('joinBox'), pk = grp.peek;
+  const msg = grp.joined, on = !!(cmp.groups && current === 'home' && (msg || (save.pendingJoin && pk && pk.code === save.pendingJoin)));
+  box.hidden = !on; if (!on) return;
+  box.textContent = '';
+  const drop = () => { delete save.pendingJoin; persist(); grp.peek = undefined; grp.joined = ''; grp.err = ''; joinRender(); };
+  if (msg) { box.append(hEl('p', { text: msg }), hEl('button', { class: 'text-btn', type: 'button', onclick: drop }, 'OK')); return; }
+  if (pk.gone) { box.append(hEl('p', { text: 'This invite link does not lead to a group any more.' }), hEl('button', { class: 'text-btn', type: 'button', onclick: drop }, 'OK')); return; }
+  const nick = hEl('input', { id: 'joinNick', maxlength: 16, autocomplete: 'nickname', value: save.nick || '' });
+  const f = hEl('form', { class: 'grp-form', novalidate: true },
+    hEl('p', {}, 'You are invited to ', hEl('b', { text: pk.name }), '. After each Daily, the group sees your points.'),
+    hEl('label', {}, hEl('span', { text: 'Your name in the group' }), nick),
+    hEl('div', { class: 'grp-act' }, hEl('button', { class: 'btn', type: 'submit' }, 'Join the group'), hEl('button', { class: 'text-btn', type: 'button', onclick: drop }, 'Not now')));
+  if (grp.err) f.append(hEl('p', { class: 'grp-err', role: 'status', text: grp.err }));
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); if (grp.busy) return;
+    const nk = cleanName(nick.value, 16); if (!nk) { grp.err = 'Pick a name for yourself in the group.'; joinRender(); return; }
+    grp.busy = true; grp.err = '';
+    try {
+      if (!save.member) { save.member = newId(); persist(); }
+      const r = await cmp.api.call('join_group', { p_code: pk.code, p_member: save.member, p_nick: nk });
+      if (!r || r.code !== pk.code) throw new Error('unexpected answer');
+      save.nick = nk; save.groups = [...(save.groups || []).filter(g => g.code !== r.code), { code: r.code, name: cleanName(r.name, 24) || pk.name }];
+      delete save.pendingJoin; persist(); grp.peek = undefined;
+      grp.joined = `You are in ${cleanName(r.name, 24) || pk.name}. Your points show in the group after each Daily.`;
+      await grpPost(save.days[todayNo()], todayNo()); grpLoad();
+    } catch (x) { grp.err = grpErr(x); if (/no such group/.test((x.body && x.body.message) || '')) grp.peek = { code: pk.code, gone: true }; }
+    grp.busy = false; joinRender();
+  });
+  box.append(f);
+}
+RENDER.home = joinRender;
+
+/* ---------- the share picture: the night sky of the result, the distance, the total and the five scores ---------- */
+const PIC_SHARE = (() => { try { return SHEET && typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File([new Blob(['x'])], 'x.png', { type: 'image/png' })] }); } catch (e) { return false; } })();
+const PIC_SAVE = !SHEET && ON_SITE;
+const PIC_LABEL = PIC_SHARE ? 'Share picture' : PIC_SAVE ? 'Save picture' : 'Show picture';
+function drawEye(c, x, y, R, up) {
+  const dy = up ? -R * .1 : 0;
+  circ(c, x, y, R, '#070A1A'); circ(c, x, y, R * .8, '#F4F1F8');
+  const g = c.createRadialGradient(x, y + dy - R * .12, R * .04, x, y + dy, R * .42); g.addColorStop(0, '#F7D78C'); g.addColorStop(1, '#DC9A33');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y + dy, R * .42, 0, 7); c.fill();
+  circ(c, x, y + dy, R * .19, '#0B0714'); circ(c, x - R * .14, y + dy - R * .14, R * .075, '#ffffff');
+}
+function pill(c, x, y, w, h) { const r = Math.min(w, h) / 2; c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+async function shareCanvas(rec, day, W = 1080, H = 1350) {
+  try { await Promise.all(['400 120px Fraunces', 'italic 400 48px Fraunces', '500 30px "Hanken Grotesk"'].map(f => document.fonts.load(f))); } catch (e) {}
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'), k = W / 360, h = H / k, jk = jkOf(rec), total = totalOf(rec), s = sightParts(total, jk);
+  const SERIF = 'Fraunces, "Iowan Old Style", Georgia, serif', SANS = '"Hanken Grotesk", system-ui, sans-serif';
+  const eyeTop = h * .74, R = W * .1, ex = W / 2, ey = eyeTop * k + R * .95, pad = W * .067;
+  c.save(); c.scale(k, k); drawScene(c, 360, h, total, 1000, { eyeTop, aim: .66, fade: .03, day, micro: jk === 'micro' }); c.restore();
+  const wash = (y0, y1, a0, a1) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, `rgba(7,10,26,${a0})`); g.addColorStop(1, `rgba(7,10,26,${a1})`); c.fillStyle = g; c.fillRect(0, y0, W, y1 - y0); };
+  { const g = c.createLinearGradient(0, 0, 0, H * .44); g.addColorStop(0, 'rgba(7,10,26,.97)'); g.addColorStop(.55, 'rgba(7,10,26,.84)'); g.addColorStop(1, 'rgba(7,10,26,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H * .44); }
+  wash(H * .64, H, 0, .88);
+  drawEye(c, ex, ey, R, true);
+  const cn = condName(rec.special, rec.seeing);
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  c.fillStyle = '#A4A8C4'; c.font = `500 ${W * .03}px ${SANS}`;
+  c.fillText(`Eyeball No. ${day}${cn ? ', ' + cn : ''}${jk === 'micro' ? '. I saw down to' : '. I saw'}`, pad, H * .08);
+  let fs = W * .15; const unit = () => fs * .34;
+  const width = () => { c.font = `400 ${fs}px ${SERIF}`; const vw = c.measureText(s.v).width; c.font = `400 ${unit()}px ${SERIF}`; return vw + fs * .1 + c.measureText(s.u).width; };
+  while (width() > W - 2 * pad && fs > 40) fs -= 4;
+  const yV = H * .08 + fs * 1.0;
+  c.fillStyle = '#F2ECDD'; c.font = `400 ${fs}px ${SERIF}`; c.fillText(s.v, pad, yV);
+  const vw = c.measureText(s.v).width; c.font = `400 ${unit()}px ${SERIF}`; c.fillText(s.u, pad + vw + fs * .1, yV);
+  let ws = W * .05; const where = whereText(s, jk);
+  c.font = `italic 400 ${ws}px ${SERIF}`; while (c.measureText(where).width > W - 2 * pad && ws > 24) { ws -= 2; c.font = `italic 400 ${ws}px ${SERIF}`; }
+  c.fillStyle = '#F7D78C'; c.fillText(where, pad, yV + ws * 1.5);
+  c.fillStyle = '#F2ECDD'; c.font = `400 ${W * .1}px ${SERIF}`; c.fillText(String(total), pad, ey + W * .025);
+  c.fillStyle = '#A4A8C4'; c.font = `500 ${W * .026}px ${SANS}`; c.fillText('of 500 points', pad, ey + W * .07);
+  const bw = W * .028, gap = W * .016, bh = W * .13, x0 = W - pad - (5 * bw + 4 * gap), yb = ey + W * .035;
+  rec.rounds.forEach((r, i) => {
+    const x = x0 + i * (bw + gap);
+    c.fillStyle = 'rgba(242,236,221,.14)'; pill(c, x, yb - bh, bw, bh); c.fill();
+    if (r.score > 0) { const hh = Math.max(bw, bh * r.score / 100), g = c.createLinearGradient(0, yb - hh, 0, yb); g.addColorStop(0, '#F6D588'); g.addColorStop(1, '#E2A63C'); c.fillStyle = g; pill(c, x, yb - hh, bw, hh); c.fill(); }
+    c.fillStyle = '#A4A8C4'; c.font = `500 ${W * .021}px ${SANS}`; c.textAlign = 'center'; c.fillText(String(r.score), x + bw / 2, yb + W * .034); c.textAlign = 'left';
+  });
+  c.fillStyle = 'rgba(242,236,221,.66)'; c.font = `500 ${W * .025}px ${SANS}`; c.textAlign = 'center';
+  c.fillText(SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''), W / 2, H - W * .045);
+  return cv;
+}
+$('picBtn').addEventListener('click', async () => {
+  const btn = $('picBtn'), rec = viewRec, day = viewDay; if (!rec || btn.disabled) return;
+  btn.disabled = true;
+  try {
+    const cv = await shareCanvas(rec, day), blob = await new Promise(r => cv.toBlob(r, 'image/png')), name = `eyeball-${day}.png`;
+    if (!blob) throw new Error('no picture');
+    if (PIC_SHARE) {
+      const file = new File([blob], name, { type: 'image/png' });
+      try { await navigator.share({ files: [file], text: shareText() }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; try { await navigator.share({ files: [file] }); return; } catch (e2) { if (e2 && e2.name === 'AbortError') return; } }
+    }
+    const old = $('picImg').src; if (old && old.startsWith('blob:')) URL.revokeObjectURL(old);
+    const url = URL.createObjectURL(blob); $('picImg').src = url; $('picBox').hidden = false;
+    if (PIC_SAVE) { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); $('picCap').textContent = 'Saved to your downloads. You can also drag the picture into a chat.'; }
+    else $('picCap').textContent = 'Right-click the picture, or press and hold it, to save or copy it.';
+  } catch (e) { $('picBox').hidden = false; $('picCap').textContent = 'The picture could not be made in this browser.'; }
+  finally { btn.disabled = false; }
+});
 /* ---------- boot ---------- */
 new ResizeObserver(fit).observe(wrap);
 new ResizeObserver(() => { panelH = $('briefPanel').offsetHeight; el.brief.style.setProperty('--panel', panelH + 'px'); }).observe($('briefPanel'));
@@ -3325,7 +3685,7 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ save }));
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
 
-if (navigator.webdriver) window.__eb = { game, CH, ORDER, STOPS, lineup, points, dice, todayNo, sightParts, whereText, getSave: () => save, startPractice, startDaily, setLevel, errFor, cmp, plan, FAMILY, DEBUT, FORMS, FIXED, SPECIAL, SEEING, V3, defOf, makeInst, teaser, streakAlive, liveOn, makeDemo, openRound, condText, MOON_DAYS, fullMoonMs, moonPhase, swapLR, MICRO, factOf };
+if (navigator.webdriver) window.__eb = { game, CH, ORDER, STOPS, lineup, points, dice, todayNo, sightParts, whereText, getSave: () => save, drawScene, shareCanvas, drawEye, statsFromRows, startPractice, startDaily, setLevel, errFor, cmp, plan, FAMILY, DEBUT, FORMS, FIXED, SPECIAL, SEEING, V3, defOf, makeInst, teaser, streakAlive, liveOn, makeDemo, openRound, condText, MOON_DAYS, fullMoonMs, moonPhase, swapLR, MICRO, factOf };
 })();
 </script>
 </body>
