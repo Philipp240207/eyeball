@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eyeball</title>
-<meta name="description" content="A daily eye exam for your sense of proportion. The sharper your eye, the farther you see.">
+<meta name="description" content="A daily eye test for your sense of proportion. The sharper your eye, the farther you see.">
 <meta name="theme-color" content="#070A1A">
+
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23070A1A'/%3E%3Ccircle cx='50' cy='50' r='40' fill='%23F4F1F8'/%3E%3Ccircle cx='50' cy='50' r='21' fill='%23E9B550'/%3E%3Ccircle cx='50' cy='50' r='9.5' fill='%230B0714'/%3E%3Ccircle cx='43' cy='43' r='4' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"Fraunces";src:url("fonts/fraunces.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -60,6 +61,35 @@ main{flex:1;display:flex;flex-direction:column}
 .mascot.dizzy .m-lid{transform:translateY(-128px)}
 .mascot.dizzy .m-pupil{transform:scale(.7)}
 .mascot.blink .m-lid{transform:translateY(0)}
+/* step 1 */
+.new-tag{display:inline-block;vertical-align:.45em;margin-left:.3em;padding:3px 9px 4px;border-radius:999px;font:600 12px/1 var(--body);letter-spacing:.02em;color:#1B1304;background:linear-gradient(180deg,#F6D588,#E2A63C)}
+.teaser{color:var(--gold-hi);font:italic 400 15px/1.35 var(--display);margin-top:4px}
+.res-note{color:var(--muted);font-size:14px;margin-top:6px}
+.stage-wrap.demo .brief{justify-content:flex-end}
+.stage-wrap.demo .brief-read,.stage-wrap.demo .brief .eye-slot{display:none}
+.stage-wrap.demo .brief.plain .brief-panel{background:rgba(9,13,34,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);justify-items:start;text-align:left;padding:14px 18px 16px}
+.stage-wrap.demo .brief.plain .brief-name{font-size:clamp(26px,8.6cqw,44px)}
+.lab{display:grid;gap:14px;align-content:start;padding-bottom:20px}
+.lab h2{font:400 clamp(34px,9vw,52px)/1 var(--display);letter-spacing:-.02em}
+.lab h3{font:400 22px/1.2 var(--display);margin-top:10px}
+.lab-lead{color:var(--muted);max-width:34em}
+.lab-days{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.lab-days li{padding:10px 14px;border-radius:14px;background:rgba(14,21,50,.7);box-shadow:inset 0 0 0 1px var(--hair)}
+.lab-days li p{font-size:14px;color:var(--muted)}
+.lab-days b{color:var(--ink);font-weight:600}
+.lab-days i{color:var(--gold-hi)}
+.lab-set{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px!important}
+.lab-set span{padding:3px 9px;border-radius:999px;background:var(--wash);color:var(--ink)}
+.lab-set span.prem{background:linear-gradient(180deg,#F6D588,#E2A63C);color:#1B1304}
+.lab-set small{opacity:.75}
+.lab-fam{display:grid;gap:8px;margin-bottom:12px}
+.lab-fam h4{font:italic 400 18px/1.2 var(--display);color:var(--gold-hi);margin:0}
+.lab-row{display:grid;gap:6px;padding:8px 0;border-bottom:1px solid var(--hair)}
+.lab-row p{display:flex;gap:10px;align-items:baseline}
+.lab-row em{color:var(--muted);font-size:13px}
+.lab-chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:0;border-radius:999px;padding:7px 12px;font-size:14px;background:var(--wash);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair)}
+.chip:hover{background:var(--line)}
 </style>
 </head>
 <body>
@@ -115,10 +145,11 @@ main{flex:1;display:flex;flex-direction:column}
     <p class="tagline">How far can you see today?</p>
     <p class="today" id="homeToday" hidden></p>
     <div class="actions">
-      <button class="btn" id="startBtn" type="button">Begin today's exam</button>
+      <button class="btn" id="startBtn" type="button">Begin today's Daily</button>
     </div>
     <div class="home-links">
       <button class="text-btn" id="archiveBtn" type="button" hidden>Archive</button>
+      <button class="text-btn" id="labBtn" type="button" hidden>Lab</button>
       <button class="text-btn" id="howBtn" type="button" aria-expanded="false" aria-controls="howList">How it works</button>
     </div>
     <div class="how-wrap" id="howList" hidden>
@@ -129,12 +160,13 @@ main{flex:1;display:flex;flex-direction:column}
       <li>Every point sends your line of sight farther out: past the Moon and Saturn, up to the Andromeda Galaxy at 500 points.</li>
       <li>Most tests run on a 20-second clock that starts with your first touch, so leave the ruler in the drawer.</li>
       <li>After each test, the gold glow shows how close you had to be: the bright core is 90 points, the middle band 70, the outer edge 50.</li>
-      <li>There is one exam a day, and every test in it can be taken once. If you leave a test that is already running, its clock keeps going.</li>
+      <li>There is one new Daily each day, and every test in it can be taken once. If you leave a test that is already running, its clock keeps going.</li>
     </ul>
     <label class="pref"><input type="checkbox" id="prefColour"><span>Swap the Colour test for another one. For players who are colour-blind.</span></label>
     <label class="pref" id="prefCompareRow" hidden><input type="checkbox" id="prefCompare"><span>Share my daily points, without my name, to compare with other players. With only a few players, others may still guess which result is mine.</span></label>
     </div>
-    <p class="next" id="homeNext" hidden>Next exam in <span id="homeCountdown"></span></p>
+    <p class="next" id="homeNext" hidden>Next Daily in <span id="homeCountdown"></span></p>
+    <p class="teaser" id="homeTeaser" hidden></p>
   </div>
   <div class="home-sky" id="homeSky">
     <canvas id="heroCanvas" aria-hidden="true"></canvas>
@@ -331,6 +363,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <h2 class="res-dist" id="resDist"><span id="resV">0</span><small id="resU"></small></h2>
     <p class="res-say" id="resSay"></p>
     <p class="res-goal" id="resLine"></p>
+    <p class="res-note" id="resRest" hidden>Yesterday was a rest night, so your streak lives on.</p>
     <div class="res-act">
       <div class="actions">
         <button class="btn" id="copyBtn" type="button">Copy result</button>
@@ -356,7 +389,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
       <ol id="ladder"></ol>
     </details>
     <dl class="stats" id="resStats"></dl>
-    <p class="next" id="resNext">Next exam in <span id="resCountdown"></span></p>
+    <p class="next" id="resNext">Next Daily in <span id="resCountdown"></span></p>
+    <p class="teaser" id="resTeaser" hidden></p>
   </div>
 </section>
 
@@ -375,11 +409,20 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </style>
 <section id="archive" class="screen archive" hidden>
   <h2>Archive</h2>
-  <p>Exams you missed. Playing them does not change your streak or your stats.</p>
+  <p>Dailies you missed. Playing them does not change your streak or your stats.</p>
   <ol class="arch" id="archList"></ol>
   <div><button class="text-btn" id="archBack" type="button">Back to the start</button></div>
 </section>
 
+<section id="lab" class="screen lab" hidden>
+  <h2>Lab</h2>
+  <p class="lab-lead">Only you can see this page, because it only exists inside Claude. Nothing you play here counts or gets saved.</p>
+  <h3>The next three weeks</h3>
+  <ol class="lab-days" id="labDays"></ol>
+  <h3>Try any test in any form</h3>
+  <div class="lab-tests" id="labTests"></div>
+  <div><button class="text-btn" id="labBack" type="button">Back to the start</button></div>
+</section>
 </main>
 </div>
 
@@ -468,7 +511,7 @@ function label(str, p, col, size = .045, font = FB, weight = 600, halo = true) {
 const big = (str, p, col, size) => label(str, p, col, size, FD, 400, false);
 
 /* ---------- the ten tests ----------
-   Every test lives in a unit square (0..1), so a daily exam is identical on every screen.
+   Every test lives in a unit square (0..1), so a Daily is identical on every screen.
    make(d) gets a seeded dice and returns one instance: prompt, input, draw(), judge(), truth(). */
 const SHAPES = [
   ['triangle', t => 1 - t, false],
@@ -967,6 +1010,355 @@ const CH = {
   }
 };
 
+/* ---------- step 2: eight new tests, and the New Year forms ---------- */
+/* The part of an endless line through p that lies inside the chart, keeping a margin m. */
+function clipLine(p, ang, m) {
+  const c = Math.cos(ang), s = Math.sin(ang), ts = [];
+  if (Math.abs(c) > 1e-9) for (const x of [m, 1 - m]) { const t = (x - p.x) / c, y = p.y + s * t; if (y >= m - 1e-9 && y <= 1 - m + 1e-9) ts.push(t); }
+  if (Math.abs(s) > 1e-9) for (const y of [m, 1 - m]) { const t = (y - p.y) / s, x = p.x + c * t; if (x >= m - 1e-9 && x <= 1 - m + 1e-9) ts.push(t); }
+  return [along(p, ang, Math.min(...ts)), along(p, ang, Math.max(...ts))];
+}
+const SPARK = { gold: '233,181,80', ivory: '242,236,221', coral: '240,112,90' };
+/* One firework on context c, in pixels: sparks fly out, fall a little and fade. */
+function burst(c, x, y, r, age, life, rgb, n = 16) {
+  const f = age / life; if (!(f > 0 && f < 1)) return;
+  const e = 1 - Math.pow(1 - f, 2.2), a = Math.pow(1 - f, 1.3), drop = r * .2 * f * f;
+  c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+  const gl = c.createRadialGradient(x, y, 0, x, y, r * .6); gl.addColorStop(0, `rgba(${rgb},${.3 * a})`); gl.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = gl; c.fillRect(x - r, y - r, r * 2, r * 2);
+  c.strokeStyle = `rgba(${rgb},${.7 * a})`; c.lineWidth = Math.max(1, r * .03); c.beginPath();
+  for (let j = 0; j < n; j++) { const an = j / n * TAU + .2, d0 = r * e * .5, d1 = r * e; c.moveTo(x + Math.cos(an) * d0, y + Math.sin(an) * d0 + drop); c.lineTo(x + Math.cos(an) * d1, y + Math.sin(an) * d1 + drop); }
+  c.stroke(); c.fillStyle = `rgba(${rgb},${a})`;
+  for (let j = 0; j < n; j++) { const an = j / n * TAU + .2, d1 = r * e; c.beginPath(); c.arc(x + Math.cos(an) * d1, y + Math.sin(an) * d1 + drop, Math.max(1, r * .028), 0, TAU); c.fill(); }
+  c.restore();
+}
+const pathLine = (pts, col, w, dash) => { g.save(); g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; if (dash) g.setLineDash(dash.map(v => v * S)); g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x * S, p.y * S) : g.moveTo(p.x * S, p.y * S)); g.stroke(); g.restore(); };
+const growRing = (c, r, col, k) => arcStroke(c, r, -Math.PI / 2, -Math.PI / 2 + TAU * k, col, LW * .8, [.014, .014]);
+const missRing = (c, r, rT, k) => { g.save(); g.strokeStyle = C.red; g.globalAlpha = .9 * k; g.lineWidth = Math.max(1, Math.abs(r - rT) * S); g.beginPath(); g.arc(c.x * S, c.y * S, (r + rT) / 2 * S, 0, TAU); g.stroke(); g.restore(); };
+const lenWord = (r, a, b) => r > 1 ? a : b;
+
+/* Mirror: reflect a dot in a slanted mirror. The hidden form shows only the two ends of the mirror. */
+const mkMirror = hidden => function (d) {
+  let M, ang, P, T, ok = false;
+  for (let i = 0; i < 500 && !ok; i++) {
+    ang = d.f(0, Math.PI); const m = ((ang / DEG) % 90 + 90) % 90; if (m < 14 || m > 76) continue;
+    M = { x: d.f(.4, .6), y: d.f(.4, .6) }; const h = d.f(.1, .22), F = along(M, ang, d.f(-.16, .16)), sd = d.sign(), nn = ang + Math.PI / 2;
+    P = along(F, nn, sd * h); T = along(F, nn, -sd * h); ok = inBox(P, .1) && inBox(T, .1);
+  }
+  if (!ok) { ang = .6; M = { x: .5, y: .5 }; const nn = ang + Math.PI / 2; P = along(M, nn, .17); T = along(M, nn, -.17); }
+  const [A, B] = clipLine(M, ang, .05), nrm = ang + Math.PI / 2, len = dist(A, B);
+  const sideP = Math.sign((P.x - M.x) * Math.cos(nrm) + (P.y - M.y) * Math.sin(nrm)) || 1;
+  const mirror = col => {
+    seg(A, B, col, LW);
+    const n = Math.max(6, Math.round(len / .05));
+    for (let j = 1; j < n; j++) { const q = along(A, ang, len * j / n); seg(q, along(along(q, nrm, -sideP * .026), ang, -.016), col, LW * .55); }
+  };
+  return {
+    prompt: hidden ? 'The middle of the mirror is hidden. Tap where the dot\u2019s reflection would be.' : 'Tap where the dot\u2019s reflection in the mirror would be.',
+    input: null, truth: () => T,
+    zone: () => ({ type: 'ring', at: T, unit: 1 }),
+    unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k) {
+      if (hidden && ph !== 'reveal') { seg(A, along(A, ang, len * .15), C.ink, LW); seg(B, along(B, ang, -len * .15), C.ink, LW); }
+      else mirror(hidden ? C.muted : C.ink);
+      disc(P, Math.max(5, S * .019), C.ink);
+      if (ph === 'reveal') {
+        seg(P, { x: lerp(P.x, T.x, k), y: lerp(P.y, T.y, k) }, C.green, LW * .8, [.018, .018]);
+        if (this.input) seg(this.input, { x: lerp(this.input.x, T.x, k), y: lerp(this.input.y, T.y, k) }, C.red, LW * 1.4);
+        disc(T, Math.max(5, S * .019), C.green);
+      }
+      if (this.input) reticle(this.input, C.ink);
+    },
+    judge() { const err = dist(this.input, T), o = fmt(err * 100); return { err, detail: o === '0' ? 'Exactly where the reflection is.' : `You were ${o}% of the chart\u2019s width away.` }; }
+  };
+};
+
+/* Arrows (the Mueller-Lyer illusion): fins make one line look longer than it is. */
+const mkArrows = swap => function (d) {
+  const L = d.f(.28, .4), cx = .5, yA = .34, yB = .64, fin = .065, fa = 34 * DEG, Lmin = .1, Lmax = .76, topOut = !swap;
+  const toL = h => Lmin + h * (Lmax - Lmin), hT = (L - Lmin) / (Lmax - Lmin);
+  let h0; do { h0 = d.f(.04, .96); } while (Math.abs(toL(h0) - L) < L * .22);
+  const fins = (x, y, out, side, col) => { const s = out ? side : -side; for (const v of [-1, 1]) seg({ x, y }, { x: x + s * fin * Math.cos(fa), y: y + v * fin * Math.sin(fa) }, col, LW); };
+  const line = (len, y, out, col) => { seg({ x: cx - len / 2, y }, { x: cx + len / 2, y }, col, LW); fins(cx - len / 2, y, out, -1, col); fins(cx + len / 2, y, out, 1, col); };
+  return {
+    prompt: 'Stretch the lower line until it is exactly as long as the upper one. Ignore the fins.',
+    input: h0, touched: false, H: (Lmax - Lmin) / 2, horiz: true, cx,
+    tapLevel: p => (Math.abs(p.x - cx) * 2 - Lmin) / (Lmax - Lmin),
+    truth: () => hT,
+    unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k) {
+      const LB = toL(this.input);
+      line(L, yA, topOut, C.ink); line(LB, yB, !topOut, C.ink);
+      if (ph === 'play') for (const s of [-1, 1]) { const x = (cx + s * (LB / 2 + .095)) * S, a = S * .018, y = yB * S; g.fillStyle = C.muted; g.beginPath(); g.moveTo(x + s * a, y); g.lineTo(x - s * a * .3, y - a); g.lineTo(x - s * a * .3, y + a); g.closePath(); g.fill(); }
+      if (ph === 'reveal') {
+        for (const s of [-1, 1]) {
+          const xT = cx + s * L / 2;
+          seg({ x: xT, y: yA + .03 }, { x: xT, y: lerp(yA + .03, yB + .07, k) }, C.green, LW * .7, [.016, .016]);
+          seg({ x: cx + s * LB / 2, y: yB }, { x: lerp(cx + s * LB / 2, xT, k), y: yB }, C.red, LW * 1.7);
+        }
+        label('same length', { x: cx, y: yB + .14 }, C.green, .04);
+      }
+    },
+    judge() { const r = toL(this.input) / L, err = Math.abs(r - 1), o = fmt(err * 100); return { err, detail: o === '0' ? 'Exactly the same length.' : `Your line is ${o}% too ${lenWord(r, 'long', 'short')}.` }; }
+  };
+};
+
+/* Halo (the Ebbinghaus illusion): a ring of big circles shrinks the circle inside it, small dots grow it. */
+const mkHalo = swap => function (d) {
+  const rT = d.f(.045, .07), cA = { x: .27, y: .5 }, cB = { x: .73, y: .5 }, rMin = .025, rMax = .1, bigRef = !swap;
+  const toR = h => rMin + h * (rMax - rMin), hT = (rT - rMin) / (rMax - rMin);
+  let h0; do { h0 = d.f(.04, .96); } while (Math.abs(toR(h0) - rT) < rT * .3);
+  const halo = (c, r, big) => { const n = big ? 6 : 8, rr = big ? .05 : .014, R = r + (big ? .085 : .032); for (let j = 0; j < n; j++) { const a = j / n * TAU + (big ? Math.PI / 6 : 0); disc({ x: c.x + Math.cos(a) * R, y: c.y + Math.sin(a) * R }, rr * S, C.muted); } };
+  return {
+    prompt: 'Resize the right circle until it is as big as the left one. Ignore the rings around them.',
+    input: h0, touched: false, H: .7, bottom: .85,
+    tapLevel: p => (dist(p, cB) - rMin) / (rMax - rMin),
+    truth: () => hT,
+    unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k) {
+      const r = toR(this.input);
+      halo(cA, rT, bigRef); halo(cB, r, !bigRef); disc(cA, rT * S, C.ink); disc(cB, r * S, C.ink);
+      if (ph === 'reveal') { missRing(cB, r, rT, k); growRing(cB, rT, C.green, k); }
+    },
+    judge() { const q = toR(this.input) / rT, err = Math.abs(q - 1), o = fmt(err * 100); return { err, detail: o === '0' ? 'Exactly the same size.' : `Your circle is ${o}% too ${lenWord(q, 'wide', 'narrow')}.` }; }
+  };
+};
+
+/* Slice: read the share of a circle by eye. The arc form shows only a piece of the rim. */
+const mkSlice = arc => function (d) {
+  let pct; do { pct = d.i(6, 94); } while ([25, 50, 75].some(v => Math.abs(pct - v) < 4));
+  const c = { x: .5, y: .44 }, R = .29, a0 = d.f(0, TAU), dir = d.sign(), a1 = a0 + dir * pct / 100 * TAU;
+  const wedge = () => { g.save(); g.globalAlpha = .88; g.fillStyle = C.ink; g.beginPath(); g.moveTo(c.x * S, c.y * S); g.arc(c.x * S, c.y * S, R * S, a0, a1, dir < 0); g.closePath(); g.fill(); g.restore(); };
+  return {
+    prompt: arc ? 'What share of a full circle is this arc? Answer in percent.' : 'What share of the circle does the slice cover? Answer in percent.',
+    input: null, nmin: 1, nmax: 99, nstart: 50, nlabel: 'Share in percent',
+    truth: () => pct,
+    unit: e => `${fmt(e)} points`,
+    draw(ph, k) {
+      if (arc) { arcStroke(c, R, a0, a1, C.ink, LW * 2.2, null, dir < 0); disc(c, Math.max(3, S * .008), C.muted); }
+      else { arcStroke(c, R, 0, TAU, C.ink, LW); wedge(); }
+      if (ph === 'play') label(this.input == null ? '?' : this.input + '%', { x: .5, y: .87 }, this.input == null ? C.line : C.ink, .075, FD, 400, false);
+      if (ph === 'reveal') {
+        if (this.input != null) arcStroke(c, R + .045, a0, lerp(a0, a0 + dir * this.input / 100 * TAU, k), C.red, LW * 1.4, null, dir < 0);
+        arcStroke(c, R + .08, a0, lerp(a0, a1, k), C.green, LW, [.016, .016], dir < 0);
+        label(`${pct}%`, { x: .5, y: .9 }, C.green, .06);
+      }
+    },
+    judge() { const err = Math.abs(this.input - pct); return { err, detail: err === 0 ? `It is ${pct}%, exactly what you said.` : `It is ${pct}%. You said ${this.input}%.` }; }
+  };
+};
+
+/* Blink: count quick flashes. The fireworks form counts bursts in the sky (New Year's Eve). */
+const mkBlink = fw => function (d) {
+  const n = fw ? d.i(6, 13) : d.i(7, 17), at = []; let t = .75;
+  for (let j = 0; j < n; j++) { at.push(t); t += fw ? d.f(.22, .44) : d.f(.13, .24); }
+  const life = fw ? .9 : .075, end = at[n - 1] + (fw ? life : .5) + .4;
+  const spots = at.map(() => ({ x: d.f(.2, .8), y: d.f(.14, .5), r: d.f(.09, .15), rgb: SPARK[d.pick(['gold', 'ivory', 'coral', 'gold'])] }));
+  const c = { x: .5, y: .42 };
+  const lamp = on => {
+    if (!on) { ring(c, .15 * S, C.line, LW); return; }
+    g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(c.x * S, c.y * S, 0, c.x * S, c.y * S, .4 * S); gr.addColorStop(0, 'rgba(233,181,80,.55)'); gr.addColorStop(1, 'rgba(233,181,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); g.restore(); disc(c, .15 * S, C.green);
+  };
+  const what = fw ? 'fireworks' : 'flashes';
+  return {
+    prompt: fw ? 'Count the fireworks. How many burst?' : 'Count the flashes. How many times does the light blink?',
+    input: null, stim: end * 1000, noStimBar: true, nmin: 1, nmax: 40, nstart: 10, nlabel: fw ? 'How many fireworks' : 'How many flashes',
+    truth: () => n,
+    unit: e => `${Math.max(1, Math.round(e * n))}`,
+    draw(ph, k, el) {
+      if (ph === 'stim') {
+        if (fw) for (let j = 0; j < n; j++) burst(g, spots[j].x * S, spots[j].y * S, spots[j].r * S, el - at[j], life, spots[j].rgb);
+        else lamp(at.some(x => el >= x && el < x + life));
+        return;
+      }
+      if (!fw) lamp(false);
+      if (ph === 'play') { big(this.input == null ? '?' : String(this.input), { x: .5, y: fw ? .44 : .42 }, this.input == null ? C.line : C.ink, fw ? .3 : .15); label(what, { x: .5, y: fw ? .74 : .66 }, C.muted, .05, FB, 400, false); }
+      if (ph === 'reveal') {
+        const w = .76, x0 = .12, y = .8, shown = Math.round(n * k);
+        seg({ x: x0, y }, { x: x0 + w, y }, C.line, LW * .7);
+        for (let j = 0; j < shown; j++) { const x = x0 + w * at[j] / end; seg({ x, y: y - .03 }, { x, y: y + .03 }, C.green, LW); }
+        if (fw) for (let j = 0; j < shown; j++) disc(spots[j], Math.max(3, S * .011), `rgba(${spots[j].rgb},.9)`);
+        label(`${n} ${what}`, { x: .5, y: .9 }, C.green, .05);
+      }
+    },
+    judge() { const err = Math.abs(this.input - n) / n; return { err, detail: this.input === n ? `There were ${n}, exactly what you counted.` : `There were ${n}. You said ${this.input}.` }; }
+  };
+};
+
+/* Echo: hold a length or a size in memory and rebuild it somewhere else. */
+const mkEcho = size => function (d) {
+  if (!size) {
+    const L = d.f(.24, .46), x = d.f(.22, .78), yc = d.f(.34, .48), Lmin = .08, Lmax = .76, cx = .5, yB = .8;
+    const toL = h => Lmin + h * (Lmax - Lmin), hT = (L - Lmin) / (Lmax - Lmin);
+    let h0; do { h0 = d.f(.04, .96); } while (Math.abs(toL(h0) - L) < L * .25);
+    const tick = (p, ang, col) => seg(along(p, ang, -.02), along(p, ang, .02), col, LW);
+    return {
+      prompt: 'Remember how long the upright line is. Then set the flat line to the same length.',
+      input: h0, touched: false, stim: 1700, H: (Lmax - Lmin) / 2, horiz: true, cx,
+      tapLevel: p => (Math.abs(p.x - cx) * 2 - Lmin) / (Lmax - Lmin),
+      truth: () => hT, unit: e => `${fmt(e * 100)}%`,
+      draw(ph, k, el) {
+        const up = col => { seg({ x, y: yc - L / 2 }, { x, y: yc + L / 2 }, col, LW); tick({ x, y: yc - L / 2 }, 0, col); tick({ x, y: yc + L / 2 }, 0, col); };
+        if (ph === 'stim') { if (el < 1.25) up(C.ink); return; }
+        const LB = toL(this.input);
+        seg({ x: cx - LB / 2, y: yB }, { x: cx + LB / 2, y: yB }, C.ink, LW); tick({ x: cx - LB / 2, y: yB }, Math.PI / 2, C.ink); tick({ x: cx + LB / 2, y: yB }, Math.PI / 2, C.ink);
+        if (ph === 'reveal') {
+          g.save(); g.globalAlpha = k; up(C.green); g.restore();
+          seg({ x: cx - L / 2, y: yB - .06 }, { x: cx - L / 2 + L * k, y: yB - .06 }, C.green, LW * .9, [.016, .016]);
+          for (const s of [-1, 1]) seg({ x: cx + s * LB / 2, y: yB }, { x: lerp(cx + s * LB / 2, cx + s * L / 2, k), y: yB }, C.red, LW * 1.7);
+        }
+      },
+      judge() { const r = toL(this.input) / L, err = Math.abs(r - 1), o = fmt(err * 100); return { err, detail: o === '0' ? 'Exactly the same length.' : `Your line is ${o}% too ${lenWord(r, 'long', 'short')}.` }; }
+    };
+  }
+  const rT = d.f(.06, .15), cA = { x: d.f(.25, .75), y: d.f(.26, .4) }, cB = { x: d.f(.3, .7), y: .65 }, rMin = .03, rMax = .2;
+  const toR = h => rMin + h * (rMax - rMin), hT = (rT - rMin) / (rMax - rMin);
+  let h0; do { h0 = d.f(.04, .96); } while (Math.abs(toR(h0) - rT) < rT * .3);
+  return {
+    prompt: 'Remember how big the circle is. Then make the new circle the same size.',
+    input: h0, touched: false, stim: 1700, H: .7, bottom: .85,
+    tapLevel: p => (dist(p, cB) - rMin) / (rMax - rMin),
+    truth: () => hT, unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k, el) {
+      if (ph === 'stim') { if (el < 1.25) arcStroke(cA, rT, 0, TAU, C.ink, LW); return; }
+      const r = toR(this.input); arcStroke(cB, r, 0, TAU, C.ink, LW);
+      if (ph === 'reveal') { g.save(); g.globalAlpha = k; arcStroke(cA, rT, 0, TAU, C.green, LW * .8, [.014, .014]); g.restore(); missRing(cB, r, rT, k); growRing(cB, rT, C.green, k); }
+    },
+    judge() { const q = toR(this.input) / rT, err = Math.abs(q - 1), o = fmt(err * 100); return { err, detail: o === '0' ? 'Exactly the same size.' : `Your circle is ${o}% too ${lenWord(q, 'wide', 'narrow')}.` }; }
+  };
+};
+
+/* Orbit: a moon circles a planet and slips into a shadow. Tap when it reaches the mark. Tilted: seen at a slant, so it seems to speed up and slow down. */
+const mkOrbit = tilt => function (d) {
+  const c = { x: .5, y: .5 }, R = .33, k2 = tilt ? d.f(.34, .48) : 1, dir = d.sign(), w = TAU / d.f(3.4, 5.4);
+  const a0 = d.f(0, TAU), vis = d.f(.34, .52) * TAU, hid = d.f(.18, .34) * TAU, tIn = vis / w, tMark = (vis + hid) / w;
+  const angAt = t => a0 + dir * w * t, pos = a => ({ x: c.x + R * Math.cos(a), y: c.y + R * Math.sin(a) * k2 });
+  const aIn = angAt(tIn), aMark = angAt(tMark), aEnd = aMark + dir * Math.min(hid * .6, TAU - vis - hid - .3);
+  const arcPts = (from, to) => Array.from({ length: 65 }, (_, j) => pos(lerp(from, to, j / 64)));
+  const planet = () => { const gr = g.createRadialGradient((c.x - .03) * S, (c.y - .03) * S, 0, c.x * S, c.y * S, .1 * S); gr.addColorStop(0, '#FFE9A8'); gr.addColorStop(1, '#B9782A'); g.fillStyle = gr; g.beginPath(); g.arc(c.x * S, c.y * S, .085 * S, 0, TAU); g.fill(); };
+  const mark = col => { const p = pos(aMark), nx = Math.cos(aMark), ny = Math.sin(aMark) * k2, l = Math.hypot(nx, ny) || 1; seg({ x: p.x - nx / l * .06, y: p.y - ny / l * .06 }, { x: p.x + nx / l * .06, y: p.y + ny / l * .06 }, col, LW); };
+  return {
+    prompt: 'Tap the moment the moon reaches the white mark inside the shadow.',
+    input: null, limit: tMark * 1.6 + .5, tol: .3 + .3 * (tMark - tIn), lateText: 'You never tapped. The moon passed the mark.',
+    truth: () => tMark,
+    unit: e => `${e.toFixed(2)} s`,
+    draw(ph, k, el) {
+      pathLine(arcPts(0, TAU), C.line, LW * .6);
+      g.save(); g.globalAlpha = ph === 'reveal' ? lerp(1, .35, k) : 1; pathLine(arcPts(aIn, aEnd), C.line, .1 * S); g.restore();
+      const t = ph === 'reveal' ? this.input : el, a = angAt(t), show = ph === 'reveal' || t < tIn, back = tilt && Math.sin(a) < 0;
+      const moon = () => { if (show) disc(pos(a), S * .03, C.ink); };
+      if (back) { moon(); planet(); } else { planet(); moon(); }
+      mark(ph === 'reveal' ? C.green : C.ink);
+      if (ph === 'reveal') { pathLine(arcPts(a, lerp(a, aMark, k)), C.red, LW * 1.7); ring(pos(aMark), S * .03, C.green, LW); }
+    },
+    judge() { const err = Math.abs(this.input - tMark), early = this.input < tMark; return { err, detail: err < .005 ? 'You tapped at the exact moment.' : `You tapped ${err.toFixed(2)} s too ${early ? 'early' : 'late'}.` }; }
+  };
+};
+
+/* Bounce: a ball rolls across a table, bounces off the far wall and vanishes. Mark where it reaches the edge. */
+const mkBounce = early => function (d) {
+  const fx = d.chance(.5), fy = d.chance(.5), top = .12, bot = .88, left = .08, right = .92, y0 = .84;
+  const th = d.f(64, 76) * DEG, cot = 1 / Math.tan(th), x0 = d.f(.12, Math.max(.13, right - .03 - (y0 - top + bot - top) * cot));
+  const x1 = x0 + (y0 - top) * cot, x2 = x1 + (bot - top) * cot, L1 = (y0 - top) / Math.sin(th), L2 = (bot - top) / Math.sin(th), Lt = L1 + L2;
+  const cut = early ? d.f(.5, .8) * L1 : L1 + d.f(.12, .32) * L2, T = cut / d.f(.85, 1.05);
+  const F = p => ({ x: fx ? 1 - p.x : p.x, y: fy ? 1 - p.y : p.y });
+  const P = s => F(s <= L1 ? { x: x0 + s * Math.cos(th), y: y0 - s * Math.sin(th) } : { x: x1 + (s - L1) * Math.cos(th), y: top + (s - L1) * Math.sin(th) });
+  const pts = (s0, s1) => { const out = [P(s0)]; if (s0 < L1 && s1 > L1) out.push(P(L1)); out.push(P(s1)); return out; };
+  const land = F({ x: x2, y: bot }), wallY = land.y;
+  return {
+    prompt: early ? 'The ball vanishes before it bounces. Tap the bright edge where it will arrive.' : 'The ball bounces and vanishes. Tap the bright edge where it will arrive.',
+    input: null, stim: T * 1000 + 350,
+    constrain: p => ({ x: clamp(p.x, left + .01, right - .01), y: wallY }),
+    truth: () => land,
+    zone: () => ({ type: 'line', at: land, dir: 0, unit: 1 }),
+    unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k, el) {
+      g.save(); g.strokeStyle = C.line; g.lineWidth = LW; g.strokeRect(left * S, top * S, (right - left) * S, (bot - top) * S); g.restore();
+      seg({ x: left, y: wallY }, { x: right, y: wallY }, C.ink, LW * 1.2);
+      disc(P(0), LW * 1.5, C.muted);
+      if (ph === 'stim') { const s = Math.min(el / T, 1) * cut; pathLine(pts(0, s), C.line, LW * .7); if (el < T) disc(P(s), S * .024, C.ink); return; }
+      pathLine(pts(0, cut), C.line, LW * .7);
+      if (ph === 'reveal') { pathLine(pts(cut, cut + (Lt - cut) * k), C.green, LW * .8, [.02, .02]); if (this.input) seg(this.input, { x: lerp(this.input.x, land.x, k), y: wallY }, C.red, LW * 1.7); ring(land, S * .024, C.green, LW); }
+      if (this.input) seg({ x: this.input.x, y: wallY - .04 }, { x: this.input.x, y: wallY + .04 }, C.ink, LW);
+    },
+    judge() { const err = Math.abs(this.input.x - land.x), o = fmt(err * 100); return { err, detail: o === '0' ? 'Right where it arrives.' : `You were ${o}% of the chart\u2019s width off.` }; }
+  };
+};
+
+Object.assign(CH, {
+  mirror: { name: 'Mirror', kind: 'point', clock: 20, tol: .2, hint: 'Tap where the reflection would be.', make: mkMirror(false), forms: { hidden: { name: 'Hidden mirror', make: mkMirror(true) } } },
+  arrows: { name: 'Arrows', kind: 'level', clock: 20, tol: .35, hint: 'Drag left or right to stretch the line.', make: mkArrows(false), forms: { swap: { name: 'Swapped fins', make: mkArrows(true) } } },
+  halo: { name: 'Halo', kind: 'level', clock: 20, tol: .3, hint: 'Drag up or down to resize the circle.', make: mkHalo(false), forms: { swap: { name: 'Swapped rings', make: mkHalo(true) } } },
+  slice: { name: 'Slice', kind: 'number', clock: 20, tol: 22, hint: 'Slide to the share you see.', make: mkSlice(false), forms: { ring: { name: 'Arc', make: mkSlice(true) } } },
+  blink: { name: 'Blink', kind: 'number', clock: 12, tol: .45, stim: 1, go: 'Start the light', stimHint: 'Count the flashes.', hint: 'Slide to your count.', make: mkBlink(false),
+    forms: { fireworks: { name: 'Fireworks', make: mkBlink(true), def: { go: 'Light the fireworks', stimHint: 'Count the bursts.' } } } },
+  echo: { name: 'Echo', kind: 'level', clock: 12, tol: .3, stim: 1, go: 'Show the line', stimHint: 'Remember its length.', hint: 'Drag left or right to set the length.', make: mkEcho(false),
+    forms: { size: { name: 'Size', make: mkEcho(true), def: { go: 'Show the circle', stimHint: 'Remember its size.', hint: 'Drag up or down to resize the circle.' } } } },
+  orbit: { name: 'Orbit', kind: 'timing', go: 'Start the moon', stop: 'Now', make: mkOrbit(false), forms: { tilted: { name: 'Tilted orbit', make: mkOrbit(true) } } },
+  bounce: { name: 'Bounce', kind: 'point', clock: 12, tol: .22, stim: 1, go: 'Roll the ball', stimHint: 'Follow the ball.', hint: 'Tap the edge where it arrives.', make: mkBounce(false),
+    forms: { early: { name: 'Early vanish', make: mkBounce(true) } } }
+});
+
+/* New Year's Eve: the clock counts down to midnight. */
+CH.clock.forms = Object.assign(CH.clock.forms || {}, {
+  countdown: { name: 'Countdown to midnight', def: { go: 'Start the countdown' }, make(d) {
+    const T = d.i(64, 104) / 10, vis = 2, c = { x: .5, y: .42 };
+    return {
+      prompt: `Stop the countdown at exactly midnight. It starts at ${T.toFixed(1)} seconds and goes dark after ${vis} seconds.`,
+      input: null, limit: T * 2, tol: .22 * T, lateText: 'You never stopped it. Midnight came and went.',
+      truth: () => T, unit: e => `${e.toFixed(2)} s`,
+      draw(ph, k, el) {
+        arcStroke(c, .3, 0, TAU, C.line, LW);
+        if (ph === 'play') arcStroke(c, .3, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, el / vis), C.ink, LW);
+        const left = ph === 'reveal' ? T - this.input : el < vis ? T - el : null;
+        big(left == null ? '?.??' : left < 0 ? '+' + (-left).toFixed(2) : left.toFixed(2), c, left == null ? C.line : C.ink, .17);
+        label('seconds to midnight', { x: .5, y: .55 }, C.muted, .042, FB, 400, false);
+        if (ph === 'reveal') {
+          const x0 = .1, x1 = .9, y = .85, tmax = Math.max(T, this.input) * 1.12, X = t => x0 + (x1 - x0) * t / tmax;
+          seg({ x: x0, y }, { x: x1, y }, C.line, LW * .8);
+          seg({ x: X(this.input), y }, { x: X(lerp(this.input, T, k)), y }, C.red, LW * 1.7);
+          seg({ x: X(T), y: y - .035 }, { x: X(T), y: y + .035 }, C.green, LW); seg({ x: X(this.input), y: y - .035 }, { x: X(this.input), y: y + .035 }, C.ink, LW);
+          label('midnight', { x: clamp(X(T), .14, .86), y: y + .085 }, C.green, .042);
+          const rt = (performance.now() - (game.revealAt || 0)) / 1000;
+          if (!reduced) for (let j = 0; j < 3; j++) burst(g, (.2 + j * .3) * S, (.15 + (j % 2) * .06) * S, .1 * S, (rt - j * .4 + 2.4) % 2.4, 1.4, SPARK[['gold', 'ivory', 'coral'][j]]);
+        }
+      },
+      judge() { const err = Math.abs(this.input - T); return { err, detail: err < .005 ? 'Exactly at midnight.' : `You stopped ${err.toFixed(2)} s ${this.input < T ? 'before' : 'after'} midnight.` }; }
+    };
+  } }
+});
+
+/* New Year's Day: a champagne cork pops instead of a ball. */
+CH.landing.forms = Object.assign(CH.landing.forms || {}, {
+  cork: { name: 'Champagne cork', def: { go: 'Pop the cork', stimHint: 'Follow the cork.' }, make(d) {
+    const flip = d.chance(.5), R = d.f(.5, .72), x0 = d.f(.1, .93 - R), yG = .84, ys = yG - .15, h = d.f(.3, .5), cut = d.f(.34, .46), T = 1100;
+    const P = t => { const x = x0 + R * t; return { x: flip ? 1 - x : x, y: ys + (yG - ys) * t - 4 * h * t * (1 - t) }; }, land = P(1);
+    const path = (t0, t1, col, w, dash) => pathLine(Array.from({ length: 41 }, (_, i) => P(lerp(t0, t1, i / 40))), col, w, dash);
+    const v0 = { x: P(.02).x - P(0).x, y: P(.02).y - P(0).y }, tiltA = Math.atan2(v0.y, v0.x);
+    const bottle = () => {
+      const b = P(0), u = S; g.save(); g.translate(b.x * u, b.y * u); g.rotate(tiltA + Math.PI / 2);
+      g.fillStyle = '#1F3A2C'; g.strokeStyle = C.ink; g.lineWidth = Math.max(1, LW * .5);
+      g.beginPath(); g.moveTo(-.011 * u, 0); g.lineTo(.011 * u, 0); g.lineTo(.013 * u, .035 * u); g.quadraticCurveTo(.036 * u, .05 * u, .036 * u, .075 * u); g.lineTo(.036 * u, .15 * u); g.lineTo(-.036 * u, .15 * u); g.lineTo(-.036 * u, .075 * u); g.quadraticCurveTo(-.036 * u, .05 * u, -.013 * u, .035 * u); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = 'rgba(233,181,80,.85)'; g.fillRect(-.036 * u, .088 * u, .072 * u, .03 * u); g.restore();
+    };
+    const cork = (p, spin) => { g.save(); g.translate(p.x * S, p.y * S); g.rotate(spin); g.fillStyle = '#D8B27C'; g.strokeStyle = '#6E4B22'; g.lineWidth = 1; g.beginPath(); g.rect(-.014 * S, -.02 * S, .028 * S, .04 * S); g.fill(); g.stroke(); g.restore(); };
+    return {
+      prompt: 'Watch the cork fly, then tap the ground where it will land.',
+      input: null, stim: T + 350,
+      constrain: p => ({ x: clamp(p.x, .03, .97), y: yG }),
+      truth: () => land,
+      zone: () => ({ type: 'line', at: land, dir: 0, unit: R }),
+      unit: e => `${fmt(e * 100)}%`,
+      draw(ph, k, el) {
+        seg({ x: .03, y: yG }, { x: .97, y: yG }, C.muted, LW * .6); bottle();
+        if (ph === 'stim') { const t = Math.min(el * 1000 / T, 1) * cut; path(0, t, C.line, LW * .7); if (el * 1000 < T) cork(P(t), t * 14 * (flip ? -1 : 1)); return; }
+        path(0, cut, C.line, LW * .7);
+        if (ph === 'reveal') { path(cut, cut + (1 - cut) * k, C.green, LW * .8, [.02, .02]); if (this.input) seg(this.input, { x: lerp(this.input.x, land.x, k), y: yG }, C.red, LW * 1.7); ring(land, S * .028, C.green, LW); }
+        if (this.input) seg({ x: this.input.x, y: yG - .045 }, { x: this.input.x, y: yG + .045 }, C.ink, LW);
+      },
+      judge() { const err = Math.abs(this.input.x - land.x) / R, o = fmt(err * 100), short = (this.input.x - land.x) * (flip ? -1 : 1) < 0; return { err, detail: o === '0' ? 'Right where it landed.' : `You marked ${o}% of the flight ${short ? 'too short' : 'too far'}.` }; }
+    };
+  } }
+});
 const SPATIAL = ['split', 'angle', 'centre', 'corner', 'crossing', 'fill', 'level', 'halve', 'match'], EVENT = ['count', 'clock', 'colour', 'tunnel', 'landing', 'recall', 'hold'], ORDER = SPATIAL.concat(EVENT);
 const HINTS = {
   point: 'Tap to place your mark.',
@@ -1081,6 +1473,7 @@ function drawScene(c, W, H, p, now, o) {
     for (const [q, x, k] of WISPS) { const y = yAt(q); if (y < -30 || y > H + 30) continue; c.save(); c.translate(x * W, y); c.scale(1, .06); glow(c, 0, 0, W * k, '255,200,176', .24); c.restore(); }
     const yH = yAt(-30); if (yH < H + 40) hills(c, W, H, yH);
   }
+  skyExtras(c, W, H, now, o);
   const r = Math.max(10, W * .042);
   c.lineCap = 'butt'; c.lineWidth = 1; c.strokeStyle = `rgba(${GOLD},.26)`; c.setLineDash([2, 6]);
   c.beginPath(); c.moveTo(x0 + .5, 0); c.lineTo(x0 + .5, yR - r * 2.1); c.stroke(); c.setLineDash([]);
@@ -1154,9 +1547,9 @@ const moodOf = s => s >= 95 ? 'wow' : s >= 70 ? 'happy' : s >= 50 ? '' : s >= 25
 function setMood(m) { for (const id of ['brandEye', 'briefEye']) { const e = $(id).firstElementChild; if (!e) continue; e.classList.remove(...MOODS); if (m) e.classList.add(m); } }
 
 /* ---------- days and saved state ---------- */
-const EPOCH = Date.UTC(2026, 11, 7); // exam No. 1
+const EPOCH = Date.UTC(2026, 11, 7); // Daily No. 1
 function todayNo() { const d = new Date(); return Math.max(1, Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5) + 1); }
-/* Exam No. 1 keeps the ten tests it launched with. From No. 2 on, three days share one shuffle of the nine
+/* Daily No. 1 keeps the ten tests it launched with. From No. 2 on, three days share one shuffle of the nine
    spatial tests and seven days share two shuffles of the seven timed and memory tests, so every test comes round. */
 function lineup(day) {
   if (day < 2) { const db = dice('eyeball-block-0'), sp = db.shuffle(SPATIAL.slice(0, 6)), ev = db.shuffle(EVENT.slice(0, 4)); return dice('eyeball-order-' + day).shuffle(sp.slice(0, 3).concat(ev.slice(0, 2))); }
@@ -1166,15 +1559,229 @@ function lineup(day) {
   return dice('eyeball-order-' + day).shuffle(sp.concat([seq[h * 2], seq[h * 2 + 1]]));
 }
 
+/* ---------- rotation v3, from Daily No. 21 on ----------
+   Five families. Every Daily mixes at least four of them, a test rests for a few days before it comes back,
+   and when it comes back it comes in another form if it has one. New tests premiere on fixed days, for everyone. */
+const V3 = 21;
+const FAMILY = {
+  split: 'geo', angle: 'geo', centre: 'geo', corner: 'geo', crossing: 'geo', halve: 'geo', mirror: 'geo', balance: 'geo', nearest: 'geo', turn: 'geo', circle: 'geo',
+  fill: 'amt', match: 'amt', count: 'amt', slice: 'amt', times: 'amt', share: 'amt', blink: 'amt',
+  clock: 'mot', tunnel: 'mot', landing: 'mot', hold: 'mot', bounce: 'mot', meet: 'mot', orbit: 'mot', rhythm: 'mot', slide: 'mot',
+  colour: 'mem', recall: 'mem', echo: 'mem', hop: 'mem',
+  level: 'ill', arrows: 'ill', halo: 'ill', behind: 'ill', rails: 'ill', parallel: 'ill', grey: 'ill'
+};
+const FAMS = ['geo', 'amt', 'mot', 'mem', 'ill'];
+const FAM_NAME = { geo: 'Geometry', amt: 'Amounts', mot: 'Motion', mem: 'Memory', ill: 'Illusion' };
+/* The day each new test premieres. Tests without an entry have been there from the start. */
+const DEBUT = {
+  mirror: 22, arrows: 22, slice: 23, orbit: 23, bounce: 24, echo: 24, blink: 25, halo: 26,
+  behind: 28, meet: 31, rails: 35, times: 38, turn: 42, hop: 45, rhythm: 49, grey: 52, balance: 56, share: 59, slide: 63, parallel: 66, circle: 70, nearest: 73
+};
+/* type -> extra forms, as { id, from, only }. The original test is always the first form and needs no entry.
+   from: first Daily the form can appear in. only: the special night it belongs to. */
+const FORMS = {};
+/* Daily number -> fixed tests and forms (New Year). */
+const FIXED = {};
+/* Special nights and seeing conditions. Each later step adds its own. */
+const SPECIAL = {};
+const SEEING = { clear: { name: 'Clear', note: '' } };
+const RENDER = {};
+const LAB = (() => { try { return !!(window.claude && window.claude.use); } catch (e) { return false; } })();
+const liveOn = (t, d) => !!CH[t] && !!FAMILY[t] && (DEBUT[t] || 0) <= d;
+let specialOn = d => (FIXED[d] && FIXED[d].special) || null;
+let seeingOn = () => 'clear';
+
+const PLAN = { upTo: V3 - 1, last: {}, count: {}, cache: {} };
+for (let d = Math.max(1, V3 - 7); d < V3; d++) for (const t of lineup(d)) PLAN.last[t] = d;
+
+/* Everything about one Daily: the five tests in order, their forms, the seeing and the special night. */
+function plan(day) {
+  if (day < V3) return { day, types: lineup(day), forms: null, seeing: 'clear', special: null, premieres: [] };
+  while (PLAN.upTo < day) { const d = ++PLAN.upTo; PLAN.cache[d] = makePlan(d); }
+  return PLAN.cache[day];
+}
+function makePlan(d) {
+  const rnd = dice('eyeball3-' + d), special = specialOn(d), fixed = FIXED[d] || null, sp = special && SPECIAL[special];
+  const pool = Object.keys(CH).filter(t => liveOn(t, d)), picked = [], fam = {};
+  const take = t => { if (picked.includes(t) || picked.length >= 5) return; picked.push(t); fam[FAMILY[t]] = (fam[FAMILY[t]] || 0) + 1; };
+  if (fixed) fixed.types.forEach(t => { if (liveOn(t, d)) take(t); });
+  pool.filter(t => DEBUT[t] === d).forEach(take);
+  const want = sp && sp.want ? sp.want.filter(t => liveOn(t, d)) : null;
+  const minGap = clamp(Math.floor(pool.length / 5) - 1, 1, 6), gapOf = t => d - (PLAN.last[t] || -99);
+  const jit = {}; for (const t of pool) jit[t] = rnd.next();
+  while (picked.length < 5) {
+    let c = pool.filter(t => !picked.includes(t));
+    if (!c.length) break;
+    if (want && want.length) { const w = c.filter(t => want.includes(t)); if (w.length) c = w; }
+    const rested = c.filter(t => gapOf(t) > minGap); if (rested.length) c = rested;
+    if (!(want && want.length)) {
+      const fresh = c.filter(t => !fam[FAMILY[t]]), ok = c.filter(t => (fam[FAMILY[t]] || 0) < 2);
+      if (Object.keys(fam).length < 4 && fresh.length) c = fresh; else if (ok.length) c = ok;
+    }
+    c.sort((a, b) => (gapOf(b) - gapOf(a)) || (jit[a] - jit[b]));
+    take(c[0]);
+  }
+  const types = rnd.shuffle(picked), forms = types.map(t => pickForm(t, d, special, fixed));
+  for (const t of types) { PLAN.last[t] = d; PLAN.count[t] = (PLAN.count[t] || 0) + 1; }
+  return { day: d, types, forms: forms.some(Boolean) ? forms : null, seeing: special ? 'clear' : seeingOn(d, types), special, premieres: types.filter(t => DEBUT[t] === d) };
+}
+function pickForm(t, d, special, fixed) {
+  if (fixed && fixed.forms && t in fixed.forms) return fixed.forms[t];
+  if (DEBUT[t] && !PLAN.count[t]) return null; // a premiere always shows the test in its first form
+  const list = FORMS[t] || [], own = list.find(f => f.only && f.only === special && (f.from || 0) <= d);
+  if (own) return own.id;
+  const rot = [null].concat(list.filter(f => !f.only && (f.from || 0) <= d).map(f => f.id));
+  if (rot.length < 2) return null;
+  return rot[((PLAN.count[t] || 0) + hash('form-' + t)) % rot.length];
+}
+/* A test in one of its forms: the form may change the kind of answer, its clock or its wording. */
+function defOf(type, form) {
+  const base = CH[type], fs = form && base.forms && base.forms[form];
+  return fs ? Object.assign(Object.create(base), fs.def || {}, { formId: form, formName: fs.name || form }) : base;
+}
+function makeInst(type, form, d, o) {
+  const base = CH[type], fs = form && base.forms && base.forms[form];
+  const opts = Object.assign({ form, day: game.day, seeing: game.seeing || 'clear', special: game.special || null }, o || {});
+  return (fs ? fs.make : base.make).call(base, d, opts);
+}
+const formLabel = (t, f) => f ? ((CH[t].forms || {})[f] || {}).name || f : 'Classic';
+
+/* ---------- the line about tomorrow ---------- */
+function teaser(day) {
+  const p = plan(day + 1), sp = p.special && SPECIAL[p.special];
+  if (sp && sp.teaser) return sp.teaser;
+  if (p.premieres.length) { const n = p.premieres.map(t => CH[t].name); return n.length > 1 ? `Tomorrow two new tests come out: ${n[0]} and ${n[1]}.` : `Tomorrow a new test comes out: ${n[0]}.`; }
+  if (p.seeing && p.seeing !== 'clear' && SEEING[p.seeing]) return `Tomorrow's seeing: ${SEEING[p.seeing].name}.`;
+  return '';
+}
+
+/* ---------- streaks with rest nights: one missed night in any seven days does not break a streak ---------- */
+const restNear = (st, r) => (st.rests || []).some(x => x > r - 7 && x < r);
+function nextStreak(st, day, rec) {
+  if (st.last === day - 1) return st.streak + 1;
+  if (st.last === day - 2 && st.streak > 0 && !restNear(st, day - 1)) { st.rests = (st.rests || []).filter(x => x > day - 60).concat(day - 1); rec.rest = true; return st.streak + 1; }
+  return 1;
+}
+function streakAlive(today) {
+  const st = save.stats;
+  if (st.last >= today - 1) return st.streak;
+  if (st.last === today - 2 && !restNear(st, today - 1)) return st.streak;
+  return 0;
+}
+
+/* ---------- the long-term log: one small line per finished Daily, kept after the full record is gone ---------- */
+const logLine = rec => ({ t: rec.rounds.reduce((a, r) => a + r.score, 0), s: rec.rounds.map(r => [r.type, r.score, r.form || 0]), l: rec.late ? 1 : 0 });
+function logDay(day, rec) {
+  save.log = save.log || {};
+  rec.rounds.forEach((r, i) => { if (rec.forms && rec.forms[i]) r.form = rec.forms[i]; });
+  save.log[day] = logLine(rec);
+}
+function upgrade3(s) {
+  if (!s.met) {
+    s.met = {};
+    for (const [d, r] of Object.entries(s.days || {})) for (const x of r.rounds || []) if (x && x.type && !s.met[x.type]) s.met[x.type] = +d;
+    if (s.warm) s.met.split = s.met.split || 1;
+  }
+  s.metF = s.metF || {};
+  if (!s.log) { s.log = {}; for (const [d, r] of Object.entries(s.days || {})) if (r.done && r.rounds) s.log[d] = logLine(r); }
+  s.stats.rests = s.stats.rests || [];
+  return s;
+}
+
+/* ---------- the example a player sees the first time they meet a test or a form ----------
+   It runs the test's own drawing on a separate puzzle, with an answer that slides into place. */
+function makeDemo(type, form) {
+  try {
+    const def = defOf(type, form), inst = makeInst(type, form, dice(`demo-${type}-${form || 'base'}`), { demo: true });
+    inst.def = def; inst.type = type; inst.form = form;
+    const kind = def.kind, truth = inst.truth();
+    let from = inst.input;
+    if (kind === 'point') from = { x: clamp(truth.x + (truth.x > .5 ? -.2 : .2), .06, .94), y: clamp(truth.y + (truth.y > .5 ? -.14 : .14), .06, .94) };
+    if (kind === 'colour') from = Object.assign({}, inst.input);
+    if ((kind === 'angle' || kind === 'level') && typeof from !== 'number') from = 0;
+    return { inst, def, kind, truth, from, t0: performance.now() };
+  } catch (e) { return null; }
+}
+function demoInput(D, f) {
+  const i = D.inst, T = D.truth;
+  if (D.kind === 'point') { const p = { x: lerp(D.from.x, T.x, f), y: lerp(D.from.y, T.y, f) }; i.input = i.constrain ? i.constrain(p) : p; }
+  else if (D.kind === 'angle' || D.kind === 'level') { i.input = lerp(D.from, T, f); i.touched = true; }
+  else if (D.kind === 'number') i.input = Math.max(i.nmin || 1, Math.round(lerp(i.nmin || 1, T, f)));
+  else if (D.kind === 'colour') i.input = { h: lerp(D.from.h, T.h, f), s: lerp(D.from.s, T.s, f), l: lerp(D.from.l, T.l, f) };
+  else i.input = T;
+}
+function drawDemo(now) {
+  const D = game.demo, i = D.inst, def = D.def, stimMs = i.stim || def.stim || 0, sShow = Math.min(stimMs / 1000, 2.4), play = 2.2, cyc = sShow + play + 2.4;
+  const t = reduced ? cyc - .2 : ((now - D.t0) / 1000) % cyc, room = clamp(1 - (panelH + 26) / S, .5, .94);
+  g.save(); g.translate(S * (1 - room) / 2, S * .05); g.scale(room, room);
+  try {
+    if (t < sShow) { if (D.kind === 'point') i.input = null; i.draw('stim', 0, t * (stimMs / 1000) / sShow); }
+    else if (t < sShow + play) {
+      const u = t - sShow, timed = D.kind === 'timing' || D.kind === 'hold';
+      if (timed) { i.input = null; i.holding = D.kind === 'hold' && u > .5 && u < play - .2; i.draw('play', 0, D.kind === 'timing' ? u * D.truth / play : u); }
+      else { demoInput(D, ease(clamp((u - .45) / 1.2, 0, 1))); i.draw('play', 0, u); }
+    } else {
+      const k = ease(clamp((t - sShow - play) / .8, 0, 1)); demoInput(D, 1); i.holding = false;
+      i.draw('reveal', k, 0); if (i.zone) drawZone(i.zone(), i.tol || def.tol, k);
+    }
+  } catch (e) { game.demo = null; }
+  g.restore();
+  label('Example', { x: .5, y: .04 }, C.muted, .036, FB, 600, false);
+}
+
+/* ---------- the Pin-sharp moment: a flare for 95 and up, a stamp for a perfect 100 ---------- */
+function drawPin(now) {
+  const P = game.pin, t = (now - P.at) / 1000;
+  let at = { x: .5, y: .5 };
+  try { const tr = game.inst.truth(); if (tr && typeof tr === 'object' && typeof tr.x === 'number') at = tr; } catch (e) {}
+  if (!reduced && t < 1.5) {
+    const f = clamp(t / 1.2, 0, 1), r = (.05 + .3 * ease(f)) * S, a = 1 - f, x = at.x * S, y = at.y * S;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const gr = g.createRadialGradient(x, y, 0, x, y, r * 1.2); gr.addColorStop(0, `rgba(${GOLD},${.32 * a})`); gr.addColorStop(1, `rgba(${GOLD},0)`); g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    g.strokeStyle = `rgba(${GOLD},${.85 * a})`; g.lineWidth = Math.max(1, LW * (1.5 - f)); g.lineCap = 'round';
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+    g.beginPath(); for (let j = 0; j < 12; j++) { const an = j / 12 * TAU + .26, r0 = r * (.5 + .1 * f), r1 = r * (j % 2 ? .78 : .92); g.moveTo(x + Math.cos(an) * r0, y + Math.sin(an) * r0); g.lineTo(x + Math.cos(an) * r1, y + Math.sin(an) * r1); } g.stroke();
+    g.restore();
+  }
+  if (P.perfect) {
+    const f = reduced ? 1 : clamp((t - .3) / .4, 0, 1); if (f <= 0) return;
+    const sc = 1.5 - .5 * ease(f), x = S * .83, y = S * .15, R = S * .095;
+    g.save(); g.globalAlpha = Math.min(1, f * 1.5); g.translate(x, y); g.rotate(-.21); g.scale(sc, sc);
+    g.strokeStyle = `rgb(${GOLD})`; g.lineWidth = Math.max(1.4, S * .0055);
+    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); g.beginPath(); g.arc(0, 0, R * .83, 0, TAU); g.stroke();
+    g.fillStyle = `rgb(${GOLD})`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `500 ${R * .74}px ${FD}`; g.fillText('100', 0, -R * .08); g.font = `italic 500 ${R * .26}px ${FD}`; g.fillText('perfect', 0, R * .46);
+    g.restore();
+  }
+}
+/* ---------- step 2: forms of the new tests, New Year's Eve and New Year's Day ---------- */
+const addForms = (t, list) => { FORMS[t] = (FORMS[t] || []).concat(list); };
+addForms('mirror', [{ id: 'hidden', from: 22 }]); addForms('arrows', [{ id: 'swap', from: 22 }]); addForms('halo', [{ id: 'swap', from: 26 }]);
+addForms('slice', [{ id: 'ring', from: 23 }]); addForms('orbit', [{ id: 'tilted', from: 23 }]); addForms('bounce', [{ id: 'early', from: 24 }]); addForms('echo', [{ id: 'size', from: 24 }]);
+addForms('blink', [{ id: 'fireworks', only: 'newyear' }]); addForms('clock', [{ id: 'countdown', only: 'newyear' }]); addForms('landing', [{ id: 'cork', only: 'newyear2' }]);
+FIXED[25] = { types: ['clock', 'blink'], forms: { clock: 'countdown', blink: 'fireworks' }, special: 'newyear' };
+FIXED[26] = { types: ['landing', 'halo'], forms: { landing: 'cork', halo: null }, special: 'newyear2' };
+SPECIAL.newyear = { name: 'New Year\u2019s Eve', teaser: 'Tomorrow is New Year\u2019s Eve, with fireworks in the Daily.', sky: 'fireworks', emoji: ' \uD83C\uDF86' };
+SPECIAL.newyear2 = { name: 'New Year\u2019s Day', teaser: 'Tomorrow is the first Daily of 2027.', sky: 'fireworks', emoji: ' \uD83C\uDF86' };
+
+/* Extras drawn into the sky behind the line of sight, for the Daily the scene belongs to. */
+function skyExtras(c, W, H, now, o) {
+  if (!o.day || reduced) return;
+  const pl = plan(o.day), sp = pl.special && SPECIAL[pl.special];
+  if (sp && sp.sky === 'fireworks') {
+    const period = 1100, k0 = Math.floor(now / period), m = Math.min(W, H * 1.2);
+    for (let j = k0 - 2; j <= k0; j++) { const dd = dice('fw-' + j); burst(c, dd.f(.12, .88) * W, dd.f(.06, .3) * H, dd.f(.07, .12) * m, (now - j * period) / 1000, 1.9, SPARK[dd.pick(['gold', 'ivory', 'coral', 'gold'])], 18); }
+  }
+}
 const KEY = 'eyeball.v1';
 let save;
 const blank = () => ({ v: 1, days: {}, stats: { played: 0, sum: 0, best: 0, streak: 0, max: 0, last: 0 }, practice: {}, warm: false });
 /* Older saves get the newer fields. Anyone who has already played skips the warm-up. */
-function upgrade(s) { s.settings = Object.assign({ sound: true, noColour: false, compare: false }, s.settings); if (s.warm === undefined) s.warm = !!(s.stats.played || s.free || Object.keys(s.days).length || Object.keys(s.practice || {}).length); return s; }
+function upgrade(s) { s.settings = Object.assign({ sound: true, noColour: false, compare: false }, s.settings); if (s.warm === undefined) s.warm = !!(s.stats.played || s.free || Object.keys(s.days).length || Object.keys(s.practice || {}).length); return upgrade3(s); }
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1 && s.days && s.stats) return upgrade(s); } catch (e) {} return upgrade(blank()); }
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
 const totalOf = rec => rec.rounds.reduce((a, r) => a + r.score, 0);
-const streakNow = () => save.stats.last >= todayNo() - 1 ? save.stats.streak : 0;
+const streakNow = () => streakAlive(todayNo());
 
 const hero = surface('heroCanvas'), resS = surface('resCanvas');
 
@@ -1197,7 +1804,7 @@ function forfeit(detail) {
 }
 let current = 'home', viewDay = 0, viewRec = null, guardUntil = 0, swallowKey = false, skipClick = false, drag = null, lastSecs = -1, panelH = 0, readKey = -1, resAnim = null;
 const journey = { from: 0, to: 0, t0: 0 };
-/* Three modes: 'daily' is an exam (today's, or one from the archive), 'practice' repeats one test, 'warm' is the first-run warm-up. */
+/* Three modes: 'daily' is a Daily (today's, or one from the archive), 'practice' repeats one test, 'warm' is the first-run warm-up. */
 const isExam = () => game.mode === 'daily';
 const curRec = () => save.days[game.day];
 const el = { play: $('play'), strip: $('strip'), prompt: $('prompt'), duo: $('duo'), duoBar: $('duo').firstElementChild, brief: $('brief'), ctlNumber: $('ctlNumber'), ctlColour: $('ctlColour'), zone: $('zone'), verdict: $('verdict'), vScore: $('vScore'), hint: $('hint'), primary: $('primary'), numRange: $('numRange'), cH: $('cH'), cS: $('cS'), cL: $('cL') };
@@ -1224,34 +1831,45 @@ const sfx = {
 
 function show(name) {
   current = name;
-  for (const id of ['home', 'play', 'result', 'archive']) $(id).hidden = id !== name;
-  if (name !== 'play') { game.phase = 'idle'; game.inst = null; game.holdT = 0; setMood(''); }
+  for (const sc of document.querySelectorAll('main > .screen')) sc.hidden = sc.id !== name;
+  if (name !== 'play') { game.phase = 'idle'; game.inst = null; game.holdT = 0; game.demo = null; game.pin = null; setMood(''); }
   if (name === 'home') renderHome();
   if (name === 'result') renderResult();
   if (name === 'archive') renderArchive();
-  const modeNote = { daily: `Exam No. ${game.day}`, warm: 'Warm-up', practice: 'Practice' };
+  if (RENDER[name]) RENDER[name]();
+  const modeNote = { daily: `Daily No. ${game.day}`, warm: 'Warm-up', practice: 'Lab' };
   $('barNote').textContent = name === 'play' ? modeNote[game.mode] : name === 'home' || name === 'result' ? (streakNow() > 1 ? `${streakNow()}-day streak` : '') : '';
   window.scrollTo(0, 0);
 }
 
-/* The colour-vision setting swaps the Colour test for another one, the same one for a given exam. */
-function withPrefs(types, seed) {
+/* The colour-vision setting swaps the Colour test for another one, the same one for a given Daily. */
+function withPrefs(types, seed, day) {
   if (!save.settings.noColour || !types.includes('colour')) return types;
-  const sub = dice('swap-' + seed).shuffle(EVENT).find(t => t !== 'colour' && !types.includes(t));
+  const live = f => Object.keys(CH).filter(t => liveOn(t, day) && (!f || FAMILY[t] === f));
+  const from = day >= V3 ? dice('swap-' + seed).shuffle(live('mem')).concat(dice('swap2-' + seed).shuffle(live())) : dice('swap-' + seed).shuffle(EVENT);
+  const sub = from.find(t => t !== 'colour' && !types.includes(t));
   return types.map(t => t === 'colour' ? sub : t);
 }
 function startDaily(d) {
   const today = todayNo(), day = typeof d === 'number' ? d : today; let rec = save.days[day];
   if (rec && rec.done) { viewDay = day; viewRec = rec; show('result'); return; }
   if (!save.warm) { startWarm(() => startDaily(day)); return; }
-  if (!rec) { rec = save.days[day] = { rounds: [], seen: {}, done: false, late: day < today, types: withPrefs(lineup(day), 'day-' + day) }; persist(); }
-  game.mode = 'daily'; game.day = day; game.types = rec.types || lineup(day); game.idx = rec.rounds.length;
+  if (!rec) {
+    const pl = plan(day), types = withPrefs(pl.types, 'day-' + day, day);
+    rec = save.days[day] = { rounds: [], seen: {}, done: false, late: day < today, types };
+    if (pl.forms) rec.forms = types.map((t, i) => t === pl.types[i] ? pl.forms[i] : null);
+    if (pl.seeing && pl.seeing !== 'clear') rec.seeing = pl.seeing;
+    if (pl.special) rec.special = pl.special;
+    persist();
+  }
+  game.mode = 'daily'; game.day = day; game.types = rec.types || lineup(day); game.forms = rec.forms || null; game.form = null;
+  game.seeing = rec.seeing || 'clear'; game.special = rec.special || null; game.idx = rec.rounds.length;
   show('play'); openRound(false);
 }
 /* Not reachable from the page. The automated tests use it to run one kind of test on its own. */
-function startPractice(type) { game.mode = 'practice'; game.types = [type]; game.idx = 0; show('play'); openRound(false); }
+function startPractice(type, form) { game.mode = 'practice'; game.types = [type]; game.forms = null; game.form = form || null; game.seeing = game.labSeeing || 'clear'; game.special = null; game.day = todayNo(); game.idx = 0; show('play'); openRound(false); }
 /* One unscored round for first-time players, then on to whatever they asked for. */
-function startWarm(after) { game.mode = 'warm'; game.after = after; game.types = ['split']; game.idx = 0; show('play'); openRound(false); }
+function startWarm(after) { game.mode = 'warm'; game.after = after; game.forms = null; game.form = null; game.seeing = 'clear'; game.special = null; game.types = ['split']; game.idx = 0; show('play'); openRound(false); }
 
 function renderStrip() {
   el.strip.hidden = !isExam(); if (!isExam()) return;
@@ -1265,9 +1883,10 @@ function renderStrip() {
 
 /* travel = true right after a test: the briefing then shows the line of sight growing by the points just won. */
 function openRound(travel) {
-  const type = game.types[game.idx], def = CH[type], daily = game.mode === 'daily', exam = isExam(), warm = game.mode === 'warm';
+  const type = game.types[game.idx], daily = game.mode === 'daily', exam = isExam(), warm = game.mode === 'warm';
+  const form = daily ? (game.forms && game.forms[game.idx]) || null : game.form || null, def = defOf(type, form);
   const seed = daily ? `eyeball-${game.day}-${game.idx}-${type}` : `practice-${Date.now()}-${Math.random()}`;
-  const inst = def.make(dice(seed), warm ? { warm: true } : null); inst.def = def; inst.type = type;
+  const inst = makeInst(type, form, dice(seed), warm ? { warm: true } : null); inst.def = def; inst.type = type; inst.form = form;
   if (warm) { inst.noClock = true; inst.coach = 'Tap the line where you think its middle is.'; }
   game.inst = inst; game.res = null; drag = null; game.holdT = 0; game.grace = 0;
   const live = exam && curRec().live && curRec().live.i === game.idx ? curRec().live : null;
@@ -1278,9 +1897,14 @@ function openRound(travel) {
   el.play.classList.toggle('wide-dock', def.kind === 'colour');
   el.prompt.textContent = inst.prompt;
   el.brief.classList.toggle('plain', !exam);
+  const met = save.met || {}, fresh = !warm && !inst.resumed && !inst.seen, newTest = fresh && !met[type], newForm = fresh && !!form && !newTest && !(save.metF || {})[type + ':' + form];
   $('briefName').textContent = warm ? 'Warm-up' : def.name;
+  const premiere = newTest && exam && DEBUT[type] && game.day - DEBUT[type] < 14;
+  if (premiere) $('briefName').insertAdjacentHTML('beforeend', ' <span class="new-tag">New</span>');
+  game.demo = !warm && fresh && (game.mode === 'practice' || (exam && (newTest || newForm))) ? makeDemo(type, form) : null;
+  game.pin = null;
   /* The question at the top says what to do. Below it only what is unusual about this round. */
-  const note = [game.skipped ? 'The test before this one was left unfinished and scores 0.' : '', warm ? 'This round does not count. It only shows you how a test works.' : inst.resumed ? 'You already started this test and its clock kept running, so answer right away.' : seen ? 'You have already seen it, so you go straight to your answer.' : ''].filter(Boolean).join(' ');
+  const note = [game.skipped ? 'The test before this one was left unfinished and scores 0.' : '', warm ? 'This round does not count. It only shows you how a test works.' : inst.resumed ? 'You already started this test and its clock kept running, so answer right away.' : seen ? 'You have already seen it, so you go straight to your answer.' : '', game.demo && exam ? (newForm ? `${def.name} comes in a new form today: ${def.formName}. The example shows how it works.` : premiere ? 'A brand-new test. The example shows how it works.' : 'Your first time with this test. The example shows how it works.') : ''].filter(Boolean).join(' ');
   game.skipped = false; game.briefText = !!note;
   const hb = $('howBox'); $('briefNote').textContent = note; $('briefNote').hidden = !note;
   $('howSteps').innerHTML = warm ? WARM_HOW.map(t => `<li>${t}</li>`).join('') : ''; $('howSteps').hidden = !warm; hb.classList.toggle('solo', !warm);
@@ -1323,11 +1947,12 @@ function setPhase(ph) {
     else el.primary.textContent = 'Lock in';
     el.primary.disabled = !tap && !isTouched();
   }
-  if (ph === 'reveal') { el.primary.disabled = false; el.primary.textContent = game.mode === 'warm' ? 'Start the exam' : game.mode === 'practice' ? 'Another one' : game.idx < 4 ? 'Next test' : 'See how far you saw'; }
+  if (ph === 'reveal') { el.primary.disabled = false; el.primary.textContent = game.mode === 'warm' ? 'Start the Daily' : game.mode === 'practice' ? 'Another one' : game.idx < 4 ? 'Next test' : 'See how far you saw'; }
   el.duo.hidden = !((ph === 'stim' && !inst.noStimBar) || (play && def.clock && !inst.noClock));
   el.duoBar.style.transform = 'scaleX(1)'; el.duo.classList.remove('low');
   wrap.classList.toggle('live', play && (spatial || tap));
-  wrap.classList.toggle('scene', ph === 'brief' && isExam());
+  wrap.classList.toggle('scene', ph === 'brief' && isExam() && !game.demo);
+  wrap.classList.toggle('demo', ph === 'brief' && !!game.demo);
   guardUntil = performance.now() + (ph === 'brief' ? 450 : 350);
 }
 
@@ -1359,7 +1984,7 @@ function enterPlay(now) {
   game.t0 = now; game.holdT = 0; game.grace = graceful ? now + GRACE : 0; game.deadline = def.clock && !inst.noClock && !graceful ? now + def.clock * 1000 : 0;
   if (inst.resumed) game.deadline = now + Math.max(1, timeLeft(def, inst, curRec().live));
   markLive(); if (game.deadline) markClock();
-  if (def.kind === 'number') el.numRange.value = 80;
+  if (def.kind === 'number') { el.numRange.min = inst.nmin || 1; el.numRange.max = inst.nmax || 160; el.numRange.value = inst.nstart || 80; el.numRange.setAttribute('aria-label', inst.nlabel || 'How many dots'); }
   if (def.kind === 'colour') { el.cH.value = inst.input.h; el.cS.value = inst.input.s; el.cL.value = inst.input.l; syncColour(); }
   setPhase('play');
   if (def.kind === 'number') el.numRange.focus({ preventScroll: true });
@@ -1374,24 +1999,27 @@ function lock(timeout) {
   let score = 0, detail;
   if (late) {
     inst.input = inst.limit;
-    detail = inst.type === 'clock' ? 'You never stopped the clock.' : 'You never tapped. The ball rolled on past the line.';
+    detail = inst.lateText || (inst.type === 'clock' ? 'You never stopped the clock.' : 'You never tapped. The ball rolled on past the line.');
   } else if (answered) {
     const j = inst.judge();
     score = points(j.err, inst.tol || def.tol);
     detail = (timeout ? 'Out of time, so your last position counted. ' : '') + j.detail;
   } else detail = 'No answer before the clock ran out.';
   game.res = { score, detail, answered }; game.revealAt = performance.now(); drag = null; game.holdT = 0; game.grace = 0;
+  game.pin = answered && score >= 95 ? { at: performance.now(), perfect: score === 100 } : null;
   if (isExam()) {
     const rec = curRec();
+    save.met = save.met || {}; save.metF = save.metF || {};
+    if (!save.met[inst.type]) save.met[inst.type] = game.day; if (inst.form) save.metF[inst.type + ':' + inst.form] = game.day;
     rec.rounds[game.idx] = { type: inst.type, score, detail }; delete rec.live;
     if (game.idx === 4 && !rec.done) finishDaily(rec);
     persist(); renderStrip();
   }
   setPhase('reveal');
-  $('vTier').textContent = tier(score); $('vDetail').textContent = detail; el.vScore.textContent = reduced ? score : 0;
+  $('vTier').textContent = score === 100 ? 'Perfect' : tier(score); $('vDetail').textContent = detail; el.vScore.textContent = reduced ? score : 0;
   if (game.mode === 'warm') $('vGain').textContent = 'Gold marks the truth. Coral is your miss.';
   $('live').textContent = `${score} points. ${tier(score)}. ${detail}`;
-  sfx.lock(); sfx.reveal(score);
+  sfx.lock(); if (game.pin) sfx.pin(game.pin.perfect); else sfx.reveal(score);
   setMood(moodOf(score));
   el.primary.focus({ preventScroll: true });
 }
@@ -1401,12 +2029,13 @@ function finishDaily(rec) {
   if (!rec.late) {
     const st = save.stats, total = totalOf(rec);
     st.played++; st.sum += total; st.best = Math.max(st.best, total);
-    st.streak = st.last === game.day - 1 ? st.streak + 1 : 1; st.max = Math.max(st.max, st.streak); st.last = game.day;
+    st.streak = nextStreak(st, game.day, rec); st.max = Math.max(st.max, st.streak); st.last = game.day;
   }
+  logDay(game.day, rec);
   for (const k of Object.keys(save.days)) if (+k < today - 45) delete save.days[k];
 }
 function next() {
-  if (game.mode === 'warm') { save.warm = true; persist(); const go = game.after; game.after = null; go(); return; }
+  if (game.mode === 'warm') { save.warm = true; save.met = save.met || {}; save.met.split = save.met.split || 1; persist(); const go = game.after; game.after = null; go(); return; }
   if (game.mode === 'practice') { openRound(false); return; }
   if (game.idx < 4) { game.idx++; openRound(true); } else { viewDay = game.day; viewRec = curRec(); show('result'); sfx.result(); }
 }
@@ -1425,7 +2054,7 @@ const touched = () => { if (game.phase !== 'play') return; startClock(performanc
 function setPoint(p) { const i = game.inst; i.input = i.constrain ? i.constrain(p) : { x: clamp(p.x, .02, .98), y: clamp(p.y, .02, .98) }; touched(); }
 function setAngle(o) { const i = game.inst; i.input = i.line ? ((o % 180) + 180) % 180 : clamp(o, 0, 180); i.touched = true; touched(); }
 function setLevel(h) { const i = game.inst; i.input = clamp(h, 0, 1); i.touched = true; touched(); }
-function setNumber(n) { const i = game.inst; i.input = clamp(Math.round(n), 1, 160); el.numRange.value = i.input; touched(); }
+function setNumber(n) { const i = game.inst; i.input = clamp(Math.round(n), i.nmin || 1, i.nmax || 160); el.numRange.value = i.input; touched(); }
 const norm = e => { const r = stage.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
 const wrapPi = a => { while (a > Math.PI) a -= TAU; while (a <= -Math.PI) a += TAU; return a; };
 const angAt = p => Math.atan2(p.y - game.inst.V.y, p.x - game.inst.V.x);
@@ -1451,7 +2080,7 @@ stage.addEventListener('pointermove', e => {
   drag.moved = true;
   if (kind === 'point') setPoint({ x: drag.start.x + dx, y: drag.start.y + dy });
   else if (kind === 'angle') { const a = angAt(p); drag.acc += wrapPi(a - drag.a); drag.a = a; setAngle(drag.start + inst.dir * drag.acc / DEG); }
-  else setLevel(drag.start - dy / inst.H);
+  else setLevel(drag.start + (inst.horiz ? (drag.p0.x < (inst.cx || .5) ? -dx : dx) : -dy) / inst.H);
 });
 function endDrag(e) {
   if (game.holdT) { holdEnd(); return; }
@@ -1504,7 +2133,7 @@ document.addEventListener('keydown', e => {
   const m = e.shiftKey ? 5 : 1, inst = game.inst;
   if (kind === 'point') { const p = inst.input || { x: .5, y: .5 }; setPoint({ x: p.x + dx * .0025 * m, y: p.y + dy * .0025 * m }); }
   else if (kind === 'angle') setAngle(inst.input + (dx - dy) * .25 * m);
-  else if (kind === 'level') setLevel(inst.input - dy * .004 * m);
+  else if (kind === 'level') setLevel(inst.input + (inst.horiz ? dx : -dy) * .004 * m);
   else if (kind === 'number') setNumber((inst.input == null ? +el.numRange.value : inst.input) + (dx - dy) * m);
 });
 document.addEventListener('keyup', e => {
@@ -1536,9 +2165,10 @@ function frame(now) {
     }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, S, S);
     if (game.phase === 'brief') {
-      if (isExam()) {
+      if (game.demo) drawDemo(now);
+      else if (isExam()) {
         const t = clamp((now - journey.t0) / 1600, 0, 1), e = reduced ? 1 : t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, p = lerp(journey.from, journey.to, e);
-        drawScene(g, S, S, p, now, { eyeTop: eyeTopOf('briefEye'), aim: .52, fade: .34 });
+        drawScene(g, S, S, p, now, { eyeTop: eyeTopOf('briefEye'), aim: .52, fade: .34, day: game.day });
         const key = Math.round(p * 8);
         if (key !== readKey) { readKey = key; const s = sightParts(p); $('readV').textContent = s.v; $('readN').textContent = `${s.u}, ${s.exact && !s.i ? STOPS[0].name : whereText(s)}`; }
       }
@@ -1548,12 +2178,13 @@ function frame(now) {
       const k = game.phase === 'reveal' ? (reduced ? 1 : ease(clamp((now - game.revealAt) / 750, 0, 1))) : 0;
       inst.draw(game.phase, k, Math.max(0, (now - game.t0) / 1000));
       if (game.phase === 'reveal' && game.res) { if (inst.zone && game.res.answered) drawZone(inst.zone(), inst.tol || def.tol, k); el.vScore.textContent = Math.round(game.res.score * k); }
+      if (game.phase === 'reveal' && game.pin) drawPin(now);
     }
   } else if (current === 'home' && hero.w) {
-    drawScene(hero.c, hero.w, hero.h, reduced ? 262 : 262 + 60 * Math.sin(now / 5600), now, { eyeTop: eyeTopOf('heroEye'), aim: .4, fade: .02, bare: true });
+    drawScene(hero.c, hero.w, hero.h, reduced ? 262 : 262 + 60 * Math.sin(now / 5600), now, { eyeTop: eyeTopOf('heroEye'), aim: .4, fade: .02, bare: true, day: todayNo() });
   } else if (current === 'result' && resS.w && resAnim) {
     const t = resAnim.dur ? clamp((now - resAnim.t0) / resAnim.dur, 0, 1) : 1, p = resAnim.to * ease(t);
-    drawScene(resS.c, resS.w, resS.h, p, now, { eyeTop: eyeTopOf('resEye'), aim: .46, fade: .03 });
+    drawScene(resS.c, resS.w, resS.h, p, now, { eyeTop: eyeTopOf('resEye'), aim: .46, fade: .03, day: viewDay });
     const key = t >= 1 ? -2 : Math.round(p * 8);
     if (key !== resAnim.key) { resAnim.key = key; setDist(sightParts(t >= 1 ? resAnim.to : p)); if (t >= 1) $('resHead').classList.remove('rolling'); }
   }
@@ -1563,21 +2194,22 @@ function frame(now) {
 /* ---------- screens ---------- */
 function statsHTML() {
   const st = save.stats;
-  return [['Exams', st.played], ['Streak', streakNow()], ['Best', st.best], ['Average', st.played ? Math.round(st.sum / st.played) : 0]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  return [['Played', st.played], ['Streak', streakNow()], ['Best', st.best], ['Average', st.played ? Math.round(st.sum / st.played) : 0]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 }
 function renderHome() {
   const day = todayNo(), rec = save.days[day], btn = $('startBtn'), note = $('homeToday');
-  if (rec && rec.done) { const s = sightParts(totalOf(rec)); btn.textContent = 'See how far you saw'; note.hidden = false; note.textContent = `Exam No. ${day} is done. You saw ${s.v} ${s.u}, ${whereText(s)}.`; }
-  else if (rec && rec.rounds.length) { const s = sightParts(totalOf(rec)); btn.textContent = `Continue exam No. ${day}`; note.hidden = false; note.textContent = `You are on test ${rec.rounds.length + 1} of 5 and can see ${s.v} ${s.u} so far.`; }
-  else { btn.textContent = `Begin exam No. ${day}`; note.hidden = true; }
-  $('homeNext').hidden = !(rec && rec.done); $('archiveBtn').hidden = day < 2;
+  if (rec && rec.done) { const s = sightParts(totalOf(rec)); btn.textContent = 'See how far you saw'; note.hidden = false; note.textContent = `Daily No. ${day} is done. You saw ${s.v} ${s.u}, ${whereText(s)}.`; }
+  else if (rec && rec.rounds.length) { const s = sightParts(totalOf(rec)); btn.textContent = `Continue Daily No. ${day}`; note.hidden = false; note.textContent = `You are on test ${rec.rounds.length + 1} of 5 and can see ${s.v} ${s.u} so far.`; }
+  else { btn.textContent = `Begin Daily No. ${day}`; note.hidden = true; }
+  $('homeNext').hidden = !(rec && rec.done); $('archiveBtn').hidden = day < 2; $('labBtn').hidden = !LAB;
+  const tz = rec && rec.done ? teaser(day) : ''; $('homeTeaser').textContent = tz; $('homeTeaser').hidden = !tz;
   tickClock();
 }
 function setDist(s) { $('resV').textContent = s.v; $('resU').textContent = `${s.u}, ${s.exact && !s.i ? STOPS[0].name : whereText(s)}`; $('resDist').classList.toggle('long', s.v.length > 7); }
 function renderResult() {
   const rec = viewRec; if (!rec) { show('home'); return; }
   const total = totalOf(rec), s = sightParts(total), nx = STOPS[s.i + 1];
-  $('resTitle').textContent = rec.late ? `Exam No. ${viewDay}, from the archive. You saw` : `Exam No. ${viewDay}. Today you saw`;
+  $('resTitle').textContent = rec.late ? `Daily No. ${viewDay}, from the archive. You saw` : `Daily No. ${viewDay}. Today you saw`;
   $('resDist').setAttribute('aria-label', `${s.v} ${s.u}, ${whereText(s)}`);
   $('resSay').textContent = STOPS[s.i].fact;
   $('resLine').textContent = `${total} of 500 points.` + (nx ? ` Next stop: ${nx.name}, from ${nx.at} points.` : ' There is nothing farther to see.');
@@ -1586,6 +2218,7 @@ function renderResult() {
   $('recap').innerHTML = rec.rounds.map(r => `<li><b>${CH[r.type].name}</b><span class="pts">${r.score}</span></li>`).join('');
   $('ladder').innerHTML = STOPS.map((st, j) => `<li class="${j <= s.i ? 'got' : j === s.i + 1 ? 'nxt' : ''}"><b>${cap(st.name)}</b><span>${st.v} ${st.u}</span><i>${st.at}</i></li>`).join('');
   $('resStats').innerHTML = statsHTML();
+  const tz = viewDay === todayNo() ? teaser(viewDay) : ''; $('resTeaser').textContent = tz; $('resTeaser').hidden = !tz; $('resRest').hidden = !rec.rest;
   $('copyBtn').textContent = SHARE_LABEL; $('copyBox').hidden = true;
   tickClock(); cmpRender();
 }
@@ -1597,7 +2230,7 @@ function renderArchive() {
     if (rec && rec.done) { const s = sightParts(totalOf(rec)); state = `${s.v} ${s.u}`; } else if (rec && rec.rounds.length) state = 'Continue';
     rows.push(`<li><button type="button" class="arch-row${rec && rec.done ? ' done' : ''}" data-day="${d}"><b>No. ${d}</b><span>${date}</span><i>${state}</i></button></li>`);
   }
-  $('archList').innerHTML = rows.join('') || '<li class="arch-empty">Nothing here yet. Each exam moves to the archive the day after.</li>';
+  $('archList').innerHTML = rows.join('') || '<li class="arch-empty">Nothing here yet. Each Daily moves to the archive the day after.</li>';
 }
 const SND_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
 const SND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
@@ -1674,7 +2307,7 @@ const SHEET = (() => { try { return window.top === window.self && typeof navigat
 const SHARE_LABEL = SHEET ? 'Share result' : 'Copy result';
 function shareText() {
   const rec = viewRec, total = totalOf(rec), s = sightParts(total);
-  let t = `Eyeball No. ${viewDay}\n👁 I saw ${s.v} ${s.u}, ${whereText(s)}\n${total}/500 ` + rec.rounds.map(r => r.score >= 85 ? '🟩' : r.score >= 65 ? '🟨' : r.score >= 40 ? '🟧' : '🟥').join('');
+  let t = `Eyeball No. ${viewDay}${((rec.special && SPECIAL[rec.special]) || {}).emoji || ''}\n👁 I saw ${s.v} ${s.u}, ${whereText(s)}\n${total}/500 ` + rec.rounds.map(r => r.score >= 85 ? '🟩' : r.score >= 65 ? '🟨' : r.score >= 40 ? '🟧' : '🟥').join('');
   try { if (window.top === window.self && /^https?:$/.test(location.protocol)) t += `\n${location.origin}${location.pathname}`; } catch (e) {}
   return t;
 }
@@ -1734,6 +2367,27 @@ function starTile(seed, size, n) {
 try { const bd = $('backdrop'); bd.style.setProperty('--stars-a', starTile('eyeball-sky-a', 520, 150)); bd.style.setProperty('--stars-b', starTile('eyeball-sky-b', 370, 54)); } catch (e) {}
 if (document.fonts && document.fonts.load) { document.fonts.load('italic 500 16px Fraunces'); document.fonts.load('500 16px "Hanken Grotesk"'); }
 
+/* ---------- step 1: the Pin-sharp chime, and the Lab (only inside Claude, where only the owner sees the page) ---------- */
+sfx.pin = perfect => { [784, 988, 1319, 1568].forEach((f, j) => tone(f, .3 + j * .07, .34, .04)); if (perfect) tone(2093, .66, .7, .03); buzz([10, 50, 10]); };
+const dateOf = d => new Date(EPOCH + (d - 1) * 864e5).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+function renderLab() {
+  const today = todayNo();
+  $('labDays').innerHTML = Array.from({ length: 21 }, (_, j) => today + j).map(d => {
+    const p = plan(d), sp = p.special && SPECIAL[p.special];
+    const tags = [sp ? sp.name : '', p.seeing && p.seeing !== 'clear' ? 'Seeing: ' + SEEING[p.seeing].name : ''].filter(Boolean).join(', ');
+    const tests = p.types.map((t, i) => `<span class="${p.premieres.includes(t) ? 'prem' : ''}">${CH[t].name}${p.forms && p.forms[i] ? ` <small>${formLabel(t, p.forms[i])}</small>` : ''}</span>`).join('');
+    return `<li><p><b>No. ${d}</b> ${dateOf(d)}${d === today ? ', today' : ''}${tags ? ` <i>${tags}</i>` : ''}</p><p class="lab-set">${tests}</p></li>`;
+  }).join('');
+  $('labTests').innerHTML = FAMS.map(f => `<div class="lab-fam"><h4>${FAM_NAME[f]}</h4>` + Object.keys(CH).filter(t => FAMILY[t] === f).map(t => {
+    const soon = DEBUT[t] && DEBUT[t] > today ? `<em>premieres No. ${DEBUT[t]}</em>` : '';
+    const chips = [null].concat(Object.keys(CH[t].forms || {})).map(fm => `<button type="button" class="chip" data-t="${t}" data-f="${fm || ''}">${formLabel(t, fm)}</button>`).join('');
+    return `<div class="lab-row"><p><b>${CH[t].name}</b>${soon}</p><div class="lab-chips">${chips}</div></div>`;
+  }).join('') + '</div>').join('');
+}
+RENDER.lab = renderLab;
+$('labBtn').addEventListener('click', () => show('lab'));
+$('labBack').addEventListener('click', () => show('home'));
+$('labTests').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) startPractice(b.dataset.t, b.dataset.f || null); });
 /* ---------- boot ---------- */
 new ResizeObserver(fit).observe(wrap);
 new ResizeObserver(() => { panelH = $('briefPanel').offsetHeight; el.brief.style.setProperty('--panel', panelH + 'px'); }).observe($('briefPanel'));
@@ -1748,7 +2402,7 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ save }));
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
 
-if (navigator.webdriver) window.__eb = { game, CH, ORDER, STOPS, lineup, points, dice, todayNo, sightParts, whereText, getSave: () => save, startPractice, startDaily, setLevel, errFor, cmp };
+if (navigator.webdriver) window.__eb = { game, CH, ORDER, STOPS, lineup, points, dice, todayNo, sightParts, whereText, getSave: () => save, startPractice, startDaily, setLevel, errFor, cmp, plan, FAMILY, DEBUT, FORMS, FIXED, SPECIAL, SEEING, V3, defOf, makeInst, teaser, streakAlive, liveOn, makeDemo, openRound };
 })();
 </script>
 </body>
