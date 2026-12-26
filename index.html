@@ -1359,6 +1359,493 @@ CH.landing.forms = Object.assign(CH.landing.forms || {}, {
     };
   } }
 });
+/* ---------- step 3: new forms for the sixteen original tests, and line-art themes ---------- */
+const baseInst = (type, d, o) => CH[type].make.call(CH[type], d, o || {});
+const addFormDefs = (type, obj) => { CH[type].forms = Object.assign(CH[type].forms || {}, obj); };
+const lenPath = pts => {
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
+  const L = cum[cum.length - 1];
+  const at = t => { t = clamp(t, 0, 1); const s = t * L; let i = 1; while (i < cum.length - 1 && cum[i] < s) i++; const f = (s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1), p = { x: lerp(pts[i - 1].x, pts[i].x, f), y: lerp(pts[i - 1].y, pts[i].y, f) }; p.t = t; return p; };
+  const near = p => { let b = 0, bd = Infinity; pts.forEach((q, i) => { const dd = dist(p, q); if (dd < bd) { bd = dd; b = i; } }); return cum[b] / L; };
+  const dirAt = t => { const a = at(Math.max(0, t - .004)), b = at(Math.min(1, t + .004)); return Math.atan2(b.y - a.y, b.x - a.x); };
+  const part = (t0, t1) => Array.from({ length: 61 }, (_, j) => at(lerp(t0, t1, j / 60)));
+  return { at, near, dirAt, part, L, pts };
+};
+const circDist = (a, b) => { const x = Math.abs(a - b) % 1; return Math.min(x, 1 - x); };
+
+/* Split along a curve, or around a circle. */
+const mkSplitX = mode => function (d) {
+  const round = mode === 'circle', mid = !round && d.chance(.3);
+  let pct = 50; if (!mid) do { pct = d.i(12, 88); } while ((pct > 44 && pct < 56) || (round && [25, 75].some(v => Math.abs(pct - v) < 4)));
+  let P, start, dir = 1;
+  if (!round) {
+    const a0 = d.f(0, TAU), c = { x: .5, y: .5 }, A = along(c, a0, -.36), B = along(c, a0, .36), n = a0 + Math.PI / 2, s1 = d.f(.12, .24) * d.sign(), s2 = d.chance(.5) ? s1 : -s1;
+    const C1 = along(along(c, a0, -.12), n, s1 * 1.6), C2 = along(along(c, a0, .12), n, s2 * 1.6);
+    P = lenPath(Array.from({ length: 241 }, (_, i) => { const t = i / 240, u = 1 - t; return { x: u * u * u * A.x + 3 * u * u * t * C1.x + 3 * u * t * t * C2.x + t * t * t * B.x, y: u * u * u * A.y + 3 * u * u * t * C1.y + 3 * u * t * t * C2.y + t * t * t * B.y }; }));
+  } else {
+    const c = { x: .5, y: .5 }, R = d.f(.26, .32), a0 = d.f(0, TAU); dir = d.sign();
+    P = lenPath(Array.from({ length: 361 }, (_, i) => along(c, a0 + dir * i / 360 * TAU, R)));
+  }
+  start = P.at(0); const T = P.at(pct / 100), errOf = t => round ? circDist(t, pct / 100) : Math.abs(t - pct / 100);
+  const tick = (p, col, h) => { const n = P.dirAt(p.t) + Math.PI / 2; seg(along(p, n, -h), along(p, n, h), col, LW); };
+  return {
+    prompt: round ? `Tap the circle ${pct}% of the way round, starting at the dot and going the way the arrow points.` : mid ? 'Tap the exact middle of the curve.' : `Tap the curve ${pct}% of the way along, counting from the dot.`,
+    input: null,
+    constrain: p => P.at(P.near(p)),
+    truth: () => T,
+    zone: () => ({ type: 'ring', at: T, unit: P.L }),
+    unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k) {
+      pathLine(round ? P.pts.concat([P.pts[0]]) : P.pts, C.ink, LW);
+      if (mid) { disc(P.at(0), LW * 1.6, C.ink); disc(P.at(1), LW * 1.6, C.ink); } else disc(start, LW * 2.1, C.ink);
+      if (round) { const a = P.dirAt(0), q = along(start, a, .06); for (const s of [-1, 1]) seg(q, along(q, a + Math.PI + s * .5, .03), C.ink, LW); }
+      if (ph === 'reveal') {
+        if (this.input) { let t0 = this.input.t, t1 = pct / 100; if (round && Math.abs(t1 - t0) > .5) t0 += t0 < t1 ? 1 : -1; pathLine(Array.from({ length: 41 }, (_, j) => P.at(((lerp(t0, lerp(t0, t1, k), j / 40)) % 1 + 1) % 1)), C.red, LW * 1.7); }
+        tick(T, C.green, .02 + .04 * k);
+        const n = P.dirAt(T.t) + Math.PI / 2, side = (.5 - T.x) * Math.cos(n) + (.5 - T.y) * Math.sin(n) >= 0 ? 1 : -1;
+        label(pct + '%', along(T, n, side * .1), C.green);
+      }
+      if (this.input) tick(this.input, C.ink, .05);
+    },
+    judge() { const err = errOf(this.input.t), off = fmt(err * 100); return { err, detail: `Your mark sits at ${fmt(this.input.t * 100)}% of the ${round ? 'way round' : 'curve'}` + (off === '0' ? '. Dead on.' : `, ${off} points off.`) }; }
+  };
+};
+addFormDefs('split', { curve: { name: 'Curve', make: mkSplitX('curve'), def: { tol: .16 } }, circle: { name: 'Round', make: mkSplitX('circle') } });
+
+/* Angle: copy an angle from memory, or open one past a half turn. */
+const mkAngleX = mode => function (d) {
+  const reflex = mode === 'reflex', V = { x: .5, y: .5 }, L = .3, dir = d.sign(), phi = d.f(0, TAU);
+  let target; do { target = reflex ? d.i(190, 340) : d.i(15, 165); } while (target % 15 === 0);
+  let open; do { open = d.f(8, reflex ? 352 : 172); } while (Math.abs(open - target) < 28);
+  const phiRef = phi + d.sign() * d.f(70, 150) * DEG;
+  const pair = (p0, col, w, dash, len) => { seg(V, along(V, p0, len), col, w, dash); seg(V, along(V, p0 + dir * target * DEG, len), col, w, dash); };
+  return {
+    prompt: reflex ? `Open the angle to exactly ${target}\u00B0. That is more than half a turn.` : 'Remember how wide the angle opens. Then open the new angle exactly as wide.',
+    V, phi, dir, input: open, touched: false, maxA: reflex ? 360 : 180, stim: reflex ? 0 : 1800,
+    truth: () => target,
+    zone: () => ({ type: 'arc', c: V, r: L * .8, a: phi + dir * target * DEG }),
+    unit: e => `${fmt(e)}\u00B0`,
+    draw(ph, k, el) {
+      if (ph === 'stim') { if (el < 1.4) { arcStroke(V, .09, phiRef, phiRef + dir * target * DEG, C.muted, LW * .7, null, dir < 0); pair(phiRef, C.ink, LW, null, L); disc(V, LW * 1.7, C.ink); } return; }
+      const aM = phi + dir * this.input * DEG, tipM = along(V, aM, L);
+      g.beginPath(); g.moveTo(V.x * S, V.y * S); g.arc(V.x * S, V.y * S, .1 * S, phi, aM, dir < 0); g.closePath(); g.fillStyle = C.wash; g.fill();
+      if (ph === 'reveal') {
+        const aT = phi + dir * target * DEG, aK = lerp(aM, aT, k);
+        arcStroke(V, .19, aM, aK, C.red, LW * 1.7, null, aK < aM);
+        seg(V, along(V, aT, L * (.3 + .7 * k)), C.green, LW, [.022, .02]);
+        label(target + '\u00B0', along(V, aT, L + .075), C.green);
+      }
+      seg(V, along(V, phi, L), C.ink, LW); seg(V, tipM, C.ink, LW); disc(V, LW * 1.7, C.ink);
+      if (ph === 'play') ring(tipM, Math.max(7, S * .022), C.ink, LW * .8, C.stage);
+    },
+    judge() { const err = Math.abs(this.input - target), off = fmt(err); return { err, detail: `You opened it to ${fmt(this.input)}\u00B0` + (off === '0' ? '. Dead on.' : `, ${off}\u00B0 off.`) }; }
+  };
+};
+addFormDefs('angle', { copy: { name: 'Copy', make: mkAngleX('copy'), def: { stim: 1, clock: 12, go: 'Show the angle', stimHint: 'Remember how wide it opens.' } }, reflex: { name: 'Past half a turn', make: mkAngleX('reflex') } });
+
+/* Centre of the circle through three dots. */
+addFormDefs('centre', { three: { name: 'Three dots', make(d) {
+  const r = d.f(.24, .34), m = .44 - r, c = { x: .5 + d.f(-m, m), y: .5 + d.f(-m, m) };
+  let as; do { as = [d.f(0, TAU), d.f(0, TAU), d.f(0, TAU)].sort((a, b) => a - b); } while (Math.min(as[1] - as[0], as[2] - as[1], TAU - as[2] + as[0]) < 50 * DEG);
+  const pts = as.map(a => along(c, a, r));
+  return {
+    prompt: 'Tap the centre of the circle that runs through all three dots.', input: null, truth: () => c,
+    zone: () => ({ type: 'ring', at: c, unit: r }), unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k) {
+      if (ph === 'reveal') { arcStroke(c, r, 0, TAU * k, C.green, LW * .7, [.016, .02]); if (this.input) seg(this.input, { x: lerp(this.input.x, c.x, k), y: lerp(this.input.y, c.y, k) }, C.red, LW * 1.4); reticle(c, C.green); }
+      pts.forEach(p => disc(p, Math.max(5, S * .016), C.ink));
+      if (this.input) reticle(this.input, C.ink);
+    },
+    judge() { const err = dist(this.input, c) / r, off = fmt(err * 100); return { err, detail: off === '0' ? 'Dead centre.' : `You missed the centre by ${off}% of the radius.` }; }
+  };
+} } });
+
+/* Corner of a regular pentagon or hexagon. */
+const mkPolygon = n => function (d) {
+  const R = d.f(.26, .33), c = { x: d.f(.42, .58), y: d.f(.42, .58) }, a0 = d.f(0, TAU), miss = d.i(0, n - 1);
+  const V = Array.from({ length: n }, (_, i) => along(c, a0 + i / n * TAU, R)), T = V[miss], side = 2 * R * Math.sin(Math.PI / n);
+  const nb = [V[(miss + n - 1) % n], V[(miss + 1) % n]];
+  return {
+    prompt: `Tap the missing corner of this regular ${n === 5 ? 'pentagon' : 'hexagon'}.`, input: null, truth: () => T,
+    zone: () => ({ type: 'ring', at: T, unit: side }), unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k) {
+      if (ph === 'reveal') { for (const e of nb) seg(e, { x: lerp(e.x, T.x, k), y: lerp(e.y, T.y, k) }, C.green, LW, [.022, .02]); if (this.input) seg(this.input, { x: lerp(this.input.x, T.x, k), y: lerp(this.input.y, T.y, k) }, C.red, LW * 1.4); reticle(T, C.green); }
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; if (i !== miss && j !== miss) seg(V[i], V[j], C.ink, LW); }
+      V.forEach((p, i) => { if (i !== miss) disc(p, LW * 1.9, C.ink); });
+      if (this.input) reticle(this.input, C.ink);
+    },
+    judge() { const err = dist(this.input, T) / side, off = fmt(err * 100); return { err, detail: off === '0' ? 'Right on the corner.' : `You missed the corner by ${off}% of the side length.` }; }
+  };
+};
+addFormDefs('corner', { pentagon: { name: 'Pentagon', make: mkPolygon(5) }, hexagon: { name: 'Hexagon', make: mkPolygon(6) } });
+
+/* Crossing: the vanishing point of a box drawn in perspective. */
+addFormDefs('crossing', { box: { name: 'Box', make(d) {
+  let VP, F, w, h, f, corners, back, ok = false;
+  for (let i = 0; i < 600 && !ok; i++) {
+    const up = d.chance(.65); VP = { x: d.f(.15, .85), y: up ? d.f(.1, .3) : d.f(.7, .9) }; F = { x: d.f(.3, .7), y: up ? d.f(.64, .76) : d.f(.24, .36) };
+    w = d.f(.2, .3); h = d.f(.13, .2); f = d.f(.28, .42);
+    corners = [{ x: F.x - w / 2, y: F.y - h / 2 }, { x: F.x + w / 2, y: F.y - h / 2 }, { x: F.x + w / 2, y: F.y + h / 2 }, { x: F.x - w / 2, y: F.y + h / 2 }];
+    back = corners.map(p => ({ x: lerp(p.x, VP.x, f), y: lerp(p.y, VP.y, f) }));
+    ok = corners.every(p => inBox(p, .06)) && Math.abs(VP.x - F.x) > .06 && dist(VP, F) > .36;
+  }
+  const gap = back.reduce((a, p) => a + dist(p, VP), 0) / 4;
+  return {
+    prompt: 'Tap the point where the edges of this box would meet if you extended them.', input: null, truth: () => VP,
+    zone: () => ({ type: 'ring', at: VP, unit: gap }), unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k) {
+      if (ph === 'reveal') { for (const p of back) seg(p, { x: lerp(p.x, VP.x, k), y: lerp(p.y, VP.y, k) }, C.green, LW * .8, [.02, .02]); if (this.input) seg(this.input, { x: lerp(this.input.x, VP.x, k), y: lerp(this.input.y, VP.y, k) }, C.red, LW * 1.4); reticle(VP, C.green); }
+      for (let i = 0; i < 4; i++) { seg(back[i], back[(i + 1) % 4], C.muted, LW * .8); seg(corners[i], back[i], C.ink, LW); }
+      for (let i = 0; i < 4; i++) seg(corners[i], corners[(i + 1) % 4], C.ink, LW);
+      if (this.input) reticle(this.input, C.ink);
+    },
+    judge() { const err = dist(this.input, VP) / gap, off = fmt(err * 100); return { err, detail: off === '0' ? 'Right on the vanishing point.' : `You missed the point by ${off}% of the gap the edges had to bridge.` }; }
+  };
+}, def: { tol: .25 } } });
+
+/* Halve: the corner of the angle is hidden under a cover. */
+addFormDefs('halve', { hidden: { name: 'Hidden corner', make(d, o) {
+  const inst = baseInst('halve', d, o), base = inst.draw, V = inst.V;
+  inst.prompt = 'The corner of the angle is hidden. Swing the thin ray until it cuts the angle exactly in half.';
+  inst.draw = function (ph, k, el) { base.call(this, ph, k, el); g.save(); g.globalAlpha = ph === 'reveal' ? 1 - .75 * k : 1; disc(V, .14 * S, C.line); g.restore(); };
+  return inst;
+} } });
+
+/* Fill: the glass fills by itself. Stop it at the right share. */
+addFormDefs('fill', { pour: { name: 'Pour', def: { kind: 'timing', go: 'Start pouring', stop: 'Stop' }, make(d) {
+  const [nm, w, sym] = d.pick(SHAPES);
+  let pct; do { pct = d.pick([20, 25, 30, 35, 40, 50, 60, 65, 70, 75, 80]); } while (sym && pct === 50);
+  const W = .62, H = nm === 'circle' ? .62 : .66, cx = .5, bottom = .5 + H / 2 + .04, N = 400, cum = [0];
+  for (let i = 1; i <= N; i++) cum[i] = cum[i - 1] + w((i - .5) / N);
+  const frac = h => { const x = clamp(h, 0, 1) * N, i = Math.floor(x); return (i >= N ? cum[N] : lerp(cum[i], cum[i + 1], x - i)) / cum[N]; };
+  const levelOf = v => { let lo = 0, hi = 1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (frac(m) < v) lo = m; else hi = m; } return (lo + hi) / 2; };
+  const Tf = d.f(4.2, 6.2), path = () => { g.beginPath(); for (let i = 0; i <= 90; i++) { const t = i / 90, x = (cx - w(t) * W / 2) * S, y = (bottom - t * H) * S; if (i) g.lineTo(x, y); else g.moveTo(x, y); } for (let i = 90; i >= 0; i--) { const t = i / 90; g.lineTo((cx + w(t) * W / 2) * S, (bottom - t * H) * S); } g.closePath(); };
+  const fillTo = (lv, col, alpha) => { g.save(); path(); g.clip(); g.globalAlpha = alpha; g.fillStyle = col; g.fillRect(0, (bottom - lv * H) * S, S, S); g.restore(); };
+  return {
+    prompt: `The glass fills by itself. Tap Stop when it is exactly ${pct}% full.`,
+    input: null, limit: Tf * 1.03, tol: 24, lateText: 'You never stopped it. The glass ran over.',
+    truth: () => pct / 100 * Tf, unit: e => `${e.toFixed(2)} s`,
+    draw(ph, k, el) {
+      const t = ph === 'reveal' ? this.input : ph === 'play' ? el : 0, lv = levelOf(Math.min(1, t / Tf)), lT = levelOf(pct / 100);
+      fillTo(lv, C.ink, 1);
+      if (ph === 'play' && t < Tf) seg({ x: cx, y: .02 }, { x: cx, y: bottom - lv * H }, C.ink, LW * .6);
+      if (ph === 'reveal') { g.save(); path(); g.clip(); g.globalAlpha = k; g.fillStyle = C.red; const y1 = (bottom - lv * H) * S, y2 = (bottom - lT * H) * S; g.fillRect(0, Math.min(y1, y2), S, Math.abs(y1 - y2)); g.restore(); }
+      g.save(); path(); g.strokeStyle = C.ink; g.lineWidth = LW; g.lineJoin = 'round'; g.stroke(); g.restore();
+      if (ph === 'reveal') { const x0 = cx - W / 2 - .06, y = bottom - lT * H; seg({ x: x0, y }, { x: x0 + (W + .09) * k, y }, C.green, LW, [.022, .02]); label(pct + '%', { x: cx + W / 2 + .1, y }, C.green); }
+    },
+    judge() { const got = Math.min(1, this.input / Tf) * 100, err = Math.abs(got - pct), off = fmt(err); return { err, detail: `You stopped at ${fmt(got)}% full` + (off === '0' ? '. Dead on.' : `, ${off} points off.`) }; }
+  };
+} } });
+
+/* Match: other shapes, or twice the area. */
+const mkMatchX = mode => function (d) {
+  const dbl = mode === 'double', shape = dbl ? d.pick(['square', 'triangle', 'rectangle']) : d.pick(['hexagon', 'star', 'ring']), s = d.f(.2, .27), cA = { x: .27, y: .5 }, cB = { x: .71, y: .5 };
+  const hexA = s * .58, starR = s * .62, starr = starR * .42, ringR = s * .55;
+  const area = { square: s * s, triangle: Math.sqrt(3) / 4 * (s * 1.3) ** 2, rectangle: s * 1.5 * s * .6, hexagon: 3 * Math.sqrt(3) / 2 * hexA * hexA, star: 5 * starR * starr * Math.sin(36 * DEG), ring: Math.PI * ringR * ringR * .64 }[shape];
+  const goal = area * (dbl ? 2 : 1), rT = Math.sqrt(goal / Math.PI), rMin = .03, rMax = .26, toR = h => rMin + h * (rMax - rMin), hT = (rT - rMin) / (rMax - rMin);
+  let h0; do { h0 = d.f(.05, .95); } while (Math.abs(toR(h0) - rT) < rT * .3);
+  const poly2 = pts => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x * S, p.y * S) : g.moveTo(p.x * S, p.y * S)); g.closePath(); g.stroke(); };
+  const ref = () => {
+    g.save(); g.strokeStyle = C.ink; g.lineWidth = LW; g.lineJoin = 'round';
+    if (shape === 'square') poly2([{ x: cA.x - s / 2, y: cA.y - s / 2 }, { x: cA.x + s / 2, y: cA.y - s / 2 }, { x: cA.x + s / 2, y: cA.y + s / 2 }, { x: cA.x - s / 2, y: cA.y + s / 2 }]);
+    else if (shape === 'rectangle') poly2([{ x: cA.x - s * .3, y: cA.y - s * .75 }, { x: cA.x + s * .3, y: cA.y - s * .75 }, { x: cA.x + s * .3, y: cA.y + s * .75 }, { x: cA.x - s * .3, y: cA.y + s * .75 }]);
+    else if (shape === 'triangle') { const a = s * 1.3, hh = a * Math.sqrt(3) / 2; poly2([{ x: cA.x, y: cA.y - hh * 2 / 3 }, { x: cA.x + a / 2, y: cA.y + hh / 3 }, { x: cA.x - a / 2, y: cA.y + hh / 3 }]); }
+    else if (shape === 'hexagon') poly2(Array.from({ length: 6 }, (_, i) => along(cA, i / 6 * TAU, hexA)));
+    else if (shape === 'star') poly2(Array.from({ length: 10 }, (_, i) => along(cA, -Math.PI / 2 + i / 10 * TAU, i % 2 ? starr : starR)));
+    else { g.beginPath(); g.arc(cA.x * S, cA.y * S, ringR * S, 0, TAU); g.stroke(); g.beginPath(); g.arc(cA.x * S, cA.y * S, ringR * .6 * S, 0, TAU); g.stroke(); }
+    g.restore();
+  };
+  return {
+    prompt: dbl ? `Resize the circle until it covers exactly twice the area of the ${shape}.` : `Resize the circle until it has the same area as the ${shape}${shape === 'ring' ? ' (only the band between the two rims)' : ''}.`,
+    input: h0, touched: false, H: .7, bottom: .85,
+    tapLevel: p => (dist(p, cB) - rMin) / (rMax - rMin), truth: () => hT, unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k) { ref(); const r = toR(this.input); if (ph === 'reveal') { missRing(cB, r, rT, k); growRing(cB, rT, C.green, k); } arcStroke(cB, r, 0, TAU, C.ink, LW); },
+    judge() { const r = toR(this.input), ratio = r * r * Math.PI / goal, err = Math.abs(ratio - 1); return { err, detail: fmt(err * 100) === '0' ? (dbl ? 'Exactly twice the area.' : 'The same area exactly.') : dbl ? `Your circle covers ${fmt(ratio * 200)}% of the ${shape}\u2019s area. Twice is 200%.` : `Your circle covers ${fmt(ratio * 100)}% of the ${shape}\u2019s area.` }; }
+  };
+};
+addFormDefs('match', { shapes: { name: 'Other shapes', make: mkMatchX('shapes') }, double: { name: 'Twice as big', make: mkMatchX('double') } });
+
+/* Count: drifting dots, two sizes, and three line-art themes (stars, fireflies, birds). */
+const glyph = (kind, p, big, t, col) => {
+  const x = p.x * S, y = p.y * S;
+  if (kind === 'star') { const r = S * .017, w = r * .26; g.fillStyle = col; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + w, y - w); g.lineTo(x + r, y); g.lineTo(x + w, y + w); g.lineTo(x, y + r); g.lineTo(x - w, y + w); g.lineTo(x - r, y); g.lineTo(x - w, y - w); g.closePath(); g.fill(); }
+  else if (kind === 'firefly') { const a = .5 + .5 * Math.sin(p.ph + t * 7); g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(x, y, 0, x, y, S * .028); gr.addColorStop(0, `rgba(233,181,80,${.65 * a})`); gr.addColorStop(1, 'rgba(233,181,80,0)'); g.fillStyle = gr; g.fillRect(x - S * .03, y - S * .03, S * .06, S * .06); g.restore(); g.fillStyle = `rgba(255,236,170,${.55 + .45 * a})`; g.beginPath(); g.arc(x, y, S * .0065, 0, TAU); g.fill(); }
+  else if (kind === 'bird') { const r = S * .016; g.save(); g.translate(x, y); g.rotate(p.rot); g.strokeStyle = col; g.lineWidth = Math.max(1.2, S * .004); g.lineCap = 'round'; g.beginPath(); g.moveTo(-r, -r * .35); g.quadraticCurveTo(-r * .45, -r * .55, 0, 0); g.quadraticCurveTo(r * .45, -r * .55, r, -r * .35); g.stroke(); g.restore(); }
+  else { g.fillStyle = col; g.beginPath(); g.arc(x, y, big ? S * .02 : S * .0115, 0, TAU); g.fill(); }
+};
+const mkCountX = (look, move, sizes) => function (d) {
+  const want = look === 'bird' ? d.i(18, 70) : d.i(24, 96), minD = sizes ? .044 : look === 'bird' ? .05 : .036, pts = []; let guard = 0;
+  while (pts.length < want && guard++ < 30000) { const a = d.f(0, TAU), rr = .4 * Math.sqrt(d.next()), p = { x: .5 + Math.cos(a) * rr, y: .47 + Math.sin(a) * rr, big: sizes && d.chance(.4), vx: d.f(-.07, .07), vy: d.f(-.07, .07), ph: d.f(0, TAU), rot: d.f(-.5, .5) }; if (pts.every(q => dist(p, q) > minD)) pts.push(p); }
+  const n = pts.length, word = { dot: 'dots', star: 'stars', firefly: 'fireflies', bird: 'birds' }[look];
+  const at = (p, t) => move ? { x: p.x + p.vx * t, y: p.y + p.vy * t, ph: p.ph, rot: p.rot } : p;
+  const lead = { dot: move ? 'The dots drift. Guess how many there are.' : sizes ? 'Big dots and small dots. Guess how many there are in all.' : 'Guess how many dots there are.', star: 'Guess how many stars there are.', firefly: 'Guess how many fireflies there are.', bird: 'Guess how many birds are in the flock.' }[look];
+  return {
+    prompt: `${lead} They show for 1.5 seconds.`,
+    input: null, truth: () => n,
+    unit: e => { const q = Math.max(1, Math.round(e * n)); return `${q} ${word}`; },
+    draw(ph, k, el) {
+      const show = ph === 'stim' ? n : ph === 'reveal' ? Math.round(n * k) : 0, t = ph === 'stim' ? el : 1.5;
+      for (let i = 0; i < show; i++) glyph(look, at(pts[i], t), pts[i].big, t, C.ink);
+      if (ph === 'play') { big(this.input == null ? '?' : String(this.input), { x: .5, y: .47 }, this.input == null ? C.line : C.ink, .36); label(word, { x: .5, y: .72 }, C.muted, .05, FB, 400, false); }
+      if (ph === 'reveal') label(`${show} ${word}`, { x: .5, y: .945 }, C.green, .05);
+    },
+    judge() { const err = Math.abs(this.input - n) / n; return { err, detail: this.input === n ? `There were ${n}, and that is exactly what you said.` : `There were ${n}. You said ${this.input}, which is ${fmt(err * 100)}% off.` }; }
+  };
+};
+addFormDefs('count', {
+  swarm: { name: 'Drifting', make: mkCountX('dot', true, false) }, sizes: { name: 'Two sizes', make: mkCountX('dot', false, true) },
+  stars: { name: 'Stars', make: mkCountX('star', false, false), def: { go: 'Show the stars' } }, fireflies: { name: 'Fireflies', make: mkCountX('firefly', true, false), def: { go: 'Show the fireflies' } },
+  birds: { name: 'Birds', make: mkCountX('bird', true, false), def: { go: 'Show the flock' } }
+});
+
+/* Clock: counting down, or a display that slowly fades. */
+const mkClockX = mode => function (d) {
+  const down = mode === 'down', T = down ? d.i(56, 124) / 10 : d.i(70, 130) / 10, vis = 2, fadeT = 3.6, c = { x: .5, y: .42 };
+  return {
+    prompt: down ? `Tap Stop when the countdown reaches zero. It starts at ${T.toFixed(1)} seconds and goes dark after ${vis} seconds.` : `Tap Stop at exactly ${T.toFixed(1)} seconds. The display slowly fades away.`,
+    input: null, limit: T * 2, tol: .22 * T, truth: () => T, unit: e => `${e.toFixed(2)} s`,
+    draw(ph, k, el) {
+      arcStroke(c, .3, 0, TAU, C.line, LW);
+      const fa = down ? 1 : clamp(1 - el / fadeT, 0, 1);
+      if (ph === 'play') { g.save(); g.globalAlpha = down ? 1 : fa; arcStroke(c, .3, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, down ? el / vis : el / fadeT), C.ink, LW); g.restore(); }
+      let txt = null;
+      if (ph === 'reveal') txt = down ? Math.max(0, T - this.input).toFixed(2) : this.input.toFixed(2);
+      else if (down ? el < vis : fa > 0) txt = down ? (T - el).toFixed(2) : el.toFixed(2);
+      g.save(); if (ph === 'play' && !down) g.globalAlpha = fa; big(txt || '?.??', c, txt ? C.ink : C.line, .17); g.restore();
+      label(down ? 'seconds left' : 'seconds', { x: .5, y: .55 }, C.muted, .042, FB, 400, false);
+      if (ph === 'play') label(down ? 'Stop at zero' : `Stop at ${T.toFixed(1)}`, { x: .5, y: .86 }, C.muted, .05, FB, 600, false);
+      if (ph === 'reveal') {
+        const x0 = .1, x1 = .9, y = .85, tmax = Math.max(T, this.input) * 1.12, X = t => x0 + (x1 - x0) * t / tmax;
+        seg({ x: x0, y }, { x: x1, y }, C.line, LW * .8); seg({ x: X(this.input), y }, { x: X(lerp(this.input, T, k)), y }, C.red, LW * 1.7);
+        seg({ x: X(T), y: y - .035 }, { x: X(T), y: y + .035 }, C.green, LW); seg({ x: X(this.input), y: y - .035 }, { x: X(this.input), y: y + .035 }, C.ink, LW);
+        label(down ? 'zero' : T.toFixed(1) + ' s', { x: clamp(X(T), .12, .88), y: y + .085 }, C.green, .042);
+      }
+    },
+    judge() { const err = Math.abs(this.input - T); return { err, detail: err < .005 ? 'Dead on.' : `You stopped ${err.toFixed(2)} s too ${this.input < T ? 'early' : 'late'}.` }; }
+  };
+};
+addFormDefs('clock', { down: { name: 'Countdown', make: mkClockX('down'), def: { go: 'Start the countdown' } }, fade: { name: 'Fading', make: mkClockX('fade') } });
+
+/* Tunnel: a ball that speeds up or slows down, and three themes: a train into a tunnel, a comet behind the Moon, a boat behind an island. */
+const mkTunnelX = (acc, look) => function (d) {
+  const flat = look !== 'ball', way = flat ? d.pick(['lr', 'rl']) : d.pick(['lr', 'rl', 'tb', 'bt']), sc = d.f(.3, .42), sf = d.f(.66, .86), s0 = -.06;
+  const pt = (s, c) => way === 'lr' ? { x: s, y: c } : way === 'rl' ? { x: 1 - s, y: c } : way === 'tb' ? { x: c, y: s } : { x: c, y: 1 - s };
+  let v0, a = 0;
+  if (!acc) v0 = (sf - sc) / d.f(1.3, 3.3);
+  else { v0 = d.f(.2, .3); if (acc > 0) { const v1 = v0 * d.f(1.6, 2.1); a = (v1 * v1 - v0 * v0) / (2 * (sf - s0)); } else { const v1 = v0 * d.f(.38, .55); a = -(v0 * v0 - v1 * v1) / (2 * (sf + .2 - s0)); } }
+  const tOf = s => a ? (-v0 + Math.sqrt(Math.max(0, v0 * v0 + 2 * a * (s - s0)))) / a : (s - s0) / v0, sAt = t => s0 + v0 * t + a * t * t / 2;
+  const tLine = tOf(sf), tCover = tOf(sc), limit = acc < 0 ? tOf(sf + .2) + .3 : tOf(sf + .7 * (sf - sc));
+  const what = { ball: 'ball', train: 'front of the train', comet: 'comet', boat: 'bow of the boat' }[look];
+  const coverRect = alpha => { const p = pt(sc, .26), q = pt(1.02, .74); g.save(); g.globalAlpha = alpha; g.fillStyle = C.line; g.fillRect(Math.min(p.x, q.x) * S, Math.min(p.y, q.y) * S, Math.abs(p.x - q.x) * S, Math.abs(p.y - q.y) * S); g.restore(); };
+  const poly = (pts, col, alpha) => { g.save(); g.globalAlpha = alpha; g.fillStyle = col; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x * S, y * S) : g.moveTo(x * S, y * S)); g.closePath(); g.fill(); g.restore(); };
+  const scene = (s, ph, k) => {
+    const cov = ph === 'reveal' ? lerp(1, .4, k) : 1;
+    if (look === 'train') {
+      const yR = .6; seg({ x: 0, y: yR }, { x: 1, y: yR }, C.muted, LW * .6); seg({ x: 0, y: yR + .03 }, { x: 1, y: yR + .03 }, C.muted, LW * .6);
+      for (let x = .01; x < 1; x += .045) seg({ x, y: yR - .004 }, { x, y: yR + .034 }, C.line, LW * .5);
+      const x1 = s - .17, y1 = yR - .085; rrect(g, x1 * S, y1 * S, .17 * S, .075 * S, .016 * S, C.ink);
+      for (let j = 0; j < 3; j++) { g.fillStyle = C.stage; g.fillRect((x1 + .022 + j * .046) * S, (y1 + .014) * S, .03 * S, .024 * S); }
+      for (const wx of [x1 + .035, s - .035]) disc({ x: wx, y: yR }, S * .012, C.ink);
+      poly([[sc - .05, yR + .04], [sc + .04, .36], [.55, .22], [.72, .3], [.86, .2], [1.02, .26], [1.02, yR + .04]], C.line, cov);
+      g.save(); g.globalAlpha = cov; arcStroke({ x: sc + .005, y: yR }, .1, Math.PI, TAU, C.muted, LW * .8); g.restore();
+      return [.3, yR + .04];
+    }
+    if (look === 'comet') {
+      const y = .5, Rm = Math.max(.3, (sf + .12 - sc) / 2), mc = { x: sc + Rm, y };
+      g.save(); g.globalCompositeOperation = 'lighter'; const tl = g.createLinearGradient((s - .22) * S, 0, s * S, 0); tl.addColorStop(0, 'rgba(191,208,255,0)'); tl.addColorStop(1, 'rgba(191,208,255,.75)'); g.strokeStyle = tl; g.lineWidth = S * .022; g.lineCap = 'round'; g.beginPath(); g.moveTo((s - .22) * S, y * S); g.lineTo(s * S, y * S); g.stroke(); g.restore();
+      glow(g, s * S, y * S, S * .05, '200,215,255', .5); disc({ x: s, y }, S * .02, C.ink);
+      g.save(); g.globalAlpha = cov; sphere(g, mc.x * S, mc.y * S, Rm * S, [[0, '#C9C6BD'], [.6, '#8D8A86'], [1, '#55535A']]);
+      for (const [dx, dy, r] of [[-.3, -.25, .14], [.2, -.35, .09], [.1, .25, .18], [-.35, .3, .08], [.4, .05, .1]]) { g.fillStyle = 'rgba(40,38,48,.35)'; g.beginPath(); g.arc((mc.x + dx * Rm) * S, (mc.y + dy * Rm) * S, r * Rm * S, 0, TAU); g.fill(); }
+      g.restore();
+      return [y - .16, y + .16];
+    }
+    const yW = .62; g.save(); g.strokeStyle = C.muted; g.lineWidth = LW * .6; g.beginPath(); for (let i = 0; i <= 100; i++) { const x = i / 100, yy = yW + .006 * Math.sin(x * 42); i ? g.lineTo(x * S, yy * S) : g.moveTo(x * S, yy * S); } g.stroke(); g.restore();
+    poly([[s, yW - .004], [s - .025, yW + .026], [s - .13, yW + .026], [s - .155, yW - .004]], C.ink, 1);
+    seg({ x: s - .08, y: yW - .004 }, { x: s - .08, y: yW - .13 }, C.ink, LW * .7); poly([[s - .075, yW - .125], [s - .02, yW - .02], [s - .075, yW - .02]], C.ink, .85);
+    poly([[sc - .04, yW + .03], [sc + .06, yW - .1], [sc + .18, yW - .2], [.66, yW - .15], [.82, yW - .25], [1.02, yW - .21], [1.02, yW + .03]], C.line, cov);
+    return [yW - .3, yW + .03];
+  };
+  return {
+    prompt: look === 'ball' ? `The ball ${acc > 0 ? 'speeds up' : 'slows down'}. Tap the moment it reaches the white line.` : `Tap the moment the ${what} reaches the white line${look === 'train' ? ' inside the tunnel' : look === 'comet' ? ' behind the Moon' : ' behind the island'}.`,
+    input: null, limit, tol: .3 + .3 * (tLine - tCover), lateText: 'You never tapped. It went on past the line.',
+    truth: () => tLine, unit: e => `${e.toFixed(2)} s`,
+    draw(ph, k, el) {
+      const s = sAt(ph === 'reveal' ? this.input : ph === 'play' ? el : 0);
+      if (look === 'ball') {
+        seg(pt(0, .5), pt(1, .5), C.line, LW * .6); const r = S * .032;
+        if (ph === 'play') { disc(pt(s, .5), r, C.ink); coverRect(1); seg(pt(sf, .27), pt(sf, .73), C.ink, LW); }
+        else if (ph === 'reveal') { coverRect(lerp(1, .4, k)); seg(pt(s, .5), pt(lerp(s, sf, k), .5), C.red, LW * 1.7); ring(pt(sf, .5), r, C.green, LW); disc(pt(clamp(s, -.1, 1.1), .5), r, C.ink); }
+        seg(pt(sf, .19), pt(sf, .26), ph === 'reveal' ? C.green : C.ink, LW); seg(pt(sf, .74), pt(sf, .81), ph === 'reveal' ? C.green : C.ink, LW);
+        if (ph === 'reveal') seg(pt(sf, .27), pt(sf, .73), C.green, LW * .8, [.02, .02]);
+        return;
+      }
+      g.save(); if (way === 'rl') { g.translate(S, 0); g.scale(-1, 1); }
+      const [y0, y1] = scene(s, ph, k);
+      seg({ x: sf, y: y0 }, { x: sf, y: y1 }, ph === 'reveal' ? C.green : C.ink, LW, ph === 'reveal' ? [.02, .02] : null);
+      if (ph === 'reveal') seg({ x: s, y: (y0 + y1) / 2 + .05 }, { x: lerp(s, sf, k), y: (y0 + y1) / 2 + .05 }, C.red, LW * 1.7);
+      g.restore();
+    },
+    judge() { const err = Math.abs(this.input - tLine), early = this.input < tLine; return { err, detail: err < .005 ? 'You tapped at the exact moment.' : `You tapped ${err.toFixed(2)} s too ${early ? 'early' : 'late'}.` }; }
+  };
+};
+/* The themes draw the moving thing over the cover only before it reaches it: the cover is drawn after, inside scene(). */
+addFormDefs('tunnel', {
+  speedup: { name: 'Speeding up', make: mkTunnelX(1, 'ball') }, slowdown: { name: 'Slowing down', make: mkTunnelX(-1, 'ball') },
+  train: { name: 'Train', make: mkTunnelX(0, 'train'), def: { go: 'Start the train' } }, comet: { name: 'Comet', make: mkTunnelX(0, 'comet'), def: { go: 'Release the comet' } },
+  boat: { name: 'Boat', make: mkTunnelX(0, 'boat'), def: { go: 'Set sail' } }
+});
+
+/* Landing: one bounce, a stone into a lake, the Moon, and wind. */
+const mkLandingX = mode => function (d) {
+  const flip = d.chance(.5), yG = .84, e2 = .55, bounce = mode === 'bounce';
+  const R = bounce ? d.f(.3, .44) : d.f(.5, .7), h = mode === 'moon' ? d.f(.42, .6) : d.f(.3, .56), T = mode === 'moon' ? 2300 : 1100;
+  const wind = mode === 'wind' ? d.sign() * d.f(.07, .14) : 0, reach = bounce ? R * (1 + e2) : R + wind, lo = Math.min(0, reach), hi = Math.max(R * .6, reach);
+  const x0 = d.f(.07 - lo, .93 - hi), tEnd = bounce ? 1 + e2 : 1, cut = bounce ? 1 + e2 * d.f(.18, .38) : d.f(.36, .48);
+  const P0 = t => { const x = x0 + R * t + wind * t * t; if (!bounce || t <= 1) return { x, y: yG - 4 * h * Math.min(t, 1) * (1 - Math.min(t, 1)) }; const u = (t - 1) / e2; return { x, y: yG - 4 * h * e2 * e2 * u * (1 - u) }; };
+  const P = t => { const p = P0(t); return { x: flip ? 1 - p.x : p.x, y: p.y }; }, land = P(tEnd), span = Math.abs(land.x - P(0).x);
+  const path = (t0, t1, col, w, dash) => { const pts = []; for (let i = 0; i <= 60; i++) pts.push(P(lerp(t0, t1, i / 60))); if (bounce && t0 < 1 && t1 > 1) { pts.push(P(1)); pts.sort((a, b) => (a.x - b.x) * (flip ? -1 : 1)); } pathLine(pts, col, w, dash); };
+  const ground = () => {
+    if (mode === 'moon') { g.save(); g.fillStyle = '#3A3B4A'; g.fillRect(0, yG * S, S, (1 - yG) * S); g.fillStyle = 'rgba(20,20,30,.5)'; for (const [x, r] of [[.15, .03], [.42, .018], [.7, .028], [.88, .015]]) { g.beginPath(); g.ellipse(x * S, (yG + .06) * S, r * S, r * .35 * S, 0, 0, TAU); g.fill(); } g.restore(); seg({ x: .02, y: yG }, { x: .98, y: yG }, C.muted, LW * .6); }
+    else if (mode === 'lake') { const sx = flip ? 1 - x0 : x0, dir = flip ? 1 : -1; g.save(); g.fillStyle = C.line; g.beginPath(); g.moveTo((sx + dir * .005) * S, yG * S); g.lineTo((sx + dir * .005) * S, (yG - .02) * S); g.lineTo((sx + dir * .3) * S, (yG - .03) * S); g.lineTo((sx + dir * .3) * S, S); g.lineTo((sx + dir * .005) * S, S); g.closePath(); g.fill(); g.restore();
+      g.save(); g.strokeStyle = C.muted; g.lineWidth = LW * .6; g.beginPath(); for (let i = 0; i <= 100; i++) { const x = i / 100, y = yG + .005 * Math.sin(x * 46); i ? g.lineTo(x * S, y * S) : g.moveTo(x * S, y * S); } g.stroke(); g.restore(); }
+    else seg({ x: .03, y: yG }, { x: .97, y: yG }, C.muted, LW * .6);
+    if (wind) { const t = performance.now() / 1000; g.save(); g.strokeStyle = 'rgba(164,168,196,.35)'; g.lineWidth = Math.max(1, LW * .5); g.lineCap = 'round'; for (let j = 0; j < 9; j++) { const yy = .14 + j * .07, xx = ((j * .37 + t * .18 * Math.sign(wind) * (flip ? -1 : 1)) % 1 + 1) % 1; g.beginPath(); g.moveTo(xx * S, yy * S); g.lineTo((xx + .06 * Math.sign(wind) * (flip ? -1 : 1)) * S, yy * S); g.stroke(); } g.restore(); }
+  };
+  const ball = p => mode === 'lake' ? disc(p, S * .022, '#B9B6C9') : disc(p, S * .028, C.ink);
+  return {
+    prompt: bounce ? 'The ball bounces once and vanishes. Tap the ground where it will land the second time.' : mode === 'lake' ? 'Watch the stone fly, then tap the water where it will land.' : mode === 'moon' ? 'On the Moon things fall slowly. Watch the throw, then tap where the ball will land.' : 'Mind the wind. Watch the throw, then tap the ground where the ball will land.',
+    input: null, stim: T * cut + 350,
+    constrain: p => ({ x: clamp(p.x, .03, .97), y: yG }),
+    truth: () => land, zone: () => ({ type: 'line', at: land, dir: 0, unit: span }), unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k, el) {
+      ground(); disc(P(0), LW * 1.5, C.muted);
+      if (ph === 'stim') { const t = Math.min(el * 1000 / T, cut); path(0, t, C.line, LW * .7); if (el * 1000 < T * cut) ball(P(t)); return; }
+      path(0, cut, C.line, LW * .7);
+      if (ph === 'reveal') {
+        path(cut, cut + (tEnd - cut) * k, C.green, LW * .8, [.02, .02]); if (this.input) seg(this.input, { x: lerp(this.input.x, land.x, k), y: yG }, C.red, LW * 1.7); ring(land, S * .028, C.green, LW);
+        if (mode === 'lake') for (let j = 1; j <= 3; j++) { g.save(); g.globalAlpha = k * (1 - j * .25); g.strokeStyle = C.green; g.lineWidth = 1; g.beginPath(); g.ellipse(land.x * S, (yG + .01) * S, (.02 + j * .025 * k) * S, (.006 + j * .007 * k) * S, 0, 0, TAU); g.stroke(); g.restore(); }
+      }
+      if (this.input) seg({ x: this.input.x, y: yG - .045 }, { x: this.input.x, y: yG + .045 }, C.ink, LW);
+    },
+    judge() { const err = Math.abs(this.input.x - land.x) / span, o = fmt(err * 100), short = (this.input.x - land.x) * (flip ? -1 : 1) < 0; return { err, detail: o === '0' ? 'Right where it landed.' : `You marked ${o}% of the throw ${short ? 'too short' : 'too far'}.` }; }
+  };
+};
+addFormDefs('landing', {
+  bounce: { name: 'One bounce', make: mkLandingX('bounce') }, lake: { name: 'Lake', make: mkLandingX('lake'), def: { go: 'Throw the stone', stimHint: 'Follow the stone.', hint: 'Tap the water where it lands.' } },
+  moon: { name: 'Moon', make: mkLandingX('moon') }, wind: { name: 'Wind', make: mkLandingX('wind') }
+});
+
+/* Hold: two glows in a row, held as one. */
+addFormDefs('hold', { two: { name: 'Two glows', make(d) {
+  const D1 = d.i(8, 22) / 10, D2 = d.i(8, 22) / 10, gap = d.i(5, 9) / 10, lead = 700, D = D1 + D2, c = { x: .5, y: .42 };
+  const lamp = on => { if (!on) { ring(c, .15 * S, C.line, LW); return; } g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(c.x * S, c.y * S, 0, c.x * S, c.y * S, .4 * S); gr.addColorStop(0, 'rgba(233,181,80,.55)'); gr.addColorStop(1, 'rgba(233,181,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); g.restore(); disc(c, .15 * S, C.green); };
+  const on = ms => (ms >= lead && ms < lead + D1 * 1000) || (ms >= lead + (D1 + gap) * 1000 && ms < lead + (D1 + gap + D2) * 1000);
+  return {
+    prompt: 'The light glows twice. Hold the button as long as both glows together.',
+    input: null, stim: lead + (D1 + gap + D2) * 1000 + 500, noStimBar: true, limit: D * 2.4 + 1, tol: .25 + .32 * D, holding: false,
+    truth: () => D, unit: e => `${e.toFixed(2)} s`,
+    draw(ph, k, el) {
+      if (ph === 'stim') { lamp(on(el * 1000)); return; }
+      if (ph === 'play') { lamp(this.holding); label(this.holding ? 'Holding' : 'Press and hold', { x: .5, y: .8 }, C.muted, .05, FB, 500, false); return; }
+      lamp(false);
+      const x0 = .14, w = .72, max = Math.max(D, this.input || 0) * 1.1, bar = (y, v, col, from = 0) => { g.fillStyle = col; g.fillRect((x0 + w * from / max) * S, y * S, w * S * v / max * k, .028 * S); };
+      g.fillStyle = C.line; g.fillRect(x0 * S, .75 * S, w * S, .028 * S);
+      label(`Both glows: ${D1.toFixed(1)} + ${D2.toFixed(1)} = ${D.toFixed(2)} s`, { x: .5, y: .71 }, C.green, .04); bar(.75, D1, C.green); bar(.75, D2, 'rgba(233,181,80,.6)', D1);
+      if (this.input != null) { label(`Your hold: ${this.input.toFixed(2)} s`, { x: .5, y: .84 }, C.ink, .042); g.fillStyle = C.line; g.fillRect(x0 * S, .88 * S, w * S, .028 * S); bar(.88, this.input, C.ink); }
+    },
+    judge() { const err = Math.abs(this.input - D); return { err, detail: err < .005 ? 'The same length exactly.' : `You held for ${this.input.toFixed(2)} s. Together the glows lasted ${D.toFixed(2)} s.` }; }
+  };
+} } });
+
+/* Colour: mix the colour halfway between two others (halfway as the eye sees it). */
+function oklab2rgb([L, a, b]) {
+  const l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s].map(c => { c = clamp(c, 0, 1); return c <= .0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - .055; });
+}
+function rgb2hsl([r, g2, b]) {
+  const mx = Math.max(r, g2, b), mn = Math.min(r, g2, b), l = (mx + mn) / 2, dd = mx - mn; let h = 0, s = 0;
+  if (dd > 1e-9) { s = dd / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g2 - b) / dd) % 6 : mx === g2 ? (b - r) / dd + 2 : (r - g2) / dd + 4; h *= 60; if (h < 0) h += 360; }
+  return { h: Math.round(h) % 360, s: clamp(Math.round(s * 100), 0, 100), l: clamp(Math.round(l * 100), 0, 100) };
+}
+addFormDefs('colour', { between: { name: 'Halfway', make(d) {
+  const h1 = d.i(0, 359), A = { h: h1, s: d.i(45, 85), l: d.i(35, 62) }, B = { h: (h1 + d.sign() * d.i(60, 150) + 360) % 360, s: d.i(45, 85), l: d.i(35, 62) };
+  const la = oklab(hsl2rgb(A.h, A.s, A.l)), lb = oklab(hsl2rgb(B.h, B.s, B.l)), tgt = rgb2hsl(oklab2rgb(la.map((v, i) => (v + lb[i]) / 2)));
+  const init = { h: d.i(0, 359), s: d.i(25, 75), l: d.i(35, 65) }, mask = Array.from({ length: 64 }, () => `hsl(${d.i(0, 359)} ${d.i(30, 90)}% ${d.i(25, 75)}%)`);
+  const x = .13, y = .1, w = .74, box = (col, fx, fw, fy = 0, fh = 1) => { g.fillStyle = col; g.fillRect((x + fx * w) * S, (y + fy * w) * S, fw * w * S, fh * w * S); };
+  return {
+    prompt: 'Remember both colours. Then mix the colour exactly halfway between them.',
+    input: Object.assign({}, init), touched: false, stimShow: 3000, truth: () => tgt,
+    draw(ph, k, el) {
+      if (ph === 'stim') { if (el < 3) { box(hslCss(A), 0, .5); box(hslCss(B), .5, .5); } else mask.forEach((col, i) => { g.fillStyle = col; g.fillRect((x + (i % 8) * w / 8) * S, (y + Math.floor(i / 8) * w / 8) * S, w / 8 * S + 1, w / 8 * S + 1); }); }
+      else if (ph === 'play') box(hslCss(this.input), 0, 1);
+      else { box(hslCss(this.input), 0, 1); box(hslCss(tgt), 1 - .5 * k, .5 * k); box(hslCss(A), 0, .16 * k, 0, .16); box(hslCss(B), 1 - .16 * k, .16 * k, 0, .16); label('Yours', { x: x + w * .25, y: .9 }, C.ink, .045); label('Halfway', { x: x + w * .75, y: .9 }, C.green, .045); }
+      g.strokeStyle = C.line; g.lineWidth = 1; g.strokeRect(x * S + .5, y * S + .5, w * S - 1, w * S - 1);
+    },
+    judge() {
+      const i = this.input, a = oklab(hsl2rgb(i.h, i.s, i.l)), b = oklab(hsl2rgb(tgt.h, tgt.s, tgt.l));
+      let dh = Math.abs(i.h - tgt.h); if (dh > 180) dh = 360 - dh; const ds = Math.abs(i.s - tgt.s), dl = Math.abs(i.l - tgt.l);
+      return { err: Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), detail: dh + ds + dl === 0 ? 'Exactly halfway.' : `Hue off by ${dh}\u00B0, saturation by ${ds}, lightness by ${dl}.` };
+    }
+  };
+}, def: { go: 'Show the colours', stimHint: 'Remember both.' } } });
+
+/* Recall: five dots instead of three, or a chart that turns before the answer. */
+const mkRecallX = mode => function (d) {
+  const more = mode === 'more', n = more ? 5 : 3, minD = more ? .22 : .26; let pts, ok = false;
+  for (let i = 0; i < 600 && !ok; i++) { pts = Array.from({ length: n }, () => ({ x: d.f(.14, .86), y: d.f(.14, .86) })); ok = pts.every((p, a) => pts.every((q, b) => a >= b || dist(p, q) > minD)); }
+  if (!ok) pts = [{ x: .25, y: .3 }, { x: .75, y: .28 }, { x: .55, y: .76 }, { x: .2, y: .75 }, { x: .8, y: .7 }].slice(0, n);
+  const turn = more ? 0 : d.pick([90, -90, 180]), rot = p => { const a = turn * DEG, dx = p.x - .5, dy = p.y - .5; return { x: .5 + dx * Math.cos(a) - dy * Math.sin(a), y: .5 + dx * Math.sin(a) + dy * Math.cos(a) }; };
+  const gone = pts[n - 1], T = rot(gone), r = () => Math.max(5, S * .02);
+  const turnWord = turn === 180 ? 'half way round' : `a quarter turn ${turn > 0 ? 'clockwise' : 'anticlockwise'}`;
+  return {
+    prompt: more ? 'Remember the five dots. Then tap where the missing one was.' : `Remember the three dots. Then the chart turns ${turnWord}. Tap where the missing dot ends up.`,
+    input: null, stim: more ? 2200 : 1700, truth: () => T, zone: () => ({ type: 'ring', at: T, unit: 1 }), unit: e => `${fmt(e * 100)}%`,
+    draw(ph, k, el) {
+      if (ph === 'stim') { if (el < (more ? 1.7 : 1.2)) pts.forEach(p => disc(p, r(), C.ink)); return; }
+      pts.slice(0, n - 1).forEach(p => disc(rot(p), r(), C.ink));
+      if (turn && ph === 'play') { const c = { x: .9, y: .1 }, a0 = -Math.PI / 2, a1 = a0 + turn * DEG * .9; arcStroke(c, .045, a0, a1, C.muted, LW * .8, null, turn < 0); const tip = along(c, a1, .045), ta = a1 + (turn > 0 ? Math.PI / 2 : -Math.PI / 2); for (const s of [-1, 1]) seg(tip, along(tip, ta + Math.PI + s * .6, .018), C.muted, LW * .8); }
+      if (ph === 'reveal') { if (this.input) seg(this.input, { x: lerp(this.input.x, T.x, k), y: lerp(this.input.y, T.y, k) }, C.red, LW * 1.4); disc(T, r(), C.green); }
+      if (this.input) reticle(this.input, C.ink);
+    },
+    judge() { const err = dist(this.input, T), o = fmt(err * 100); return { err, detail: o === '0' ? 'Exactly where it was.' : `You were ${o}% of the chart\u2019s width away.` }; }
+  };
+};
+addFormDefs('recall', { more: { name: 'Five dots', make: mkRecallX('more'), def: { stimHint: 'Memorise all five.' } }, turn: { name: 'Turning chart', make: mkRecallX('turn'), def: { tol: .2 } } });
+
+/* Level: a crooked room, or a tilted horizon, instead of the frame. */
+const mkLevelX = mode => function (d) {
+  const room = mode === 'room', vert = room && d.chance(.3), target = vert ? 0 : 90, tilt = d.sign() * d.f(11, 24) * DEG, V = { x: .5, y: .5 }, phi = -Math.PI / 2, dir = 1, L = .27;
+  const off = t => Math.abs(((t - target + 90) % 180 + 180) % 180 - 90);
+  let open; do { open = d.f(0, 180); } while (off(open) < 9 || off(open) > 40);
+  const context = () => {
+    g.save(); g.translate(.5 * S, .5 * S); g.rotate(tilt); g.strokeStyle = C.muted; g.lineWidth = Math.max(1, LW * .5); g.lineJoin = 'round';
+    const u = S;
+    if (room) {
+      g.strokeRect(-.2 * u, -.18 * u, .4 * u, .32 * u);
+      for (const [x1, y1, x2, y2] of [[-.2, -.18, -.44, -.42], [.2, -.18, .44, -.42], [-.2, .14, -.44, .4], [.2, .14, .44, .4]]) { g.beginPath(); g.moveTo(x1 * u, y1 * u); g.lineTo(x2 * u, y2 * u); g.stroke(); }
+      g.strokeRect(-.08 * u, -.12 * u, .16 * u, .12 * u); g.beginPath(); g.moveTo(0, -.12 * u); g.lineTo(0, 0); g.moveTo(-.08 * u, -.06 * u); g.lineTo(.08 * u, -.06 * u); g.stroke();
+    } else {
+      g.beginPath(); g.moveTo(-.6 * u, .16 * u); g.lineTo(.6 * u, .16 * u); g.stroke();
+      g.beginPath(); g.moveTo(-.6 * u, .16 * u); g.quadraticCurveTo(-.32 * u, .02 * u, -.12 * u, .16 * u); g.moveTo(.1 * u, .16 * u); g.quadraticCurveTo(.3 * u, .06 * u, .55 * u, .16 * u); g.stroke();
+      g.beginPath(); g.arc(.26 * u, -.22 * u, .05 * u, 0, TAU); g.stroke();
+      for (let j = 1; j <= 3; j++) { g.beginPath(); g.moveTo(-.5 * u, (.16 + j * .06) * u); g.lineTo(.5 * u, (.16 + j * .06) * u); g.globalAlpha = .6 - j * .15; g.stroke(); } g.globalAlpha = 1;
+    }
+    g.restore();
+  };
+  return {
+    prompt: room ? `The room is crooked. Turn the line until it is perfectly ${vert ? 'vertical' : 'horizontal'}.` : 'The horizon is tilted. Turn the line until it is perfectly horizontal.',
+    V, phi, dir, line: true, input: open, touched: false, truth: () => target,
+    zone: () => ({ type: 'arc', c: V, r: L + .05, a: phi + target * DEG, both: true }), unit: e => `${fmt(e)}\u00B0`,
+    draw(ph, k) {
+      context(); const a = phi + this.input * DEG;
+      if (ph === 'reveal') { const aT = phi + target * DEG; seg(along(V, aT, -L * 1.2), along(V, aT, L * 1.2), C.green, LW * .8, [.022, .02]); }
+      seg(along(V, a, -L), along(V, a, L), C.ink, LW);
+      if (ph === 'play') for (const s of [-1, 1]) ring(along(V, a, s * L), Math.max(6, S * .018), C.ink, LW * .8, C.stage);
+    },
+    judge() { const err = off(this.input), o = fmt(err); return { err, detail: o === '0' ? 'Perfectly level.' : `Your line was ${o}\u00B0 off.` }; }
+  };
+};
+addFormDefs('level', { room: { name: 'Crooked room', make: mkLevelX('room') }, horizon: { name: 'Tilted horizon', make: mkLevelX('horizon') } });
 const SPATIAL = ['split', 'angle', 'centre', 'corner', 'crossing', 'fill', 'level', 'halve', 'match'], EVENT = ['count', 'clock', 'colour', 'tunnel', 'landing', 'recall', 'hold'], ORDER = SPATIAL.concat(EVENT);
 const HINTS = {
   point: 'Tap to place your mark.',
@@ -1773,6 +2260,14 @@ function skyExtras(c, W, H, now, o) {
     for (let j = k0 - 2; j <= k0; j++) { const dd = dice('fw-' + j); burst(c, dd.f(.12, .88) * W, dd.f(.06, .3) * H, dd.f(.07, .12) * m, (now - j * period) / 1000, 1.9, SPARK[dd.pick(['gold', 'ivory', 'coral', 'gold'])], 18); }
   }
 }
+/* ---------- step 3: the new forms of the original tests join the rotation from Daily No. 22 ---------- */
+const F3 = 22;
+for (const [t, ids] of Object.entries({
+  split: ['curve', 'circle'], angle: ['copy', 'reflex'], centre: ['three'], corner: ['pentagon', 'hexagon'], crossing: ['box'], halve: ['hidden'],
+  fill: ['pour'], match: ['shapes', 'double'], count: ['swarm', 'sizes', 'stars', 'fireflies', 'birds'], clock: ['down', 'fade'],
+  tunnel: ['speedup', 'slowdown', 'train', 'comet', 'boat'], landing: ['bounce', 'lake'], hold: ['two'], colour: ['between'], recall: ['more', 'turn'], level: ['room', 'horizon']
+})) addForms(t, ids.map(id => ({ id, from: F3 })));
+addForms('landing', [{ id: 'moon', only: 'moon' }, { id: 'wind', only: 'wind' }]);
 const KEY = 'eyeball.v1';
 let save;
 const blank = () => ({ v: 1, days: {}, stats: { played: 0, sum: 0, best: 0, streak: 0, max: 0, last: 0 }, practice: {}, warm: false });
@@ -2052,7 +2547,7 @@ function primaryAction() {
 /* ---------- input ---------- */
 const touched = () => { if (game.phase !== 'play') return; startClock(performance.now()); el.primary.disabled = false; if (game.mode === 'warm') hintText.textContent = 'Good. Drag anywhere on the chart to adjust. Lock in when it looks right.'; else if (game.inst.def.kind === 'point') hintText.textContent = ADJUST; };
 function setPoint(p) { const i = game.inst; i.input = i.constrain ? i.constrain(p) : { x: clamp(p.x, .02, .98), y: clamp(p.y, .02, .98) }; touched(); }
-function setAngle(o) { const i = game.inst; i.input = i.line ? ((o % 180) + 180) % 180 : clamp(o, 0, 180); i.touched = true; touched(); }
+function setAngle(o) { const i = game.inst; i.input = i.line ? ((o % 180) + 180) % 180 : clamp(o, 0, i.maxA || 180); i.touched = true; touched(); }
 function setLevel(h) { const i = game.inst; i.input = clamp(h, 0, 1); i.touched = true; touched(); }
 function setNumber(n) { const i = game.inst; i.input = clamp(Math.round(n), i.nmin || 1, i.nmax || 160); el.numRange.value = i.input; touched(); }
 const norm = e => { const r = stage.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
@@ -2089,7 +2584,7 @@ function endDrag(e) {
   if (game.phase !== 'play' || e.type === 'pointercancel' || d.moved || d.fresh) return;
   const inst = game.inst, kind = inst.def.kind, p = norm(e);
   if (kind === 'point') setPoint(p);
-  else if (kind === 'angle') { let o = inst.dir * wrapPi(angAt(p) - inst.phi) / DEG; if (!inst.line && o < 0) o = o > -90 ? 0 : 180; setAngle(o); }
+  else if (kind === 'angle') { let o = inst.dir * wrapPi(angAt(p) - inst.phi) / DEG; if (inst.maxA > 180) { if (o < 0) o += 360; } else if (!inst.line && o < 0) o = o > -90 ? 0 : 180; setAngle(o); }
   else setLevel(inst.tapLevel ? inst.tapLevel(p) : (inst.bottom - p.y) / inst.H);
 }
 stage.addEventListener('pointerup', endDrag);
