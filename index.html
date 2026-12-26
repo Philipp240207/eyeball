@@ -91,6 +91,37 @@ main{flex:1;display:flex;flex-direction:column}
 .chip{border:0;border-radius:999px;padding:7px 12px;font-size:14px;background:var(--wash);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair)}
 .chip:hover{background:var(--line)}
 .cond{color:var(--gold-hi);font:italic 400 16px/1.35 var(--display);max-width:26em}
+/* step 6: star chart and your eye */
+.chart{display:grid;gap:14px;align-content:start;padding-bottom:24px;max-width:640px;width:100%;margin:0 auto}
+.chart h2{font:400 clamp(34px,9vw,52px)/1 var(--display);letter-spacing:-.02em}
+.chart h3{font:400 24px/1.2 var(--display);margin-top:14px}
+.chart-lead,.chart-sub{color:var(--muted)}
+.chart-sub{font-size:14px;margin-top:2px}
+.chart-sky{aspect-ratio:1/1;max-height:520px;width:100%}
+.chart-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 20px}
+.chart-list h4{margin:0 0 4px;font:italic 400 19px/1.2 var(--display);color:var(--gold-hi)}
+.chart-list ul{list-style:none;padding:0;margin:0;display:grid;gap:5px}
+.chart-list li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:9px;align-items:baseline;font-size:14px;color:var(--faint)}
+.chart-list li::before{content:"";width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--faint);transform:translateY(1px)}
+.chart-list li.on{color:var(--ink)}
+.chart-list li.on::before{background:var(--gold);box-shadow:0 0 8px rgba(233,181,80,.7)}
+.chart-stops{display:flex;flex-wrap:wrap;gap:6px}
+.chart-stops span{padding:4px 10px;border-radius:999px;font-size:13px;color:var(--faint);box-shadow:inset 0 0 0 1px var(--hair)}
+.chart-stops span.on{color:#1B1304;background:linear-gradient(180deg,#F6D588,#E2A63C);box-shadow:none}
+.eye-fams{display:grid;gap:8px}
+.eye-fam{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.4em;gap:10px;align-items:center;font-size:14px}
+.eye-fam b{font-weight:500}
+.eye-fam i{height:8px;border-radius:999px;background:var(--wash);overflow:hidden;display:block}
+.eye-fam i::after{content:"";display:block;height:100%;width:var(--v);background:linear-gradient(90deg,#E2A63C,#F6D588)}
+.eye-fam span{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.eye-say{color:var(--ink);margin:12px 0 4px}
+.eye-graph{width:100%;height:150px;display:block;margin-top:6px}
+.eye-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px;font-variant-numeric:tabular-nums}
+.eye-table th{font-weight:500;color:var(--muted);text-align:right;padding:6px 4px;border-bottom:1px solid var(--hair)}
+.eye-table td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--hair);color:var(--muted)}
+.eye-table th:first-child,.eye-table td:first-child{text-align:left;color:var(--ink)}
+.eye-empty{color:var(--muted)}
+.res-star{color:var(--gold-hi);font-size:15px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -151,6 +182,7 @@ main{flex:1;display:flex;flex-direction:column}
     </div>
     <div class="home-links">
       <button class="text-btn" id="archiveBtn" type="button" hidden>Archive</button>
+      <button class="text-btn" id="chartBtn" type="button">Star chart</button>
       <button class="text-btn" id="labBtn" type="button" hidden>Lab</button>
       <button class="text-btn" id="howBtn" type="button" aria-expanded="false" aria-controls="howList">How it works</button>
     </div>
@@ -370,6 +402,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <p class="res-say" id="resSay"></p>
     <p class="res-goal" id="resLine"></p>
     <p class="res-note" id="resRest" hidden>Yesterday was a rest night, so your streak lives on.</p>
+    <p class="res-star" id="resStar" hidden></p>
     <div class="res-act">
       <div class="actions">
         <button class="btn" id="copyBtn" type="button">Copy result</button>
@@ -395,6 +428,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
       <ol id="ladder"></ol>
     </details>
     <dl class="stats" id="resStats"></dl>
+    <button class="text-btn" id="resChartBtn" type="button">Your star chart and stats</button>
     <p class="next" id="resNext">Next Daily in <span id="resCountdown"></span></p>
     <p class="teaser" id="resTeaser" hidden></p>
   </div>
@@ -428,6 +462,20 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <h3>Try any test in any form</h3>
   <div class="lab-tests" id="labTests"></div>
   <div><button class="text-btn" id="labBack" type="button">Back to the start</button></div>
+</section>
+<section id="chart" class="screen chart" hidden>
+  <h2>Star chart</h2>
+  <p class="chart-lead" id="chartLead"></p>
+  <div class="chart-sky plate"><canvas id="chartCanvas" aria-hidden="true"></canvas></div>
+  <div class="chart-list" id="chartList"></div>
+  <h3>Places you have seen</h3>
+  <p class="chart-sub">On the way up</p>
+  <div class="chart-stops" id="chartUp"></div>
+  <p class="chart-sub">On the way down, on Microscope nights</p>
+  <div class="chart-stops" id="chartDown"></div>
+  <h3>Your eye</h3>
+  <div id="eyeBox"></div>
+  <div><button class="text-btn" id="chartBack" type="button">Back to the start</button></div>
 </section>
 </main>
 </div>
@@ -2239,7 +2287,7 @@ function streakAlive(today) {
 }
 
 /* ---------- the long-term log: one small line per finished Daily, kept after the full record is gone ---------- */
-const logLine = rec => ({ t: rec.rounds.reduce((a, r) => a + r.score, 0), s: rec.rounds.map(r => [r.type, r.score, r.form || 0]), l: rec.late ? 1 : 0 });
+const logLine = rec => Object.assign({ t: rec.rounds.reduce((a, r) => a + r.score, 0), s: rec.rounds.map(r => [r.type, r.score, r.form || 0]), l: rec.late ? 1 : 0 }, rec.special ? { sp: rec.special } : {}, rec.seeing && rec.seeing !== 'clear' ? { se: rec.seeing } : {});
 function logDay(day, rec) {
   save.log = save.log || {};
   rec.rounds.forEach((r, i) => { if (rec.forms && rec.forms[i]) r.form = rec.forms[i]; });
@@ -2813,7 +2861,7 @@ function finishDaily(rec) {
     st.played++; st.sum += total; st.best = Math.max(st.best, total);
     st.streak = nextStreak(st, game.day, rec); st.max = Math.max(st.max, st.streak); st.last = game.day;
   }
-  logDay(game.day, rec);
+  logDay(game.day, rec); awardStars(game.day);
   for (const k of Object.keys(save.days)) if (+k < today - 45) delete save.days[k];
 }
 function next() {
@@ -3010,6 +3058,8 @@ function renderResult() {
   $('ladder').innerHTML = L.map((st, j) => `<li class="${j <= s.i ? 'got' : j === s.i + 1 ? 'nxt' : ''}"><b>${cap(st.name)}</b><span>${st.v} ${st.u}</span><i>${st.at}</i></li>`).join('');
   $('resStats').innerHTML = statsHTML();
   const tz = viewDay === todayNo() ? teaser(viewDay) : ''; $('resTeaser').textContent = tz; $('resTeaser').hidden = !tz; $('resRest').hidden = !rec.rest;
+  const ns = Object.entries(save.stars || {}).filter(([, d]) => d === viewDay).map(([id]) => STAR_TEXT[id]).filter(Boolean);
+  $('resStar').textContent = ns.length ? (ns.length === 1 ? 'A new star in your chart: ' : 'New stars in your chart: ') + ns.map(([t, k]) => `${t} (${k})`).join('; ') + '.' : ''; $('resStar').hidden = !ns.length;
   $('copyBtn').textContent = SHARE_LABEL; $('copyBox').hidden = true;
   tickClock(); cmpRender();
 }
@@ -3182,6 +3232,85 @@ RENDER.lab = renderLab;
 $('labBtn').addEventListener('click', () => show('lab'));
 $('labBack').addEventListener('click', () => show('home'));
 $('labTests').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) startPractice(b.dataset.t, b.dataset.f || null); });
+/* ---------- step 6: the star chart (milestones as constellations) and your eye (stats per test and family) ---------- */
+const CONSTS = [
+  { id: 'lens', name: 'The Lens', pts: [[.5, .14], [.84, .5], [.5, .86], [.16, .5]], ring: true, stars: [['pin1', 'Your first Pin-sharp score, 95 or more'], ['p100', 'A perfect 100 on any test'], ['pin3', 'Three Pin-sharp scores in one Daily'], ['t450', '450 points or more in one Daily']] },
+  { id: 'lantern', name: 'The Lantern', pts: [[.5, .12], [.74, .44], [.5, .88], [.26, .44]], ring: true, stars: [['s3', '3 nights in a row'], ['s7', '7 nights in a row'], ['n30', '30 Dailies played'], ['n100', '100 Dailies played']] },
+  { id: 'compass', name: 'The Compass', pts: [[.5, .1], [.88, .5], [.5, .9], [.12, .5]], cross: true, stars: [['met10', 'Met 10 different tests'], ['met25', 'Met 25 different tests'], ['night', 'Played on a special night'], ['virus', 'Dived past a flu virus on a Microscope night']] },
+  { id: 'comet', name: 'The Comet', pts: [[.14, .84], [.38, .6], [.62, .42], [.88, .16]], stars: [['moon', 'Saw as far as the Moon'], ['saturn', 'Saw as far as Saturn'], ['orion', 'Saw as far as the Orion Nebula'], ['heart', 'Saw as far as the heart of the Milky Way']] }
+];
+const STAR_TEXT = Object.fromEntries(CONSTS.flatMap(c => c.stars.map(([id, t]) => [id, [t, c.name]])));
+const logList = () => Object.entries(save.log || {}).map(([d, e]) => Object.assign({ d: +d }, e)).sort((a, b) => a.d - b.d);
+function starChecks() {
+  const log = logList(), scores = log.flatMap(e => e.s.map(x => x[1])), st = save.stats, met = Object.keys(save.met || {}).length;
+  const up = Math.max(0, ...log.filter(e => e.sp !== 'micro').map(e => e.t)), down = Math.max(0, ...log.filter(e => e.sp === 'micro').map(e => e.t));
+  return {
+    pin1: scores.some(x => x >= 95), p100: scores.some(x => x >= 100), pin3: log.some(e => e.s.filter(x => x[1] >= 95).length >= 3), t450: log.some(e => e.t >= 450),
+    s3: st.max >= 3, s7: st.max >= 7, n30: st.played >= 30, n100: st.played >= 100,
+    met10: met >= 10, met25: met >= 25, night: log.some(e => !!e.sp), virus: down >= 300,
+    moon: up >= 170, saturn: up >= 295, orion: up >= 420, heart: up >= 445
+  };
+}
+function awardStars(day) {
+  save.stars = save.stars || {}; const fresh = [];
+  for (const [id, ok] of Object.entries(starChecks())) if (ok && !(id in save.stars)) { save.stars[id] = day || 0; fresh.push(id); }
+  return fresh;
+}
+const chartC = surface('chartCanvas');
+function drawChart(now) {
+  const c = chartC.c, W = chartC.w, H = chartC.h; if (!W) return;
+  c.clearRect(0, 0, W, H);
+  const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0A0F2A'); bg.addColorStop(1, '#111838'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  const d = dice('chart-bg'); for (let i = 0; i < 160; i++) circ(c, d.next() * W, d.next() * H, d.f(.3, .9), `rgba(242,236,221,${d.f(.12, .5)})`);
+  const got = save.stars || {}, cw = W / 2, ch = H / 2;
+  CONSTS.forEach((k, n) => {
+    const ox = (n % 2) * cw, oy = Math.floor(n / 2) * ch, pad = Math.min(cw, ch) * .16, P = k.pts.map(([x, y]) => [ox + pad + x * (cw - 2 * pad), oy + pad * .7 + y * (ch - 2.2 * pad)]);
+    const lit = k.stars.map(([id]) => id in got), order = k.cross ? [[0, 2], [1, 3]] : P.map((_, i) => [i, i + 1]).filter(([, j]) => j < P.length || k.ring).map(([i, j]) => [i, j % P.length]);
+    for (const [i, j] of order) { const on = lit[i] && lit[j]; c.save(); c.strokeStyle = on ? 'rgba(233,181,80,.75)' : 'rgba(164,168,196,.18)'; c.lineWidth = on ? 1.6 : 1; if (!on) c.setLineDash([3, 5]); c.beginPath(); c.moveTo(P[i][0], P[i][1]); c.lineTo(P[j][0], P[j][1]); c.stroke(); c.restore(); }
+    P.forEach(([x, y], i) => {
+      if (lit[i]) { const tw = reduced ? 1 : .85 + .15 * Math.sin(now / 600 + i * 1.7 + n); lighter(c, () => { glow(c, x, y, 20 * tw, GOLD, .5); spikes(c, x, y, 13 * tw, '255,240,210', 1); }); circ(c, x, y, 3.4, '#FFF6DE'); }
+      else { circ(c, x, y, 2.6, 'rgba(164,168,196,.45)'); }
+    });
+    const cnt = lit.filter(Boolean).length, fs = Math.max(13, Math.min(18, W / 26));
+    c.textAlign = 'center'; c.fillStyle = cnt === 4 ? `rgb(${GOLD})` : `rgb(${IVORY})`; c.font = `italic 400 ${fs}px ${FD}`; c.fillText(k.name, ox + cw / 2, oy + ch - pad * .5);
+    c.fillStyle = 'rgba(164,168,196,.8)'; c.font = `500 ${fs * .7}px ${FB}`; c.fillText(`${cnt} of 4`, ox + cw / 2, oy + ch - pad * .5 + fs * .95);
+  });
+}
+function eyeStats() {
+  const per = {}, fam = {}, log = logList();
+  for (const e of log) for (const [t, sc] of e.s) { const p = per[t] || (per[t] = { n: 0, sum: 0, best: 0 }); p.n++; p.sum += sc; p.best = Math.max(p.best, sc); }
+  for (const [t, p] of Object.entries(per)) { const f = FAMILY[t]; if (!f) continue; const q = fam[f] || (fam[f] = { n: 0, sum: 0 }); q.n += p.n; q.sum += p.sum; }
+  return { per, fam, log };
+}
+function renderChart() {
+  const got = save.stars || {}, total = Object.keys(got).length;
+  $('chartLead').textContent = total ? `${total} of 16 stars lit. Each milestone lights one star, and four stars make a constellation.` : 'Each milestone lights one star, and four stars make a constellation. Your first Daily is a good start.';
+  $('chartList').innerHTML = CONSTS.map(k => `<div><h4>${k.name}</h4><ul>${k.stars.map(([id, t]) => `<li class="${id in got ? 'on' : ''}">${t}</li>`).join('')}</ul></div>`).join('');
+  const log = logList(), up = Math.max(0, ...log.filter(e => e.sp !== 'micro').map(e => e.t)), down = Math.max(0, ...log.filter(e => e.sp === 'micro').map(e => e.t)), dived = log.some(e => e.sp === 'micro');
+  $('chartUp').innerHTML = STOPS.map(s => `<span class="${log.length && up >= s.at ? 'on' : ''}">${s.short}</span>`).join('');
+  $('chartDown').innerHTML = MICRO.map(s => `<span class="${dived && down >= s.at ? 'on' : ''}">${s.short}</span>`).join('');
+  const E = eyeStats(), box = $('eyeBox');
+  if (!E.log.length) { box.innerHTML = '<p class="eye-empty">Finish a Daily and the profile of your eye appears here.</p>'; return; }
+  const fams = FAMS.map(f => [f, E.fam[f]]).filter(([, q]) => q && q.n);
+  const avg = q => Math.round(q.sum / q.n), ranked = fams.filter(([, q]) => q.n >= 3).sort((a, b) => avg(b[1]) - avg(a[1]));
+  const say = ranked.length >= 2 ? `Your strongest family is ${FAM_NAME[ranked[0][0]]}, with an average of ${avg(ranked[0][1])}. ${FAM_NAME[ranked[ranked.length - 1][0]]} is the hardest for you, at ${avg(ranked[ranked.length - 1][1])}.` : 'After a few more Dailies, this shows which family of tests suits your eye best.';
+  const last = E.log.slice(-30), Wg = 600, Hg = 150, X = i => last.length < 2 ? Wg / 2 : 16 + i * (Wg - 32) / (last.length - 1), Y = t => Hg - 14 - t / 500 * (Hg - 28);
+  const line = last.map((e, i) => `${X(i).toFixed(1)},${Y(e.t).toFixed(1)}`).join(' ');
+  const graph = `<svg class="eye-graph" viewBox="0 0 ${Wg} ${Hg}" preserveAspectRatio="none" role="img" aria-label="Your totals over your last ${last.length} Dailies">
+    ${[0, 250, 500].map(v => `<line x1="0" x2="${Wg}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(242,236,221,.12)" stroke-width="1"/>`).join('')}
+    <polyline points="${line}" fill="none" stroke="#E9B550" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    ${last.map((e, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(e.t).toFixed(1)}" r="3" fill="${e.sp === 'micro' ? '#8FB8FF' : '#F7D78C'}"/>`).join('')}</svg>`;
+  const rows = Object.entries(E.per).filter(([t]) => CH[t]).sort((a, b) => FAMS.indexOf(FAMILY[a[0]]) - FAMS.indexOf(FAMILY[b[0]]) || CH[a[0]].name.localeCompare(CH[b[0]].name));
+  box.innerHTML = `<div class="eye-fams">${fams.map(([f, q]) => `<div class="eye-fam"><b>${FAM_NAME[f]}</b><i style="--v:${avg(q)}%"></i><span>${avg(q)}</span></div>`).join('')}</div>
+    <p class="eye-say">${say}</p>
+    <p class="chart-sub">Your totals over the last ${last.length === 1 ? 'Daily' : last.length + ' Dailies'}, out of 500</p>${graph}
+    <table class="eye-table"><thead><tr><th>Test</th><th>Played</th><th>Average</th><th>Best</th></tr></thead><tbody>${rows.map(([t, p]) => `<tr><td>${CH[t].name}</td><td>${p.n}</td><td>${Math.round(p.sum / p.n)}</td><td>${p.best}</td></tr>`).join('')}</tbody></table>`;
+}
+RENDER.chart = renderChart;
+$('chartBtn').addEventListener('click', () => show('chart'));
+$('resChartBtn').addEventListener('click', () => show('chart'));
+$('chartBack').addEventListener('click', () => show('home'));
+(function loopChart(now) { if (current === 'chart') drawChart(now); requestAnimationFrame(loopChart); })(0);
 /* ---------- boot ---------- */
 new ResizeObserver(fit).observe(wrap);
 new ResizeObserver(() => { panelH = $('briefPanel').offsetHeight; el.brief.style.setProperty('--panel', panelH + 'px'); }).observe($('briefPanel'));
@@ -3190,7 +3319,7 @@ new MutationObserver(readTokens).observe(document.documentElement, { attributes:
 
 function start(data) {
   save = data && data.save && data.save.v === 1 ? upgrade(data.save) : load();
-  shownDay = todayNo(); readTokens(); renderPrefs(); show('home'); requestAnimationFrame(frame); cmpInit();
+  shownDay = todayNo(); readTokens(); renderPrefs(); awardStars(0); persist(); show('home'); requestAnimationFrame(frame); cmpInit();
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ save }));
