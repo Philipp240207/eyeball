@@ -20,6 +20,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="artifact-thumbnail" href="og.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Eyeball">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23070A1A'/%3E%3Ccircle cx='50' cy='50' r='40' fill='%23F4F1F8'/%3E%3Ccircle cx='50' cy='50' r='21' fill='%23E9B550'/%3E%3Ccircle cx='50' cy='50' r='9.5' fill='%230B0714'/%3E%3Ccircle cx='43' cy='43' r='4' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"Fraunces";src:url("fonts/fraunces.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -169,6 +174,18 @@ ol.recap li{grid-template-columns:minmax(0,1fr) auto auto}
 .grp-join b{font-weight:600;color:var(--gold-hi)}
 @media (min-width:900px){.grp-join{margin-left:0}}
 .grp>.text-btn,.grp-act .text-btn{justify-self:start;align-self:center}
+.sheet{position:fixed;inset:0;z-index:60;display:grid;align-items:end;justify-items:center;background:rgba(3,5,14,.62)}
+.sheet-card{width:min(100%,440px);max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:24px 22px calc(18px + env(safe-area-inset-bottom));display:grid;gap:16px;box-shadow:0 -20px 60px rgba(0,0,0,.45)}
+.sheet-title{font:400 30px/1.05 var(--display);letter-spacing:-.015em}
+.sheet-body{display:grid;gap:14px}
+.sheet-body p{color:var(--muted);font-size:15px;line-height:1.5}
+.sheet-body ol{margin:0;padding-left:1.3em;display:grid;gap:8px;color:var(--ink);font-size:15px;line-height:1.45}
+.times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.times button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px/1 var(--body);font-variant-numeric:tabular-nums}
+.times button[aria-pressed="true"]{border-color:var(--gold);background:rgba(233,181,80,.14);color:var(--gold-hi)}
+.sheet-body .btn{width:100%;text-decoration:none}
+.sheet .text-btn{justify-self:center;align-self:auto}
+@media (min-width:600px){.sheet{align-items:center}.sheet-card{border-radius:22px;border-bottom:1px solid var(--line);padding-bottom:18px}}
 </style>
 </head>
 <body>
@@ -233,6 +250,8 @@ ol.recap li{grid-template-columns:minmax(0,1fr) auto auto}
       <button class="text-btn" id="chartBtn" type="button">Star chart</button>
       <button class="text-btn" id="labBtn" type="button" hidden>Lab</button>
       <button class="text-btn" id="howBtn" type="button" aria-expanded="false" aria-controls="howList">How it works</button>
+      <button class="text-btn" id="remindBtn" type="button">Reminder</button>
+      <button class="text-btn" id="installBtn" type="button" hidden>Install as an app</button>
     </div>
     <div class="how-wrap" id="howList" hidden>
     <ul class="how">
@@ -478,6 +497,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <dl class="stats" id="resStats"></dl>
     <button class="text-btn" id="resChartBtn" type="button">Your star chart and stats</button>
     <p class="next" id="resNext">Next Daily in <span id="resCountdown"></span></p>
+    <button class="text-btn" id="resRemindBtn" type="button">Remind me every day</button>
     <p class="teaser" id="resTeaser" hidden></p>
   </div>
 </section>
@@ -525,6 +545,13 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <div id="eyeBox"></div>
   <div><button class="text-btn" id="chartBack" type="button">Back to the start</button></div>
 </section>
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 class="sheet-title" id="sheetTitle"></h2>
+    <div class="sheet-body" id="sheetBody"></div>
+    <button class="text-btn" id="sheetClose" type="button">Close</button>
+  </div>
+</div>
 </main>
 </div>
 
@@ -3671,6 +3698,67 @@ $('picBtn').addEventListener('click', async () => {
   } catch (e) { $('picBox').hidden = false; $('picCap').textContent = 'The picture could not be made in this browser.'; }
   finally { btn.disabled = false; }
 });
+/* ---------- Step 8: a daily reminder in the player's own calendar, and installing Eyeball as an app ---------- */
+const sheet = { back: null };
+function openSheet(title, body) {
+  sheet.back = document.activeElement;
+  $('sheetTitle').textContent = title; const b = $('sheetBody'); b.textContent = ''; b.append(...body);
+  $('sheet').hidden = false; document.body.style.overflow = 'hidden';
+  const first = b.querySelector('button, a'); (first || $('sheetClose')).focus({ preventScroll: true });
+}
+function closeSheet() {
+  if ($('sheet').hidden) return;
+  $('sheet').hidden = true; document.body.style.overflow = '';
+  if (sheet.back && sheet.back.focus) sheet.back.focus({ preventScroll: true });
+}
+$('sheetClose').addEventListener('click', closeSheet);
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet(); });
+document.addEventListener('keydown', e => {
+  if ($('sheet').hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSheet(); return; }
+  if (e.key === 'Tab') { const f = [...$('sheet').querySelectorAll('button, a[href]')].filter(x => !x.hidden); const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+}, true);
+
+/* The calendar files repeat every day at a local time, wherever the player is; they live beside the page on the website. */
+const REMIND = [[8, 0], [12, 30], [18, 0], [21, 0]];
+const remindKey = ([h, m]) => String(h).padStart(2, '0') + String(m).padStart(2, '0');
+function remindLinks(t) {
+  const k = remindKey(t), base = ON_SITE ? '' : SITE, d = new Date(); d.setDate(d.getDate() + 1);
+  const day = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  const end = new Date(2000, 0, 1, t[0], t[1] + 5), e = String(end.getHours()).padStart(2, '0') + String(end.getMinutes()).padStart(2, '0');
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: 'Eyeball: today’s Daily', details: `Five quick tests. How far can you see today?\n${SITE_URL}`, dates: `${day}T${k}00/${day}T${e}00`, recur: 'RRULE:FREQ=DAILY' });
+  return { ics: `${base}reminders/eyeball-${k}.ics`, google: `https://calendar.google.com/calendar/render?${q}` };
+}
+function openRemind() {
+  let pick = REMIND.findIndex(t => remindKey(t) === save.remind); if (pick < 0) pick = 2;
+  const label = t => new Date(2000, 0, 1, t[0], t[1]).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const times = hEl('div', { class: 'times', role: 'group', 'aria-label': 'Time of the reminder' });
+  const ics = hEl('a', { class: 'btn', id: 'icsLink', target: ON_SITE ? null : '_blank', rel: 'noopener' }, 'Apple or Outlook calendar');
+  const google = hEl('a', { class: 'btn ghost', id: 'gcalLink', target: '_blank', rel: 'noopener' }, 'Google Calendar');
+  const set = i => { pick = i; save.remind = remindKey(REMIND[i]); persist(); const l = remindLinks(REMIND[i]); ics.href = l.ics; google.href = l.google; [...times.children].forEach((b, j) => b.setAttribute('aria-pressed', String(j === i))); };
+  REMIND.forEach((t, i) => times.append(hEl('button', { type: 'button', 'aria-pressed': 'false', onclick: () => set(i) }, label(t))));
+  set(pick);
+  openSheet('A daily reminder', [hEl('p', { text: 'Pick a time, then add the reminder to your calendar. It repeats every day at that time, in your own time zone. Nothing is sent to anyone.' }), times, ics, google]);
+  times.children[pick].focus({ preventScroll: true });
+}
+$('remindBtn').addEventListener('click', openRemind);
+$('resRemindBtn').addEventListener('click', openRemind);
+
+/* Installing: browsers that can offer it get the real prompt; iPhone and iPad get the two steps for Safari's share menu. */
+const IOS = (() => { try { return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); } catch (e) { return false; } })();
+const STANDALONE = (() => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } })();
+let installEvt = null;
+function updateInstall() { $('installBtn').hidden = !(ON_SITE && !STANDALONE && (installEvt || IOS)); }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; updateInstall(); });
+addEventListener('appinstalled', () => { installEvt = null; $('installBtn').hidden = true; });
+$('installBtn').addEventListener('click', async () => {
+  if (installEvt) { const ev = installEvt; installEvt = null; try { await ev.prompt(); await ev.userChoice; } catch (e) {} updateInstall(); return; }
+  openSheet('Eyeball as an app', [hEl('p', { text: 'Put Eyeball on your home screen. It then opens full screen, like an app, and works without a connection too.' }),
+    hEl('ol', {}, hEl('li', { text: 'Tap the Share button in Safari: the square with the arrow pointing up.' }), hEl('li', { text: 'Scroll down and tap Add to Home Screen, then Add.' }))]);
+});
+updateInstall();
+/* The service worker only runs on the website: it serves the newest page whenever the network answers and the last good copy when it does not. */
+if (ON_SITE && location.protocol === 'https:' && 'serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 /* ---------- boot ---------- */
 new ResizeObserver(fit).observe(wrap);
 new ResizeObserver(() => { panelH = $('briefPanel').offsetHeight; el.brief.style.setProperty('--panel', panelH + 'px'); }).observe($('briefPanel'));

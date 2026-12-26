@@ -2,12 +2,15 @@
 
 A daily eye test for your sense of proportion. Five quick tests a day, the same five for everyone.
 
-This is a static site: `index.html`, the `fonts` and `icons` folders and `og.jpg` (the link preview picture).
-No build step and no server code.
+This is a static site with no build step and no server code:
+- `index.html`: the whole game.
+- `fonts`, `icons` and `og.jpg` (the link preview picture).
+- `manifest.webmanifest` and `sw.js`: let players install Eyeball as an app and play offline.
+- `reminders`: calendar files for the daily reminder, one per time of day.
 
 ## Publish with GitHub Pages
 
-1. Put `index.html`, `og.jpg` and the `fonts` and `icons` folders in the root of a public repository.
+1. Put all of these files and folders in the root of a public repository.
 2. In the repository, open Settings, then Pages.
 3. Under "Build and deployment", choose "Deploy from a branch", pick the `main` branch and the `/ (root)` folder, and save.
 4. The site appears at `https://<username>.github.io/<repository>/` after a minute or two.
