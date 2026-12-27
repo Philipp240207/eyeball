@@ -9,14 +9,14 @@ DTSTAMP:20261226T120000Z
 DTSTART:20261227T180000
 DURATION:PT5M
 RRULE:FREQ=DAILY
-SUMMARY:Eyeball: today's Daily
+SUMMARY:Eyeball: today's Daily Dive
 DESCRIPTION:Five quick tests. How far can you see today?\nhttps://philipp24
  0207.github.io/eyeball/
 URL:https://philipp240207.github.io/eyeball/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Eyeball: today's Daily
+DESCRIPTION:Eyeball: today's Daily Dive
 TRIGGER:PT0M
 END:VALARM
 END:VEVENT
