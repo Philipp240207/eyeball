@@ -288,7 +288,7 @@ ol.recap li{grid-template-columns:minmax(0,1fr) auto auto}
     <p class="today" id="homeToday" hidden></p>
     <p class="cond" id="homeCond" hidden></p>
     <div class="actions">
-      <button class="btn" id="startBtn" type="button">Begin today's Daily</button>
+      <button class="btn" id="startBtn" type="button">Begin the Daily Dive</button>
     </div>
     <div class="grp-join" id="joinBox" hidden></div>
     <div class="home-links">
@@ -318,7 +318,7 @@ ol.recap li{grid-template-columns:minmax(0,1fr) auto auto}
     <label class="pref" id="prefPrivateRow" hidden><input type="checkbox" id="prefPrivate"><span>Keep my points out of today’s numbers.</span></label>
     <p class="lang-row" id="langRow"><span>Language</span> <button class="text-btn" type="button" data-lang="en" lang="en">English</button> <button class="text-btn" type="button" data-lang="de" lang="de">Deutsch</button></p>
     </div>
-    <p class="next" id="homeNext" hidden>Next Daily in <span id="homeCountdown"></span></p>
+    <p class="next" id="homeNext" hidden>Next Daily Dive in <span id="homeCountdown"></span></p>
     <p class="teaser" id="homeTeaser" hidden></p>
   </div>
   <div class="home-sky" id="homeSky">
@@ -543,7 +543,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     </details>
     <dl class="stats" id="resStats"></dl>
     <button class="text-btn" id="resChartBtn" type="button">Your star chart and stats</button>
-    <p class="next" id="resNext">Next Daily in <span id="resCountdown"></span></p>
+    <p class="next" id="resNext">Next Daily Dive in <span id="resCountdown"></span></p>
     <button class="text-btn" id="resRemindBtn" type="button">Remind me every day</button>
     <p class="teaser" id="resTeaser" hidden></p>
   </div>
@@ -554,7 +554,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .archive h2{font:400 clamp(48px,13vw,84px)/.92 var(--display);letter-spacing:-.035em}
 .archive>p{color:var(--muted);max-width:32em}
 .arch{list-style:none;padding:0;margin-top:6px;border-top:1px solid var(--hair);max-width:36em}
-.arch-row{width:100%;display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:14px;align-items:baseline;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);padding:14px 4px;transition:background .15s ease}
+.arch-row{width:100%;display:grid;grid-template-columns:5.8em minmax(0,1fr) auto;gap:14px;align-items:baseline;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);padding:14px 4px;transition:background .15s ease}
 .arch-row:hover{background:rgba(242,236,221,.045)}
 .arch-row b{font:400 22px/1.1 var(--display);letter-spacing:-.01em}
 .arch-row span{color:var(--muted);font-size:14px}
@@ -1318,7 +1318,6 @@ const DE = {
   "How small can you see today?": "Wie klein kannst du heute sehen?",
   "How far can you see today?": "Wie weit kannst du heute sehen?",
   "See how small you saw": "So klein hast du gesehen",
-  "Daily No. {} is done. You saw {}{} {}, {}.": v => `Daily Nr. ${v[0]} ist geschafft. Du sahst ${v[1] ? 'hinab bis ' : ''}${v[2]} ${v[3]}, ${v[4]}.`,
   "You are on test {} of 5 and can see {} {} so far.": v => `Du bist bei Test ${v[0]} von 5 und siehst bisher ${v[1]} ${v[2]}.`,
   ", from the archive. You saw": ", aus dem Archiv. Du sahst",
   ". Today you saw": ". Heute sahst du",
@@ -1335,11 +1334,9 @@ const DE = {
   "Sound is off": "Ton ist aus",
   "Share result": "Ergebnis teilen",
   "Copy result": "Ergebnis kopieren",
-  "Eyeball No. {}{}{}\n{} {} {}, {}\n{}/500 ": v => `Eyeball Nr. ${v[0]}${v[1]}${v[2]}\n${String(v[3]).replace('I saw down to', 'Ich sah hinab bis').replace('I saw', 'Ich sah')} ${v[4]} ${v[5]}, ${v[6]}\n${v[7]}/500 `,
   "Copied": "Kopiert",
   "Select and copy below": "Unten markieren und kopieren",
   "Seeing: ": "Sicht: ",
-  "<em>premieres No. {}</em>": "<em>Premiere in Nr. {}</em>",
   "The Lens": "Die Linse",
   "Your first Pin-sharp score, 95 or more": "Dein erstes Gestochen scharf, 95 oder mehr",
   "A perfect 100 on any test": "Eine perfekte 100 in irgendeinem Test",
@@ -1430,7 +1427,6 @@ const DE = {
   "Saved to your downloads. You can also drag the picture into a chat.": "In deinen Downloads gespeichert. Du kannst das Bild auch in einen Chat ziehen.",
   "Right-click the picture, or press and hold it, to save or copy it.": "Klick mit rechts auf das Bild oder halte es gedrückt, um es zu speichern oder zu kopieren.",
   "The picture could not be made in this browser.": "Das Bild konnte in diesem Browser nicht erstellt werden.",
-  "Eyeball: today’s Daily": "Eyeball: das heutige Daily",
   "Five quick tests. How far can you see today?\n{}": "Fünf schnelle Tests. Wie weit kannst du heute sehen?\n{}",
   "Time of the reminder": "Uhrzeit der Erinnerung",
   "Apple or Outlook calendar": "Apple- oder Outlook-Kalender",
@@ -1441,7 +1437,6 @@ const DE = {
   "Put Eyeball on your home screen. It then opens full screen, like an app, and works without a connection too.": "Leg Eyeball auf deinen Home-Bildschirm. Dann öffnet es sich im Vollbild wie eine App und funktioniert auch ohne Verbindung.",
   "Tap the Share button in Safari: the square with the arrow pointing up.": "Tippe in Safari auf den Teilen-Knopf: das Quadrat mit dem Pfeil nach oben.",
   "Scroll down and tap Add to Home Screen, then Add.": "Scroll nach unten und tippe auf Zum Home-Bildschirm, dann auf Hinzufügen.",
-  "Begin today's Daily": "Heutiges Daily beginnen",
   "Archive": "Archiv",
   "Star chart": "Sternkarte",
   "How it works": "So funktioniert's",
@@ -1461,7 +1456,6 @@ const DE = {
   "Your points count toward today’s numbers without your name or any id. A friend group shows the name you pick and your points to that group only.": "Deine Punkte zählen ohne Namen und ohne Kennung zu den heutigen Zahlen. Eine Freundesgruppe zeigt nur ihren Mitgliedern den Namen, den du wählst, und deine Punkte.",
   "Swap the Colour test for another one. For players who are colour-blind.": "Den Farbtest gegen einen anderen tauschen. Für farbenblinde Spieler.",
   "Keep my points out of today’s numbers.": "Meine Punkte aus den heutigen Zahlen heraushalten.",
-  "Next Daily in": "Nächstes Daily in",
   "Hue": "Farbton",
   "Saturation": "Sättigung",
   "Lightness": "Helligkeit",
@@ -1517,7 +1511,6 @@ const DE = {
   "Against clear": "Gegenüber klar",
   "Pin-sharp rate and records": "Gestochen scharf und Rekorde",
   "{}% of your tests were Pin-sharp, 95 or more. Your longest run of Pin-sharp tests in a row is {}.": "{} % deiner Tests waren gestochen scharf, also 95 oder mehr. Deine längste Serie gestochen scharfer Tests am Stück: {}.",
-  " Your best night was Daily No. {}, with {} points.": " Deine beste Nacht war Daily Nr. {} mit {} Punkten.",
   " Your 100s: {}.": " Deine Hunderter: {}.",
   "Odometer": "Kilometerzähler",
   "Add up all your nights and you have looked {} {} out into space.": "Zählst du alle deine Nächte zusammen, hast du {} {} weit ins All geschaut.",
@@ -1636,17 +1629,22 @@ const DE = {
   "Illusions against everyone": "Täuschungen im Vergleich mit allen",
   "Fills in after an illusion test on a Daily that others have played too.": "Füllt sich nach einem Täuschungstest in einem Daily, das auch andere gespielt haben.",
   "{}: you see through it better than {}% of players.": "{}: Du durchschaust die Täuschung besser als {} % der Spieler.",
+  "Today’s Daily Dive is done. You saw {}{} {}, {}.": v => `Der heutige Daily Dive ist geschafft. Du sahst ${v[0] ? 'hinab bis ' : ''}${v[1]} ${v[2]}, ${v[3]}.`,
+  "Continue the Daily Dive": "Daily Dive fortsetzen",
+  "Begin the Daily Dive": "Daily Dive beginnen",
+  ". You saw": ". Du sahst",
+  "Eyeball Daily Dive, {}{}{}": v => `Eyeball Daily Dive, ${v[0]}${v[1]}${v[2] === '. I saw down to' ? '. Ich sah hinab bis' : '. Ich sah'}`,
+  "Eyeball Daily Dive, {}{}{}\n{} {} {}, {}\n{}/500 ": v => `Eyeball Daily Dive, ${v[0]}${v[1]}${v[2]}\n${String(v[3]).replace('I saw down to', 'Ich sah hinab bis').replace('I saw', 'Ich sah')} ${v[4]} ${v[5]}, ${v[6]}\n${v[7]}/500 `,
+  "<em>premieres {}</em>": "<em>Premiere am {}</em>",
+  " Your best night was the Daily Dive of {}, with {} points.": " Deine beste Nacht war der Daily Dive vom {} mit {} Punkten.",
+  "Next Daily Dive in": "Nächster Daily Dive in",
+  "Eyeball: today’s Daily Dive": "Eyeball: der heutige Daily Dive",
   "{} dot{}": v => `${deNum(v[0])} ${v[1] ? 'Punkte' : 'Punkt'}`,
   "Stop at {}": "Stopp bei {}",
   "Tonight’s seeing: {}. {}": "Sicht heute Nacht: {}. {}",
-  "Daily No. {}": "Daily Nr. {}",
-  "Daily No. {}{}": "Daily Nr. {}{}",
   "{} test. {}": "Test {}. {}",
   "{} points. {}. {}": "{} Punkte. {}. {}",
-  "Continue Daily No. {}": "Daily Nr. {} fortsetzen",
-  "Begin Daily No. {}": "Daily Nr. {} beginnen",
   "Average {}": "Schnitt {}",
-  "Eyeball No. {}{}{}": v => `Eyeball Nr. ${v[0]}${v[1]}${v[2] === '. I saw down to' ? '. Ich sah hinab bis' : '. Ich sah'}`,
   "Language": "Sprache",
   "seconds": "Sekunden",
   "perfect": "perfekt",
@@ -3860,7 +3858,10 @@ const moodOf = s => s >= 95 ? 'wow' : s >= 70 ? 'happy' : s >= 50 ? '' : s >= 25
 function setMood(m) { for (const id of ['brandEye', 'briefEye']) { const e = $(id).firstElementChild; if (!e) continue; e.classList.remove(...MOODS); if (m) e.classList.add(m); } }
 
 /* ---------- days and saved state ---------- */
-const EPOCH = Date.UTC(2026, 11, 7); // Daily No. 1
+const EPOCH = Date.UTC(2026, 11, 7); // the first Daily Dive
+/* the Daily has a name, not a number: today's is the Daily Dive, an older one is named by its date */
+const dayDate = (d, o) => new Date(EPOCH + (d - 1) * 864e5).toLocaleDateString(LOCD, Object.assign({ timeZone: 'UTC' }, o));
+const diveName = d => d === todayNo() ? 'Daily Dive' : `Daily Dive, ${dayDate(d, { day: 'numeric', month: 'long' })}`;
 function todayNo() { const d = new Date(); return Math.max(1, Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5) + 1); }
 /* Daily No. 1 keeps the ten tests it launched with. From No. 2 on, three days share one shuffle of the nine
    spatial tests and seven days share two shuffles of the seven timed and memory tests, so every test comes round. */
@@ -4414,7 +4415,7 @@ function show(name) {
   if (name === 'result') renderResult();
   if (name === 'archive') renderArchive();
   if (RENDER[name]) RENDER[name]();
-  const modeNote = { daily: _t`Daily No. ${game.day}`, warm: _t('Warm-up'), practice: 'Lab' };
+  const modeNote = { daily: diveName(game.day), warm: _t('Warm-up'), practice: 'Lab' };
   $('barNote').textContent = name === 'play' ? modeNote[game.mode] : name === 'home' || name === 'result' ? (streakNow() > 1 ? _t`${streakNow()}-day streak` : '') : '';
   window.scrollTo(0, 0);
 }
@@ -4793,9 +4794,9 @@ function renderHome() {
   const day = todayNo(), rec = save.days[day], btn = $('startBtn'), note = $('homeToday');
   const jk = jkOf(rec), micro = (rec ? rec.special : plan(day).special) === 'micro';
   $('tagline').textContent = micro ? _t('How small can you see today?') : _t('How far can you see today?');
-  if (rec && rec.done) { const s = sightParts(totalOf(rec), jk); btn.textContent = jk === 'micro' ? _t('See how small you saw') : _t('See how far you saw'); note.hidden = false; note.textContent = _t`Daily No. ${day} is done. You saw ${jk === 'micro' ? 'down to ' : ''}${s.v} ${s.u}, ${whereText(s, jk)}.`; }
-  else if (rec && rec.rounds.length) { const s = sightParts(totalOf(rec), jk); btn.textContent = _t`Continue Daily No. ${day}`; note.hidden = false; note.textContent = _t`You are on test ${rec.rounds.length + 1} of 5 and can see ${s.v} ${s.u} so far.`; }
-  else { btn.textContent = _t`Begin Daily No. ${day}`; note.hidden = true; }
+  if (rec && rec.done) { const s = sightParts(totalOf(rec), jk); btn.textContent = jk === 'micro' ? _t('See how small you saw') : _t('See how far you saw'); note.hidden = false; note.textContent = _t`Today’s Daily Dive is done. You saw ${jk === 'micro' ? 'down to ' : ''}${s.v} ${s.u}, ${whereText(s, jk)}.`; }
+  else if (rec && rec.rounds.length) { const s = sightParts(totalOf(rec), jk); btn.textContent = _t('Continue the Daily Dive'); note.hidden = false; note.textContent = _t`You are on test ${rec.rounds.length + 1} of 5 and can see ${s.v} ${s.u} so far.`; }
+  else { btn.textContent = _t('Begin the Daily Dive'); note.hidden = true; }
   $('homeNext').hidden = !(rec && rec.done); $('archiveBtn').hidden = day < 2; $('labBtn').hidden = !LAB;
   const tz = rec && rec.done ? teaser(day) : ''; $('homeTeaser').textContent = tz; $('homeTeaser').hidden = !tz;
   const pl = plan(day), cd = rec && rec.done ? '' : condText(rec ? rec.special : pl.special, rec ? rec.seeing : pl.seeing); $('homeCond').textContent = cd; $('homeCond').hidden = !cd;
@@ -4806,7 +4807,7 @@ function renderResult() {
   const rec = viewRec; if (!rec) { show('home'); return; }
   const jk = jkOf(rec), L = listOf(jk), total = totalOf(rec), s = sightParts(total, jk), nx = L[s.i + 1];
   const cn = condName(rec.special, rec.seeing);
-  $('resTitle').textContent = _t`Daily No. ${viewDay}${cn ? ', ' + cn : ''}` + (rec.late ? _t(', from the archive. You saw') : _t('. Today you saw')) + (jk === 'micro' ? _t(' down to') : '');
+  $('resTitle').textContent = diveName(viewDay) + (cn ? ', ' + cn : '') + (rec.late ? _t(', from the archive. You saw') : viewDay === todayNo() ? _t('. Today you saw') : _t('. You saw')) + (jk === 'micro' ? _t(' down to') : '');
   $('resDist').setAttribute('aria-label', `${s.v} ${s.u}, ${whereText(s, jk)}`);
   $('resSay').textContent = factOf(L[s.i], viewDay);
   $('resLine').textContent = _t`${total} of 500 points.` + (nx ? _t` Next stop: ${nx.name}, from ${nx.at} points.` : _t(' There is nothing farther to see.'));
@@ -4825,10 +4826,10 @@ function renderResult() {
 function renderArchive() {
   const today = todayNo(), rows = [];
   for (let d = today - 1; d >= Math.max(1, today - 30); d--) {
-    const rec = save.days[d], date = new Date(EPOCH + (d - 1) * 864e5).toLocaleDateString(LOCD, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const rec = save.days[d];
     let state = _t('Play');
     if (rec && rec.done) { const s = sightParts(totalOf(rec), jkOf(rec)); state = `${s.v} ${s.u}`; } else if (rec && rec.rounds.length) state = _t('Continue');
-    rows.push(`<li><button type="button" class="arch-row${rec && rec.done ? ' done' : ''}" data-day="${d}"><b>No. ${d}</b><span>${date}</span><i>${state}</i></button></li>`);
+    rows.push(`<li><button type="button" class="arch-row${rec && rec.done ? ' done' : ''}" data-day="${d}"><b>${dayDate(d, { day: 'numeric', month: 'short' })}</b><span>${dayDate(d, { weekday: 'long' })}</span><i>${state}</i></button></li>`);
   }
   $('archList').innerHTML = rows.join('') || _t('<li class="arch-empty">Nothing here yet. Each Daily moves to the archive the day after.</li>');
 }
@@ -4847,7 +4848,7 @@ const SHARE_LABEL = SHEET ? _t('Share result') : _t('Copy result');
 function shareText() {
   const rec = viewRec, jk = jkOf(rec), total = totalOf(rec), s = sightParts(total, jk);
   const cn = condName(rec.special, rec.seeing);
-  let t = _t`Eyeball No. ${viewDay}${cn ? ', ' + cn : ''}${((rec.special && SPECIAL[rec.special]) || {}).emoji || ''}\n${jk === 'micro' ? '🔬 I saw down to' : '👁 I saw'} ${s.v} ${s.u}, ${whereText(s, jk)}\n${total}/500 ` + rec.rounds.map(r => r.score >= 85 ? '🟩' : r.score >= 65 ? '🟨' : r.score >= 40 ? '🟧' : '🟥').join('');
+  let t = _t`Eyeball Daily Dive, ${dayDate(viewDay, { day: 'numeric', month: 'long' })}${cn ? ', ' + cn : ''}${((rec.special && SPECIAL[rec.special]) || {}).emoji || ''}\n${jk === 'micro' ? '🔬 I saw down to' : '👁 I saw'} ${s.v} ${s.u}, ${whereText(s, jk)}\n${total}/500 ` + rec.rounds.map(r => r.score >= 85 ? '🟩' : r.score >= 65 ? '🟨' : r.score >= 40 ? '🟧' : '🟥').join('');
   try { if (window.top === window.self && /^https?:$/.test(location.protocol)) t += `\n${location.origin}${location.pathname}`; } catch (e) {}
   return t;
 }
@@ -4914,10 +4915,10 @@ function renderLab() {
     const p = plan(d), sp = p.special && SPECIAL[p.special];
     const tags = [sp ? sp.name : '', p.seeing && p.seeing !== 'clear' ? _t('Seeing: ') + SEEING[p.seeing].name : ''].filter(Boolean).join(', ');
     const tests = p.types.map((t, i) => `<span class="${p.premieres.includes(t) ? 'prem' : ''}">${CH[t].name}${p.forms && p.forms[i] ? ` <small>${formLabel(t, p.forms[i])}</small>` : ''}</span>`).join('');
-    return `<li><p><b>No. ${d}</b> ${dateOf(d)}${d === today ? ', today' : ''}${tags ? ` <i>${tags}</i>` : ''}</p><p class="lab-set">${tests}</p></li>`;
+    return `<li><p><b>${dateOf(d)}</b>${d === today ? ', today' : ''}${tags ? ` <i>${tags}</i>` : ''}</p><p class="lab-set">${tests}</p></li>`;
   }).join('');
   $('labTests').innerHTML = FAMS.map(f => `<div class="lab-fam"><h4>${FAM_NAME[f]}</h4>` + Object.keys(CH).filter(t => FAMILY[t] === f).map(t => {
-    const soon = DEBUT[t] && DEBUT[t] > today ? _t`<em>premieres No. ${DEBUT[t]}</em>` : '';
+    const soon = DEBUT[t] && DEBUT[t] > today ? _t`<em>premieres ${dateOf(DEBUT[t])}</em>` : '';
     const chips = [null].concat(Object.keys(CH[t].forms || {})).map(fm => `<button type="button" class="chip" data-t="${t}" data-f="${fm || ''}">${formLabel(t, fm)}</button>`).join('');
     return `<div class="lab-row"><p><b>${CH[t].name}</b>${soon}</p><div class="lab-chips">${chips}</div></div>`;
   }).join('') + '</div>').join('');
@@ -5341,8 +5342,9 @@ async function shareCanvas(rec, day, W = 1080, H = 1350) {
   drawEye(c, ex, ey, R, true);
   const cn = condName(rec.special, rec.seeing);
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-  c.fillStyle = '#A4A8C4'; c.font = `500 ${W * .03}px ${SANS}`;
-  c.fillText(_t`Eyeball No. ${day}${cn ? ', ' + cn : ''}${jk === 'micro' ? '. I saw down to' : '. I saw'}`, pad, H * .08);
+  const head = _t`Eyeball Daily Dive, ${dayDate(day, { day: 'numeric', month: 'long' })}${cn ? ', ' + cn : ''}${jk === 'micro' ? '. I saw down to' : '. I saw'}`;
+  let hs = W * .03; c.font = `500 ${hs}px ${SANS}`; while (c.measureText(head).width > W - 2 * pad && hs > W * .02) { hs -= 1; c.font = `500 ${hs}px ${SANS}`; }
+  c.fillStyle = '#A4A8C4'; c.fillText(head, pad, H * .08);
   let fs = W * .15; const unit = () => fs * .34;
   const width = () => { c.font = `400 ${fs}px ${SERIF}`; const vw = c.measureText(s.v).width; c.font = `400 ${unit()}px ${SERIF}`; return vw + fs * .1 + c.measureText(s.u).width; };
   while (width() > W - 2 * pad && fs > 40) fs -= 4;
@@ -5411,7 +5413,7 @@ function remindLinks(t) {
   const k = remindKey(t), base = ON_SITE ? '' : SITE, d = new Date(); d.setDate(d.getDate() + 1);
   const day = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
   const end = new Date(2000, 0, 1, t[0], t[1] + 5), e = String(end.getHours()).padStart(2, '0') + String(end.getMinutes()).padStart(2, '0');
-  const q = new URLSearchParams({ action: 'TEMPLATE', text: _t('Eyeball: today’s Daily'), details: _t`Five quick tests. How far can you see today?\n${SITE_URL}`, dates: `${day}T${k}00/${day}T${e}00`, recur: 'RRULE:FREQ=DAILY' });
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: _t('Eyeball: today’s Daily Dive'), details: _t`Five quick tests. How far can you see today?\n${SITE_URL}`, dates: `${day}T${k}00/${day}T${e}00`, recur: 'RRULE:FREQ=DAILY' });
   return { ics: `${base}reminders/eyeball-${k}.ics`, google: `https://calendar.google.com/calendar/render?${q}` };
 }
 function openRemind() {
@@ -5540,7 +5542,7 @@ function renderNerd() {
   { const sc = rounds.map(r => r.sc), pin = sc.filter(v => v >= 95).length; let run = 0, best = 0; for (const v of sc) { run = v >= 95 ? run + 1 : 0; best = Math.max(best, run); }
     const top = own.length ? own.reduce((a, e) => e.t > a.t ? e : a, own[0]) : null, hund = {}; for (const r of rounds) if (r.sc >= 100) hund[r.t] = (hund[r.t] || 0) + 1;
     const h = Object.entries(hund).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([t, n]) => `${nameOf(t)} ${n}`).join(', ');
-    K.pin = card(_t('Pin-sharp rate and records'), _t`${Math.round(100 * pin / sc.length)}% of your tests were Pin-sharp, 95 or more. Your longest run of Pin-sharp tests in a row is ${best}.` + (top ? _t` Your best night was Daily No. ${top.d}, with ${top.t} points.` : '') + (h ? _t` Your 100s: ${h}.` : ''), '', true); }
+    K.pin = card(_t('Pin-sharp rate and records'), _t`${Math.round(100 * pin / sc.length)}% of your tests were Pin-sharp, 95 or more. Your longest run of Pin-sharp tests in a row is ${best}.` + (top ? _t` Your best night was the Daily Dive of ${dayDate(top.d, { day: 'numeric', month: 'long' })}, with ${top.t} points.` : '') + (h ? _t` Your 100s: ${h}.` : ''), '', true); }
   /* 6. odometer */
   { const upE = log.filter(e => e.sp !== 'micro'), dn = log.filter(e => e.sp === 'micro'), [v, u] = fmtDist(Math.max(upE.reduce((a, e) => a + metresOf(e.t), 0), .01)), dd = dn.length ? fmtSize(Math.min(...dn.map(e => metresOf(e.t, 'micro')))) : null;
     K.odo = card(_t('Odometer'), _t`Add up all your nights and you have looked ${v} ${u} out into space.` + (dd ? _t` Your deepest dive went down to ${dd[0]} ${dd[1]}.` : '')); }
