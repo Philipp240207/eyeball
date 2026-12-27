@@ -189,6 +189,49 @@ ol.recap li{grid-template-columns:minmax(0,1fr) auto auto}
 .sheet-body .btn{width:100%;text-decoration:none}
 .sheet .text-btn{justify-self:center;align-self:auto}
 @media (min-width:600px){.sheet{align-items:center}.sheet-card{border-radius:22px;border-bottom:1px solid var(--line);padding-bottom:18px}}
+/* step 11: nerd stats */
+.nerd{display:grid;gap:10px}
+.nerd-h{margin:18px 0 0;font:italic 400 19px/1.2 var(--display);color:var(--gold-hi)}
+.nerd-h:first-child{margin-top:4px}
+.nerd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.nerd-card{padding:14px 16px 15px;border-radius:14px;background:rgba(14,21,50,.62);box-shadow:inset 0 0 0 1px var(--hair);min-width:0}
+.nerd-card h4{margin:0 0 6px;font:500 15px/1.3 var(--body);color:var(--ink)}
+.nerd-card p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+.nerd-card.wide{grid-column:1/-1}
+.nerd-t{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px;font-variant-numeric:tabular-nums}
+.nerd-t th{font-weight:500;color:var(--faint);text-align:right;padding:5px 4px;border-bottom:1px solid var(--hair)}
+.nerd-t td{text-align:right;padding:5px 4px;border-bottom:1px solid var(--hair);color:var(--muted)}
+.nerd-t th:first-child,.nerd-t td:first-child{text-align:left;color:var(--ink)}
+.nerd-t tr:last-child td{border-bottom:0}
+.nerd-list{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:5px;font-size:14px;color:var(--ink)}
+.nerd-list li{display:grid;grid-template-columns:10px minmax(0,1fr);gap:9px;align-items:baseline}
+.nerd-list li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);transform:translateY(-1px)}
+.nerd-svg{display:block;width:100%;max-width:420px;margin:10px auto 0;overflow:visible}
+.nerd-map{max-width:260px}
+.nerd-svg .q{stroke:var(--hair);stroke-width:1;stroke-dasharray:3 4}
+.nerd-svg .ring{fill:none;stroke:var(--hair);stroke-width:1}
+.nerd-svg circle{fill:var(--gold)}
+.nerd-svg circle.d{fill:rgba(247,215,140,.72)}
+.nerd-svg circle.t{fill:var(--ink)}
+.nerd-svg .lean{stroke:var(--red);stroke-width:2;stroke-linecap:round}
+.nerd-svg text{font:12px var(--body);fill:var(--muted)}
+.nerd-svg .ax{fill:var(--faint);font-size:11px}
+.nerd-bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;height:118px;margin-top:10px;align-items:end}
+.nerd-bars div{display:grid;grid-template-rows:minmax(0,1fr) auto auto;height:100%;text-align:center;font-size:12px;color:var(--faint);gap:3px}
+.nerd-bars i{align-self:end;display:block;border-radius:5px 5px 2px 2px;background:var(--wash);min-height:0}
+.nerd-bars .on i{background:linear-gradient(180deg,#F6D588,#E2A63C)}
+.nerd-bars .on span{color:var(--ink)}
+.nerd-bars b{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;order:-1}
+.nerd-quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin-top:12px;border-radius:12px;overflow:hidden;background:var(--hair)}
+.nerd-quad>div{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:start;padding:12px;background:#0C1230}
+.nerd-quad svg{width:46px;height:46px;display:block}
+.nerd-quad svg .ring{fill:none;stroke:var(--line);stroke-width:1.2}
+.nerd-quad svg .d{fill:var(--gold)}
+.nerd-quad b{display:block;font-weight:500;font-size:13.5px;line-height:1.3;color:var(--ink)}
+.nerd-quad span{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--muted)}
+.nerd-quad .empty b{color:var(--faint)}
+.nerd-quad .empty svg{opacity:.45}
+@media (max-width:420px){.nerd-quad>div{grid-template-columns:1fr;gap:6px}.nerd-quad svg{width:38px;height:38px}}
 </style>
 </head>
 <body>
@@ -547,6 +590,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <div class="chart-stops" id="chartDown"></div>
   <h3>Your eye</h3>
   <div id="eyeBox"></div>
+  <h3>Nerd stats</h3>
+  <p class="chart-sub">Worked out on this device from your own Dailies.</p>
+  <div class="nerd" id="nerdBox"></div>
   <div><button class="text-btn" id="chartBack" type="button">Back to the start</button></div>
 </section>
 <div class="sheet" id="sheet" hidden>
@@ -1440,6 +1486,156 @@ const DE = {
   "One more": "Eins mehr",
   "Your result as text": "Dein Ergebnis als Text",
   "Your result as a picture": "Dein Ergebnis als Bild",
+  "Nerd stats": "Nerd-Statistik",
+  "Worked out on this device from your own Dailies.": "Auf diesem Gerät aus deinen eigenen Dailys berechnet.",
+  "Finish a Daily and your nerd stats start here.": "Beende ein Daily, dann beginnt hier deine Nerd-Statistik.",
+  "From your history": "Aus deinen bisherigen Dailys",
+  "Your answers up close": "Deine Antworten aus der Nähe",
+  "Measured from the day these stats arrived, so they grow with every Daily.": "Gemessen seit dem Tag, an dem diese Statistik dazukam, deshalb wächst sie mit jedem Daily.",
+  "Against everyone": "Im Vergleich mit allen",
+  "Starts counting with your next Daily.": "Zählt ab deinem nächsten Daily mit.",
+  "Needs a few more Dailies.": "Braucht noch ein paar Dailys.",
+  "Needs a few more answers.": "Braucht noch ein paar Antworten.",
+  "Consistency": "Beständigkeit",
+  "Your nights swing by about {} points either way, around an average of {}.": "Deine Nächte schwanken um etwa {} Punkte nach oben und unten, rund um einen Schnitt von {}.",
+  "Learning curve": "Lernkurve",
+  "Your first three tries of a test against your last three.": "Deine ersten drei Versuche eines Tests im Vergleich zu deinen letzten drei.",
+  "Shows up once you have played a test six times.": "Erscheint, sobald du einen Test sechsmal gespielt hast.",
+  "Test": "Test",
+  "First three": "Erste drei",
+  "Last three": "Letzte drei",
+  "Change": "Veränderung",
+  "Scores per form": "Punkte je Form",
+  "Your average in each form of a test.": "Dein Schnitt in jeder Form eines Tests.",
+  "Shows up once a test has come back in two forms, twice each.": "Erscheint, sobald ein Test in zwei Formen je zweimal dran war.",
+  "Average per form": "Schnitt je Form",
+  "Seeing and special nights": "Sicht und besondere Nächte",
+  "How each kind of night went for you, against clear nights.": "Wie jede Art von Nacht für dich lief, im Vergleich zu klaren Nächten.",
+  "Shows up after two clear nights and one night with its own seeing or a special night.": "Erscheint nach zwei klaren Nächten und einer Nacht mit eigener Sicht oder einer besonderen Nacht.",
+  "Night": "Nacht",
+  "Nights": "Nächte",
+  "Against clear": "Gegenüber klar",
+  "Pin-sharp rate and records": "Gestochen scharf und Rekorde",
+  "{}% of your tests were Pin-sharp, 95 or more. Your longest run of Pin-sharp tests in a row is {}.": "{} % deiner Tests waren gestochen scharf, also 95 oder mehr. Deine längste Serie gestochen scharfer Tests am Stück: {}.",
+  " Your best night was Daily No. {}, with {} points.": " Deine beste Nacht war Daily Nr. {} mit {} Punkten.",
+  " Your 100s: {}.": " Deine Hunderter: {}.",
+  "Odometer": "Kilometerzähler",
+  "Add up all your nights and you have looked {} {} out into space.": "Zählst du alle deine Nächte zusammen, hast du {} {} weit ins All geschaut.",
+  " Your deepest dive went down to {} {}.": " Dein tiefster Tauchgang ging hinab bis {} {}.",
+  "Weekdays": "Wochentage",
+  "{} is your best night, {} your weakest.": "{} ist deine beste Nacht, {} deine schwächste.",
+  "Shows up after seven nights on at least three different weekdays.": "Erscheint nach sieben Nächten an mindestens drei verschiedenen Wochentagen.",
+  "Which way you miss": "Wohin du danebenliegst",
+  "Your average miss on each test, where it leans one way.": "Deine durchschnittliche Abweichung je Test, wo sie in eine Richtung kippt.",
+  "No clear lean yet: your misses go both ways about equally.": "Noch keine klare Richtung: Du liegst etwa gleich oft auf beiden Seiten daneben.",
+  "{}: {}% too long": "{}: {} % zu lang",
+  "{}: {}% too short": "{}: {} % zu kurz",
+  "{}: {}% too big": "{}: {} % zu groß",
+  "{}: {}% too small": "{}: {} % zu klein",
+  "{}: {}% too high": "{}: {} % zu hoch",
+  "{}: {}% too low": "{}: {} % zu niedrig",
+  "{}: {} points too full": "{}: {} Prozentpunkte zu voll",
+  "{}: {} points too empty": "{}: {} Prozentpunkte zu leer",
+  "{}: {} points too high": "{}: {} Prozentpunkte zu hoch",
+  "{}: {} points too low": "{}: {} Prozentpunkte zu niedrig",
+  "{}: {} s too late": "{}: {} s zu spät",
+  "{}: {} s too early": "{}: {} s zu früh",
+  "{}: {} s too long": "{}: {} s zu lang",
+  "{}: {} s too short": "{}: {} s zu kurz",
+  "{}: {}° too wide": "{}: {}° zu weit",
+  "{}: {}° too narrow": "{}: {}° zu eng",
+  "{}: {}° too far clockwise": "{}: {}° zu weit im Uhrzeigersinn",
+  "{}: {}° too far anticlockwise": "{}: {}° zu weit gegen den Uhrzeigersinn",
+  "{}: {} shades too light": "{}: {} Stufen zu hell",
+  "{}: {} shades too dark": "{}: {} Stufen zu dunkel",
+  "{}: {}% of the chart too far left": "{}: {} % der Tafel zu weit links",
+  "{}: {}% of the chart too far right": "{}: {} % der Tafel zu weit rechts",
+  "{}: {}% of the chart too high": "{}: {} % der Tafel zu hoch",
+  "{}: {}% of the chart too low": "{}: {} % der Tafel zu tief",
+  "Accurate or just consistent": "Treffsicher oder nur beständig",
+  "Accurate means your misses average out on the target. Steady means they land close together.": "Treffsicher heißt, dass sich deine Fehler im Schnitt um das Ziel ausgleichen. Beständig heißt, dass sie dicht beieinanderliegen.",
+  "Shows up once a test has four answers measured.": "Erscheint, sobald bei einem Test vier Antworten gemessen sind.",
+  "On target and steady": "Im Ziel und beständig",
+  "Steady but off": "Beständig, aber daneben",
+  "On target but scattered": "Im Ziel, aber verstreut",
+  "Off and scattered": "Daneben und verstreut",
+  "Miss map": "Trefferbild",
+  "Your last {} tap answers, each drawn around its own target. {} The outer ring is {}% of the chart from the target.": "Deine letzten {} Antworten zum Antippen, jede um ihr eigenes Ziel gezeichnet. {} Der äußere Ring liegt {} % der Tafel vom Ziel entfernt.",
+  "Your taps have no clear lean: they scatter evenly around the target.": "Deine Markierungen haben keine klare Richtung: Sie streuen gleichmäßig um das Ziel.",
+  "On average your taps land {}% of the chart to the left of the target and {}% below it.": "Im Schnitt landen deine Markierungen {} % der Tafel links vom Ziel und {} % darunter.",
+  "On average your taps land {}% of the chart to the left of the target and {}% above it.": "Im Schnitt landen deine Markierungen {} % der Tafel links vom Ziel und {} % darüber.",
+  "On average your taps land {}% of the chart to the right of the target and {}% below it.": "Im Schnitt landen deine Markierungen {} % der Tafel rechts vom Ziel und {} % darunter.",
+  "On average your taps land {}% of the chart to the right of the target and {}% above it.": "Im Schnitt landen deine Markierungen {} % der Tafel rechts vom Ziel und {} % darüber.",
+  "Where your taps land around the target": "Wo deine Markierungen um das Ziel herum landen",
+  "Illusion strength": "Stärke der Täuschungen",
+  "How far each illusion pulls your answer away from the truth.": "Wie weit jede Täuschung deine Antwort von der Wahrheit wegzieht.",
+  "Shows up after two measured answers on an illusion test.": "Erscheint nach zwei gemessenen Antworten in einem Täuschungstest.",
+  "Answers": "Antworten",
+  "Effect on you": "Wirkung auf dich",
+  "fools you by {}%": "täuscht dich um {} %",
+  "you overcorrect by {}%": "du korrigierst {} % zu viel",
+  "fools you by {} shades": "täuscht dich um {} Stufen",
+  "you overcorrect by {} shades": "du korrigierst {} Stufen zu viel",
+  "fools you by {}°": "täuscht dich um {}°",
+  "you overcorrect by {}°": "du korrigierst {}° zu viel",
+  "you miss by {}% of the chart": "du liegst {} % der Tafel daneben",
+  "you miss by {}°": "du liegst {}° daneben",
+  "Counting curve": "Zählkurve",
+  "You judge small crowds about right.": "Kleine Mengen schätzt du ungefähr richtig.",
+  "You undercount small crowds by {}%.": "Kleine Mengen schätzt du um {} % zu niedrig.",
+  "You overcount small crowds by {}%.": "Kleine Mengen schätzt du um {} % zu hoch.",
+  "You judge big crowds about right.": "Große Mengen schätzt du ungefähr richtig.",
+  "You undercount big crowds by {}%.": "Große Mengen schätzt du um {} % zu niedrig.",
+  "You overcount big crowds by {}%.": "Große Mengen schätzt du um {} % zu hoch.",
+  "Your counts against the true counts": "Deine Schätzungen im Vergleich zur echten Anzahl",
+  "true count": "echte Anzahl",
+  "your guess": "deine Schätzung",
+  "Colour memory": "Farbgedächtnis",
+  "You mix colours {} points more saturated and {} points lighter than they were.": "Du mischst Farben {} Punkte gesättigter und {} Punkte heller, als sie waren.",
+  "You mix colours {} points more saturated and {} points darker than they were.": "Du mischst Farben {} Punkte gesättigter und {} Punkte dunkler, als sie waren.",
+  "You mix colours {} points less saturated and {} points lighter than they were.": "Du mischst Farben {} Punkte blasser und {} Punkte heller, als sie waren.",
+  "You mix colours {} points less saturated and {} points darker than they were.": "Du mischst Farben {} Punkte blasser und {} Punkte dunkler, als sie waren.",
+  "{} Your hue is {}° off on average.": "{} Dein Farbton liegt im Schnitt {}° daneben.",
+  "Speed and first instinct": "Tempo und erster Instinkt",
+  "Taking more time makes little difference to your scores.": "Mehr Zeit macht bei deinen Punkten kaum einen Unterschied.",
+  "Your quick answers score {} points higher than your slow ones.": "Deine schnellen Antworten bringen {} Punkte mehr als deine langsamen.",
+  "Your slow answers score {} points higher than your quick ones.": "Deine langsamen Antworten bringen {} Punkte mehr als deine schnellen.",
+  "Your first touch is usually already your answer.": "Deine erste Berührung ist meist schon deine Antwort.",
+  "Adjusting after your first touch wins you {} points on average.": "Nachjustieren nach der ersten Berührung bringt dir im Schnitt {} Punkte.",
+  "Adjusting after your first touch costs you {} points on average.": "Nachjustieren nach der ersten Berührung kostet dich im Schnitt {} Punkte.",
+  "Time of day": "Tageszeit",
+  "Morning": "Morgen",
+  "Afternoon": "Nachmittag",
+  "Evening": "Abend",
+  "You are sharpest in the morning, with an average of {}.": "Am schärfsten bist du morgens, mit einem Schnitt von {}.",
+  "You are sharpest in the afternoon, with an average of {}.": "Am schärfsten bist du nachmittags, mit einem Schnitt von {}.",
+  "You are sharpest in the evening, with an average of {}.": "Am schärfsten bist du abends, mit einem Schnitt von {}.",
+  "You are sharpest at night, with an average of {}.": "Am schärfsten bist du nachts, mit einem Schnitt von {}.",
+  "So far you always play at about the same time of day.": "Bisher spielst du immer etwa zur selben Tageszeit.",
+  "Rhythm and Circle": "Rhythmus und Kreis",
+  "Shows up after your first Rhythm or Circle test.": "Erscheint nach deinem ersten Rhythmus- oder Kreistest.",
+  "Rhythm: you tap right on the beat on average and keep a steady tempo.": "Rhythmus: Du tippst im Schnitt genau auf den Schlag und hältst das Tempo.",
+  "Rhythm: you tap right on the beat on average and rush by {} s a beat.": "Rhythmus: Du tippst im Schnitt genau auf den Schlag und wirst pro Schlag {} s schneller.",
+  "Rhythm: you tap right on the beat on average and drag by {} s a beat.": "Rhythmus: Du tippst im Schnitt genau auf den Schlag und wirst pro Schlag {} s langsamer.",
+  "Rhythm: you tap {} s early on average and keep a steady tempo.": "Rhythmus: Du tippst im Schnitt {} s zu früh und hältst das Tempo.",
+  "Rhythm: you tap {} s late on average and keep a steady tempo.": "Rhythmus: Du tippst im Schnitt {} s zu spät und hältst das Tempo.",
+  "Rhythm: you tap {} s early on average and rush by {} s a beat.": "Rhythmus: Du tippst im Schnitt {} s zu früh und wirst pro Schlag {} s schneller.",
+  "Rhythm: you tap {} s late on average and rush by {} s a beat.": "Rhythmus: Du tippst im Schnitt {} s zu spät und wirst pro Schlag {} s schneller.",
+  "Rhythm: you tap {} s early on average and drag by {} s a beat.": "Rhythmus: Du tippst im Schnitt {} s zu früh und wirst pro Schlag {} s langsamer.",
+  "Rhythm: you tap {} s late on average and drag by {} s a beat.": "Rhythmus: Du tippst im Schnitt {} s zu spät und wirst pro Schlag {} s langsamer.",
+  "Circle: your circles come out as wide as they are tall.": "Kreis: Deine Kreise werden so breit wie hoch.",
+  "Circle: your circles come out {}% wider than tall.": "Kreis: Deine Kreise werden {} % breiter als hoch.",
+  "Circle: your circles come out {}% taller than wide.": "Kreis: Deine Kreise werden {} % höher als breit.",
+  "They bulge at the bottom.": "Unten sind sie bauchiger.",
+  "They bulge at the top.": "Oben sind sie bauchiger.",
+  "Rank per test": "Platz je Test",
+  "Where your scores land among everyone who played the same Daily before you finished.": "Wo deine Punkte unter allen liegen, die dasselbe Daily vor dir beendet haben.",
+  "Fills in as you play: each test is compared with the players who finished that Daily before you.": "Füllt sich beim Spielen: Jeder Test wird mit den Spielern verglichen, die dieses Daily vor dir beendet haben.",
+  "Your place": "Dein Platz",
+  "top {}%": "Top {} %",
+  "Illusions against everyone": "Täuschungen im Vergleich mit allen",
+  "Fills in after an illusion test on a Daily that others have played too.": "Füllt sich nach einem Täuschungstest in einem Daily, das auch andere gespielt haben.",
+  "{}: you see through it better than {}% of players.": "{}: Du durchschaust die Täuschung besser als {} % der Spieler.",
   "{} dot{}": v => `${deNum(v[0])} ${v[1] ? 'Punkte' : 'Punkt'}`,
   "Stop at {}": "Stopp bei {}",
   "Tonight’s seeing: {}. {}": "Sicht heute Nacht: {}. {}",
@@ -1923,6 +2119,7 @@ const CH = {
         prompt: _t`Turn the line until it is perfectly ${vert ? 'vertical' : 'horizontal'}. Ignore the tilted frame.`,
         V, phi, dir, line: true, input: open, touched: false,
         truth: () => target,
+        pull() { const d = ((this.input - target) % 180 + 270) % 180 - 90; return Math.sign(tilt) * d; },
         zone: () => ({ type: 'arc', c: V, r: L + .05, a: phi + target * DEG, both: true }),
         unit: e => `${fmt(e)}°`,
         draw(ph, k) {
@@ -2139,6 +2336,7 @@ const mkArrows = swap => function (d) {
   return {
     prompt: _t('Stretch the lower line until it is exactly as long as the upper one. Ignore the fins.'),
     input: h0, touched: false, H: (Lmax - Lmin) / 2, horiz: true, cx,
+    pull() { const r = toL(this.input) / L; return topOut ? r - 1 : 1 - r; },
     tapLevel: p => (Math.abs(p.x - cx) * 2 - Lmin) / (Lmax - Lmin),
     truth: () => hT,
     unit: e => `${fmt(e * 100)}%`,
@@ -2168,6 +2366,7 @@ const mkHalo = swap => function (d) {
   return {
     prompt: _t('Resize the right circle until it is as big as the left one. Ignore the rings around them.'),
     input: h0, touched: false, H: .7, bottom: .85,
+    pull() { const q = toR(this.input) / rT; return bigRef ? 1 - q : q - 1; },
     tapLevel: p => (dist(p, cB) - rMin) / (rMax - rMin),
     truth: () => hT,
     unit: e => `${fmt(e * 100)}%`,
@@ -3061,6 +3260,7 @@ const mkRails = () => function (d) {
     input: h0, touched: false, H: (Lmax - Lmin) / 2, horiz: true, cx,
     tapLevel: p => (Math.abs(p.x - cx) * 2 - Lmin) / (Lmax - Lmin),
     truth: () => hT,
+    pull() { return toL(this.input) / L - 1; },
     unit: e => `${fmt(e * 100)}%`,
     draw(ph, k) {
       rails(); const LB = toL(this.input);
@@ -3227,6 +3427,7 @@ const mkGrey = () => function (d) {
   return {
     prompt: _t('Make the right patch exactly as light as the left one. Ignore the backgrounds.'),
     input: h0, touched: false, H: .8, horiz: true, cx: -1,
+    pull() { const L = toL(this.input); return darkLeft ? L - LT : LT - L; },
     tapLevel(p) { return p.y > .8 ? (p.x - x0) / (x1 - x0) : this.input; },
     truth: () => hT,
     unit: e => `${fmt(e * 100)}%`,
@@ -3803,7 +4004,7 @@ function streakAlive(today) {
 }
 
 /* ---------- the long-term log: one small line per finished Daily, kept after the full record is gone ---------- */
-const logLine = rec => Object.assign({ t: rec.rounds.reduce((a, r) => a + r.score, 0), s: rec.rounds.map(r => [r.type, r.score, r.form || 0]), l: rec.late ? 1 : 0 }, rec.special ? { sp: rec.special } : {}, rec.seeing && rec.seeing !== 'clear' ? { se: rec.seeing } : {});
+const logLine = rec => Object.assign({ t: rec.rounds.reduce((a, r) => a + r.score, 0), s: rec.rounds.map(r => r.m ? [r.type, r.score, r.form || 0, r.m] : [r.type, r.score, r.form || 0]), l: rec.late ? 1 : 0 }, rec.at ? { h: new Date(rec.at).getHours() } : {}, rec.special ? { sp: rec.special } : {}, rec.seeing && rec.seeing !== 'clear' ? { se: rec.seeing } : {});
 function logDay(day, rec) {
   save.log = save.log || {};
   rec.rounds.forEach((r, i) => { if (rec.forms && rec.forms[i]) r.form = rec.forms[i]; });
@@ -4119,6 +4320,36 @@ function microSky(c, W, H, p, now, qAt, yR, pp) {
   }
   const vg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .42, W / 2, H / 2, Math.max(W, H) * .78); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
 }
+/* ---------- Step 11: nerd stats. Each finished test also keeps a few numbers about the answer:
+   which way it missed (s, dx/dy, c), guess and truth for counts (g, n), how hard an illusion pulled (p),
+   the score of the first placement (f), the answer time (ms), the rank among today's players (pc),
+   beat offsets for Rhythm (ro, rd) and the shape of a drawn circle (ar, eg). ---------- */
+const r3 = v => Math.round(v * 1000) / 1000;
+function circleShape(pts) {
+  const P = resample(pts, 160), xs = P.map(p => p.x), ys = P.map(p => p.y), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+  const cy = (Math.max(...ys) + Math.min(...ys)) / 2, span = A => A.length ? Math.max(...A.map(p => p.x)) - Math.min(...A.map(p => p.x)) : 0;
+  return { ar: h ? w / h - 1 : 0, eg: w ? (span(P.filter(p => p.y > cy + h * .2)) - span(P.filter(p => p.y < cy - h * .2))) / w : 0 };
+}
+function nerdMeasure(inst, j, score) {
+  const def = inst.def, k = def.kind, m = {};
+  try {
+    const T = typeof inst.truth === 'function' ? inst.truth() : null, x = inst.input, sg = v => v > 0 ? 1 : v < 0 ? -1 : 0, err = j && isFinite(j.err) ? j.err : 0;
+    if (k === 'point' && x && T && typeof T.x === 'number') { m.dx = r3((x.x - T.x) * (FLIPX ? -1 : 1)); m.dy = r3(x.y - T.y); }
+    else if (k === 'angle' && typeof x === 'number' && typeof T === 'number') {
+      let d = x - T; if (inst.line) d = ((d % 180) + 270) % 180 - 90; else if (inst.wrap || (inst.maxA || 180) > 180) d = ((d % 360) + 540) % 360 - 180;
+      m.s = r3(sg(d) * err); m.cw = (inst.dir || 1) * d * (FLIPX ? -1 : 1) > 0 ? 1 : 0;
+    }
+    else if ((k === 'level' || k === 'number' || k === 'hold' || (k === 'timing' && !inst.taps)) && typeof x === 'number' && typeof T === 'number') { m.s = r3(sg(x - T) * err); if (k === 'number') { m.g = x; m.n = T; } }
+    else if (k === 'colour' && x && T) m.c = [Math.round(((x.h - T.h) % 360 + 540) % 360 - 180), Math.round(x.s - T.s), Math.round(x.l - T.l)];
+    else if (k === 'timing' && inst.taps) { const got = inst.got || [], b = Array.isArray(T) ? T : []; if (b.length && got.length >= b.length) { const o = b.map((v, i) => got[i] - v); m.ro = r3(o.reduce((a, v) => a + v, 0) / o.length); m.rd = r3((o[o.length - 1] - o[0]) / (o.length - 1)); } }
+    else if (k === 'draw' && x && x.pts && x.pts.length > 7) { const sh = circleShape(x.pts); m.ar = r3(sh.ar); m.eg = r3(sh.eg); }
+    if (typeof inst.pull === 'function') { const p = inst.pull(); if (isFinite(p)) m.p = r3(p); }
+    if (inst.first !== undefined && (k === 'point' || k === 'angle' || k === 'level')) { const keep = inst.input; inst.input = inst.first; try { m.f = points(inst.judge().err, inst.tol || def.tol); } catch (e) {} inst.input = keep; }
+    if (k !== 'timing' && k !== 'hold' && game.t0) m.ms = Math.round(performance.now() - game.t0);
+    const pc = cmpPct(inst.type, score); if (pc != null) m.pc = pc;
+  } catch (e) {}
+  return Object.keys(m).length ? m : null;
+}
 const KEY = 'eyeball.v1';
 let save;
 const blank = () => ({ v: 1, days: {}, stats: { played: 0, sum: 0, best: 0, streak: 0, max: 0, last: 0 }, practice: {}, warm: false });
@@ -4348,17 +4579,18 @@ function lock(timeout) {
     inst.input = inst.limit;
     detail = inst.lateText || (inst.type === 'clock' ? _t('You never stopped the clock.') : _t('You never tapped. The ball rolled on past the line.'));
   } else if (answered) {
-    const j = inst.judge();
+    const j = inst.judge(); game.lastJ = j;
     score = points(j.err, inst.tol || def.tol);
     detail = (timeout ? _t('Out of time, so your last position counted. ') : '') + j.detail;
   } else detail = _t('No answer before the clock ran out.');
-  game.res = { score, detail, answered }; game.revealAt = performance.now(); drag = null; game.holdT = 0; game.grace = 0;
+  game.res = { score, detail, answered, j: answered ? game.lastJ : null }; game.revealAt = performance.now(); drag = null; game.holdT = 0; game.grace = 0;
   game.pin = answered && score >= 95 ? { at: performance.now(), perfect: score === 100 } : null;
   if (isExam()) {
     const rec = curRec();
     save.met = save.met || {}; save.metF = save.metF || {};
     if (!save.met[inst.type]) save.met[inst.type] = game.day; if (inst.form) save.metF[inst.type + ':' + inst.form] = game.day;
     rec.rounds[game.idx] = { type: inst.type, score, detail }; delete rec.live;
+    if (answered) { const m = nerdMeasure(inst, game.res.j, score); if (m) rec.rounds[game.idx].m = m; }
     if (game.idx === 4 && !rec.done) finishDaily(rec);
     persist(); renderStrip();
   }
@@ -4372,7 +4604,7 @@ function lock(timeout) {
   el.primary.focus({ preventScroll: true });
 }
 function finishDaily(rec) {
-  rec.done = true;
+  rec.done = true; rec.at = Date.now();
   const today = todayNo();
   if (!rec.late) {
     const st = save.stats, total = totalOf(rec);
@@ -4856,13 +5088,14 @@ function cmpSend(rec, day) {
   return (cmp.sendP = Promise.allSettled(jobs));
 }
 /* The line under each test of today's Daily: how this score sits among everyone who has finished today. */
-function cmpTestLine(type, score) {
-  if (!cmp.api || game.day !== todayNo()) return '';
+function cmpPct(type, score) {
+  if (!cmp.api || game.day !== todayNo()) return null;
   const c = cmp.stats[game.day], t = c && c.data && c.data.tests && c.data.tests[type];
-  if (!t || t.n < 5) return '';
+  if (!t || t.n < 5) return null;
   const b = Math.min(9, Math.floor(score / 10)), below = t.h.slice(0, b).reduce((a, v) => a + v, 0) + t.h[b] / 2;
-  return _t`Better than about ${clamp(Math.round(100 * below / t.n), 1, 99)}% of today’s players on this test.`;
+  return clamp(Math.round(100 * below / t.n), 1, 99);
 }
+function cmpTestLine(type, score) { const p = cmpPct(type, score); return p == null ? '' : _t`Better than about ${p}% of today’s players on this test.`; }
 async function cmpRender() {
   const box = $('cmpBox'), rec = viewRec;
   const shown = !!(cmp.api && rec && rec.done && !rec.late && viewDay === todayNo());
@@ -5218,6 +5451,208 @@ for (const b of document.querySelectorAll('#langRow [data-lang]')) {
   b.setAttribute('aria-pressed', String(b.dataset.lang === LANG));
   b.addEventListener('click', () => { if (b.dataset.lang === LANG) return; save.settings.lang = b.dataset.lang; persist(); try { location.reload(); } catch (e) {} });
 }
+/* ---------- Step 11: nerd stats on the star chart page ---------- */
+/* the first placement of a tap, drag or turn is kept, so the stats can tell whether adjusting afterwards helped */
+stage.addEventListener('pointerup', () => { const i = game.inst; if (game.phase === 'play' && i && i.first === undefined && i.def.kind !== 'draw' && i.input != null && i.touched !== false) { try { i.first = JSON.parse(JSON.stringify(i.input)); } catch (e) {} } });
+
+const mean = a => a.reduce((x, v) => x + v, 0) / a.length;
+const sdev = a => { const m = mean(a); return Math.sqrt(mean(a.map(v => (v - m) * (v - m)))); };
+const pc1 = v => fmt(Math.abs(v) * 100);
+const signed = v => (v >= 0 ? '+' : '\u2212') + Math.abs(Math.round(v));
+function metresOf(p, jk) {
+  const L = jk === 'micro' ? MICRO : STOPS; p = clamp(p, 0, 500); let i = 0; L.forEach((s, j) => { if (p >= s.at) i = j; });
+  const a = L[i], b = L[Math.min(i + 1, L.length - 1)], f = b.at > a.at ? (p - a.at) / (b.at - a.at) : 0;
+  return Math.exp(lerp(Math.log(a.d), Math.log(b.d), f));
+}
+/* how a test's signed miss reads: its unit, then the words for too much and too little */
+function biasKind(t, form) {
+  if (['arrows', 'rails'].includes(t) || (t === 'echo' && form !== 'size')) return ['rel', 'long', 'short'];
+  if (['match', 'halo', 'echo'].includes(t)) return ['rel', 'big', 'small'];
+  if (['count', 'blink', 'times'].includes(t)) return ['rel', 'high', 'low'];
+  if (t === 'fill') return ['pp', 'full', 'empty'];
+  if (['slice', 'share'].includes(t)) return ['pp', 'high', 'low'];
+  if (['clock', 'tunnel', 'orbit'].includes(t)) return ['s', 'late', 'early'];
+  if (t === 'hold') return ['s', 'long', 'short'];
+  if (t === 'angle') return ['deg', 'wide', 'narrow'];
+  if (['halve', 'level', 'turn', 'parallel'].includes(t)) return ['deg', 'cw', 'acw'];
+  if (t === 'grey') return ['L', 'light', 'dark'];
+  return null;
+}
+const biasNum = (u, v) => u === 'rel' ? pc1(v) : u === 's' ? Math.abs(v).toFixed(2) : u === 'L' ? Math.round(Math.abs(v)) : fmt(Math.abs(v));
+const BIAS = {
+  'rel-long': (n, v) => _t`${n}: ${v}% too long`, 'rel-short': (n, v) => _t`${n}: ${v}% too short`, 'rel-big': (n, v) => _t`${n}: ${v}% too big`, 'rel-small': (n, v) => _t`${n}: ${v}% too small`,
+  'rel-high': (n, v) => _t`${n}: ${v}% too high`, 'rel-low': (n, v) => _t`${n}: ${v}% too low`,
+  'pp-full': (n, v) => _t`${n}: ${v} points too full`, 'pp-empty': (n, v) => _t`${n}: ${v} points too empty`, 'pp-high': (n, v) => _t`${n}: ${v} points too high`, 'pp-low': (n, v) => _t`${n}: ${v} points too low`,
+  's-late': (n, v) => _t`${n}: ${v} s too late`, 's-early': (n, v) => _t`${n}: ${v} s too early`, 's-long': (n, v) => _t`${n}: ${v} s too long`, 's-short': (n, v) => _t`${n}: ${v} s too short`,
+  'deg-wide': (n, v) => _t`${n}: ${v}° too wide`, 'deg-narrow': (n, v) => _t`${n}: ${v}° too narrow`, 'deg-cw': (n, v) => _t`${n}: ${v}° too far clockwise`, 'deg-acw': (n, v) => _t`${n}: ${v}° too far anticlockwise`,
+  'L-light': (n, v) => _t`${n}: ${v} shades too light`, 'L-dark': (n, v) => _t`${n}: ${v} shades too dark`,
+  'pt-left': (n, v) => _t`${n}: ${v}% of the chart too far left`, 'pt-right': (n, v) => _t`${n}: ${v}% of the chart too far right`, 'pt-up': (n, v) => _t`${n}: ${v}% of the chart too high`, 'pt-down': (n, v) => _t`${n}: ${v}% of the chart too low`
+};
+const PULL = {
+  'rel-1': v => _t`fools you by ${v}%`, 'rel-0': v => _t`you overcorrect by ${v}%`, 'L-1': v => _t`fools you by ${v} shades`, 'L-0': v => _t`you overcorrect by ${v} shades`,
+  'deg-1': v => _t`fools you by ${v}°`, 'deg-0': v => _t`you overcorrect by ${v}°`
+};
+const nameOf = t => (CH[t] && CH[t].name) || t;
+const card = (title, body, extra = '', wide = false) => `<article class="nerd-card${wide ? ' wide' : ''}"><h4>${title}</h4>${body ? `<p>${body}</p>` : ''}${extra}</article>`;
+const rowsHtml = (head, rows) => `<table class="nerd-t"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const listHtml = items => `<ul class="nerd-list">${items.map(x => `<li>${x}</li>`).join('')}</ul>`;
+const bars = items => { const v = items.map(x => x[1]).filter(x => x != null), hi = Math.max(...v), lo = Math.max(0, Math.min(...v) - 40);
+  return `<div class="nerd-bars">${items.map(([lab, val, on]) => `<div class="${on ? 'on' : ''}"><b>${val == null ? '' : Math.round(val)}</b><i style="height:${val == null ? 0 : Math.round(6 + 64 * (hi > lo ? (val - lo) / (hi - lo) : 1))}px"></i><span>${lab}</span></div>`).join('')}</div>`; };
+/* a small target that shows what each corner of accuracy against steadiness looks like */
+const MINI = [[[0, 0], [2.5, -1.5], [-2, 2], [1, 2.6], [-1.6, -2.4]], [[8, -7], [10.5, -8], [7, -4.5], [9.5, -4.8], [6.5, -8.5]], [[0, 1], [9, -6], [-8, 6], [7, 8], [-7, -8]], [[7, -7], [14, -2], [2, -13], [12, -12], [4, 1]]];
+const mini = q => `<svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="18" class="ring"/><circle r="11" class="ring"/><circle r="4" class="ring"/>${MINI[q].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.3" class="d"/>`).join('')}</svg>`;
+const QUAD = [_t('On target and steady'), _t('Steady but off'), _t('On target but scattered'), _t('Off and scattered')];
+const EMPTY = _t('Finish a Daily and your nerd stats start here.'), SOON = _t('Starts counting with your next Daily.'), FEW = _t('Needs a few more Dailies.'), MORE = _t('Needs a few more answers.');
+const ARIA_MAP = _t('Where your taps land around the target'), ARIA_COUNT = _t('Your counts against the true counts'), AX_TRUE = _t('true count'), AX_GUESS = _t('your guess');
+const H_HIST = _t('From your history'), H_UP = _t('Your answers up close'), H_UP_SUB = _t('Measured from the day these stats arrived, so they grow with every Daily.'), H_ALL = _t('Against everyone');
+
+function nerdData() {
+  const log = logList(), rounds = [];
+  for (const e of log) for (const x of e.s) rounds.push({ d: e.d, t: x[0], sc: x[1], f: x[2] || 0, m: x[3] || null, e });
+  return { log, rounds, meas: rounds.filter(r => r.m) };
+}
+/* signed misses of one test, with clockwise and anticlockwise turned into a sign */
+const signedOf = (t, ms) => ms.filter(r => typeof r.m.s === 'number').map(r => { const bk = biasKind(t, r.f); return bk && bk[1] === 'cw' ? (r.m.cw ? 1 : -1) * Math.abs(r.m.s) : r.m.s; });
+
+function renderNerd() {
+  const box = $('nerdBox'); if (!box) return;
+  const { log, rounds, meas } = nerdData();
+  if (!log.length) { box.innerHTML = `<p class="eye-empty">${EMPTY}</p>`; return; }
+  const own = log.filter(e => !e.l), byT = {}, K = {};
+  for (const r of rounds) (byT[r.t] = byT[r.t] || []).push(r);
+
+  /* 1. consistency */
+  { const tot = own.map(e => e.t);
+    K.cons = card(_t('Consistency'), tot.length >= 5 ? _t`Your nights swing by about ${Math.round(sdev(tot))} points either way, around an average of ${Math.round(mean(tot))}.` : FEW); }
+  /* 2. learning curve */
+  { const rows = Object.entries(byT).filter(([t, a]) => CH[t] && a.length >= 6).map(([t, a]) => { const f = mean(a.slice(0, 3).map(r => r.sc)), l = mean(a.slice(-3).map(r => r.sc)); return [t, f, l, l - f]; }).sort((a, b) => b[3] - a[3]).slice(0, 6);
+    K.learn = card(_t('Learning curve'), rows.length ? _t('Your first three tries of a test against your last three.') : _t('Shows up once you have played a test six times.'), rows.length ? rowsHtml([_t('Test'), _t('First three'), _t('Last three'), _t('Change')], rows.map(([t, f, l, c]) => [nameOf(t), Math.round(f), Math.round(l), signed(c)])) : '', true); }
+  /* 3. scores per form */
+  { const lines = [];
+    for (const [t, a] of Object.entries(byT)) { if (!CH[t]) continue; const g = {}; for (const r of a) (g[r.f] = g[r.f] || []).push(r.sc); const ok = Object.entries(g).filter(([, v]) => v.length >= 2); if (ok.length >= 2) lines.push([t, ok.map(([f, v]) => [f === '0' || !f ? _t('Classic') : (CH[t].forms && CH[t].forms[f] && CH[t].forms[f].name) || f, Math.round(mean(v))])]); }
+    K.forms = card(_t('Scores per form'), lines.length ? _t('Your average in each form of a test.') : _t('Shows up once a test has come back in two forms, twice each.'), lines.length ? rowsHtml([_t('Test'), _t('Average per form')], lines.slice(0, 6).map(([t, fs]) => [nameOf(t), fs.map(([n, v]) => `${n} ${v}`).join(', ')])) : '', !!lines.length); }
+  /* 4. seeing and special nights */
+  { const g = {}; for (const e of own) { const k = e.sp || e.se || 'clear'; (g[k] = g[k] || []).push(e.t); }
+    const clear = g.clear && g.clear.length >= 2 ? mean(g.clear) : null, rows = Object.entries(g).filter(([k]) => k !== 'clear').map(([k, v]) => [k, v.length, mean(v)]).sort((a, b) => b[2] - a[2]), ok = clear != null && rows.length;
+    K.seeing = card(_t('Seeing and special nights'), ok ? _t('How each kind of night went for you, against clear nights.') : _t('Shows up after two clear nights and one night with its own seeing or a special night.'),
+      ok ? rowsHtml([_t('Night'), _t('Nights'), _t('Average'), _t('Against clear')], [[_t('Clear'), g.clear.length, Math.round(clear), '']].concat(rows.map(([k, n, v]) => [condName(SPECIAL[k] ? k : null, SEEING[k] ? k : null) || k, n, Math.round(v), signed(v - clear)]))) : '', !!ok); }
+  /* 5. Pin-sharp rate and records */
+  { const sc = rounds.map(r => r.sc), pin = sc.filter(v => v >= 95).length; let run = 0, best = 0; for (const v of sc) { run = v >= 95 ? run + 1 : 0; best = Math.max(best, run); }
+    const top = own.length ? own.reduce((a, e) => e.t > a.t ? e : a, own[0]) : null, hund = {}; for (const r of rounds) if (r.sc >= 100) hund[r.t] = (hund[r.t] || 0) + 1;
+    const h = Object.entries(hund).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([t, n]) => `${nameOf(t)} ${n}`).join(', ');
+    K.pin = card(_t('Pin-sharp rate and records'), _t`${Math.round(100 * pin / sc.length)}% of your tests were Pin-sharp, 95 or more. Your longest run of Pin-sharp tests in a row is ${best}.` + (top ? _t` Your best night was Daily No. ${top.d}, with ${top.t} points.` : '') + (h ? _t` Your 100s: ${h}.` : ''), '', true); }
+  /* 6. odometer */
+  { const upE = log.filter(e => e.sp !== 'micro'), dn = log.filter(e => e.sp === 'micro'), [v, u] = fmtDist(Math.max(upE.reduce((a, e) => a + metresOf(e.t), 0), .01)), dd = dn.length ? fmtSize(Math.min(...dn.map(e => metresOf(e.t, 'micro')))) : null;
+    K.odo = card(_t('Odometer'), _t`Add up all your nights and you have looked ${v} ${u} out into space.` + (dd ? _t` Your deepest dive went down to ${dd[0]} ${dd[1]}.` : '')); }
+  /* 7. weekdays */
+  { const g = [[], [], [], [], [], [], []]; for (const e of own) g[(new Date(Date.UTC(2026, 11, 6 + e.d)).getUTCDay() + 6) % 7].push(e.t);
+    const wd = (i, w) => new Date(Date.UTC(2026, 11, 7 + i)).toLocaleDateString(LOCD, { weekday: w, timeZone: 'UTC' });
+    const av = g.map(a => a.length ? mean(a) : null), have = av.map((v, i) => [v, i]).filter(([v]) => v != null);
+    if (own.length >= 7 && have.length >= 3) { const hi = have.reduce((a, b) => b[0] > a[0] ? b : a), lo = have.reduce((a, b) => b[0] < a[0] ? b : a);
+      K.week = card(_t('Weekdays'), _t`${wd(hi[1], 'long')} is your best night, ${wd(lo[1], 'long')} your weakest.`, bars(av.map((v, i) => [wd(i, 'short'), v, i === hi[1]])), true); }
+    else K.week = card(_t('Weekdays'), _t('Shows up after seven nights on at least three different weekdays.')); }
+
+  /* 8. which way you miss */
+  { const lines = [];
+    for (const [t, a] of Object.entries(byT)) {
+      const ms = a.filter(r => r.m); if (!CH[t] || ms.length < 3) continue;
+      if (CH[t].kind === 'point') { const P = ms.filter(r => typeof r.m.dx === 'number'); if (P.length < 3) continue; const dx = mean(P.map(r => r.m.dx)), dy = mean(P.map(r => r.m.dy)), big = Math.max(Math.abs(dx), Math.abs(dy));
+        if (big >= .006) lines.push([big / (CH[t].tol || .2), Math.abs(dx) >= Math.abs(dy) ? BIAS[dx < 0 ? 'pt-left' : 'pt-right'](nameOf(t), pc1(dx)) : BIAS[dy < 0 ? 'pt-up' : 'pt-down'](nameOf(t), pc1(dy))]); continue; }
+      const byForm = {}; for (const r of ms) if (typeof r.m.s === 'number') { const bk = biasKind(t, r.f); if (bk) (byForm[bk.join()] = byForm[bk.join()] || { bk, v: [] }).v.push(bk[1] === 'cw' ? (r.m.cw ? 1 : -1) * Math.abs(r.m.s) : r.m.s); }
+      for (const { bk, v } of Object.values(byForm)) if (v.length >= 3) { const b = mean(v), tol = CH[t].tol || 1; if (Math.abs(b) / tol >= .04) lines.push([Math.abs(b) / tol, BIAS[bk[0] + '-' + (b > 0 ? bk[1] : bk[2])](nameOf(t), biasNum(bk[0], b))]); }
+    }
+    lines.sort((a, b) => b[0] - a[0]);
+    K.bias = card(_t('Which way you miss'), meas.length ? (lines.length ? _t('Your average miss on each test, where it leans one way.') : _t('No clear lean yet: your misses go both ways about equally.')) : SOON, lines.length ? listHtml(lines.slice(0, 8).map(l => l[1])) : '', !!lines.length); }
+  /* 9. accurate or just consistent */
+  { const pts = [];
+    for (const [t, a] of Object.entries(byT)) {
+      const ms = a.filter(r => r.m); if (!CH[t] || ms.length < 4) continue; const tol = CH[t].tol || 1;
+      if (CH[t].kind === 'point') { const P = ms.filter(r => typeof r.m.dx === 'number'); if (P.length < 4) continue; const dx = P.map(r => r.m.dx), dy = P.map(r => r.m.dy), mx = mean(dx), my = mean(dy); pts.push([t, Math.hypot(mx, my) / tol, Math.sqrt(mean(dx.map((v, i) => (v - mx) ** 2 + (dy[i] - my) ** 2))) / tol]); }
+      else { const v = signedOf(t, ms); if (v.length >= 4) pts.push([t, Math.abs(mean(v)) / tol, sdev(v) / tol]); }
+    }
+    const q = ([, b, s]) => (b < .15 ? 0 : 1) + (s < .25 ? 0 : 2), cells = QUAD.map((n, i) => [n, pts.filter(p => q(p) === i).map(p => nameOf(p[0]))]);
+    K.quad = card(_t('Accurate or just consistent'), pts.length ? _t('Accurate means your misses average out on the target. Steady means they land close together.') : (meas.length ? _t('Shows up once a test has four answers measured.') : SOON),
+      pts.length ? `<div class="nerd-quad">${cells.map(([n, l], i) => `<div class="${l.length ? '' : 'empty'}">${mini(i)}<div><b>${n}</b>${l.length ? `<span>${l.join(', ')}</span>` : ''}</div></div>`).join('')}</div>` : '', !!pts.length); }
+  /* 10. miss map */
+  { const P = meas.filter(r => CH[r.t] && CH[r.t].kind === 'point' && typeof r.m.dx === 'number').slice(-150);
+    if (P.length >= 3) {
+      const ext = P.map(r => Math.max(Math.abs(r.m.dx), Math.abs(r.m.dy))).sort((a, b) => a - b), q95 = ext[Math.min(ext.length - 1, Math.floor(ext.length * .95))];
+      const R = [.02, .03, .05, .08, .1, .15, .2, .3, .5].find(v => v >= q95 * 1.1) || .5, W = 220, c = W / 2, sc = (W / 2 - 10) / R, mx = mean(P.map(r => r.m.dx)), my = mean(P.map(r => r.m.dy));
+      const dots = P.map(r => `<circle cx="${(c + clamp(r.m.dx, -R, R) * sc).toFixed(1)}" cy="${(c + clamp(r.m.dy, -R, R) * sc).toFixed(1)}" r="2.6" class="d"/>`).join('');
+      const a = pc1(mx), b = pc1(my), lean = Math.hypot(mx, my) < .004 ? _t('Your taps have no clear lean: they scatter evenly around the target.')
+        : mx < 0 ? (my > 0 ? _t`On average your taps land ${a}% of the chart to the left of the target and ${b}% below it.` : _t`On average your taps land ${a}% of the chart to the left of the target and ${b}% above it.`)
+        : (my > 0 ? _t`On average your taps land ${a}% of the chart to the right of the target and ${b}% below it.` : _t`On average your taps land ${a}% of the chart to the right of the target and ${b}% above it.`);
+      K.map = card(_t('Miss map'), _t`Your last ${P.length} tap answers, each drawn around its own target. ${lean} The outer ring is ${Math.round(R * 100)}% of the chart from the target.`, `<svg class="nerd-svg nerd-map" viewBox="0 0 ${W} ${W}" role="img" aria-label="${ARIA_MAP}">
+        ${[1, 2 / 3, 1 / 3].map(f => `<circle cx="${c}" cy="${c}" r="${((W / 2 - 10) * f).toFixed(1)}" class="ring"/>`).join('')}<line x1="${c}" x2="${c}" y1="6" y2="${W - 6}" class="q"/><line y1="${c}" y2="${c}" x1="6" x2="${W - 6}" class="q"/>
+        ${dots}<line x1="${c}" y1="${c}" x2="${(c + clamp(mx, -R, R) * sc).toFixed(1)}" y2="${(c + clamp(my, -R, R) * sc).toFixed(1)}" class="lean"/><circle cx="${c}" cy="${c}" r="3" class="t"/></svg>`);
+    } else K.map = card(_t('Miss map'), P.length ? MORE : SOON); }
+  /* 11. illusion strength */
+  { const rows = [];
+    for (const t of ['arrows', 'halo', 'rails', 'grey', 'level', 'parallel', 'behind']) {
+      const ms = (byT[t] || []).filter(r => r.m); if (!CH[t] || ms.length < 2) continue;
+      const p = ms.filter(r => typeof r.m.p === 'number').map(r => r.m.p);
+      if (p.length >= 2) { const v = mean(p), u = t === 'grey' ? 'L' : t === 'level' ? 'deg' : 'rel'; rows.push([nameOf(t), p.length, PULL[u + '-' + (v >= 0 ? 1 : 0)](biasNum(u, v))]); continue; }
+      if (t === 'behind') { const d = ms.filter(r => typeof r.m.dy === 'number').map(r => Math.abs(r.m.dy)); if (d.length >= 2) rows.push([nameOf(t), d.length, _t`you miss by ${pc1(mean(d))}% of the chart`]); }
+      else { const d = ms.filter(r => typeof r.m.s === 'number').map(r => Math.abs(r.m.s)); if (d.length >= 2) rows.push([nameOf(t), d.length, _t`you miss by ${fmt(mean(d))}°`]); }
+    }
+    K.illus = card(_t('Illusion strength'), rows.length ? _t('How far each illusion pulls your answer away from the truth.') : (meas.length ? _t('Shows up after two measured answers on an illusion test.') : SOON), rows.length ? rowsHtml([_t('Illusion'), _t('Answers'), _t('Effect on you')], rows) : '', !!rows.length); }
+  /* 12. counting curve */
+  { const P = meas.filter(r => (r.t === 'count' || r.t === 'blink') && r.m.n > 0 && r.m.g > 0);
+    if (P.length >= 3) {
+      const ns = P.map(r => r.m.n).sort((a, b) => a - b), med = ns[Math.floor(ns.length / 2)], rel = a => a.length ? mean(a.map(r => (r.m.g - r.m.n) / r.m.n)) : null;
+      const big = rel(P.filter(r => r.m.n > med)), small = rel(P.filter(r => r.m.n <= med));
+      const sS = small == null ? '' : Math.abs(small) < .03 ? _t('You judge small crowds about right.') : small < 0 ? _t`You undercount small crowds by ${pc1(small)}%.` : _t`You overcount small crowds by ${pc1(small)}%.`;
+      const sB = big == null ? '' : Math.abs(big) < .03 ? _t('You judge big crowds about right.') : big < 0 ? _t`You undercount big crowds by ${pc1(big)}%.` : _t`You overcount big crowds by ${pc1(big)}%.`;
+      const hi = Math.max(...P.map(r => Math.max(r.m.n, r.m.g))) * 1.08, lg = v => Math.log(Math.max(v, 1)), W = 220, X = v => 14 + lg(v) / lg(hi) * (W - 24), Y = v => W - 14 - lg(v) / lg(hi) * (W - 24);
+      K.count = card(_t('Counting curve'), `${sS} ${sB}`.trim(), `<svg class="nerd-svg nerd-map" viewBox="0 0 ${W} ${W}" role="img" aria-label="${ARIA_COUNT}">
+        <line x1="${X(1)}" y1="${Y(1)}" x2="${X(hi).toFixed(1)}" y2="${Y(hi).toFixed(1)}" class="q"/><text x="${W - 10}" y="${W - 2}" class="ax" text-anchor="end">${AX_TRUE}</text><text x="12" y="12" class="ax">${AX_GUESS}</text>
+        ${P.map(r => `<circle cx="${X(r.m.n).toFixed(1)}" cy="${Y(r.m.g).toFixed(1)}" r="3" class="d"/>`).join('')}</svg>`);
+    } else K.count = card(_t('Counting curve'), P.length ? MORE : SOON); }
+  /* 13. colour memory */
+  { const P = meas.filter(r => Array.isArray(r.m.c));
+    if (P.length >= 2) { const dh = Math.round(Math.abs(mean(P.map(r => r.m.c[0])))), ds = mean(P.map(r => r.m.c[1])), dl = mean(P.map(r => r.m.c[2])), a = Math.round(Math.abs(ds)), b = Math.round(Math.abs(dl));
+      const say = ds >= 0 ? (dl >= 0 ? _t`You mix colours ${a} points more saturated and ${b} points lighter than they were.` : _t`You mix colours ${a} points more saturated and ${b} points darker than they were.`)
+        : (dl >= 0 ? _t`You mix colours ${a} points less saturated and ${b} points lighter than they were.` : _t`You mix colours ${a} points less saturated and ${b} points darker than they were.`);
+      K.colour = card(_t('Colour memory'), _t`${say} Your hue is ${dh}° off on average.`); }
+    else K.colour = card(_t('Colour memory'), P.length ? MORE : SOON); }
+  /* 14. speed and first instinct */
+  { const T = meas.filter(r => typeof r.m.ms === 'number'), parts = [];
+    if (T.length >= 6) { const med = {}; for (const [t, a] of Object.entries(byT)) { const v = a.filter(r => r.m && typeof r.m.ms === 'number').map(r => r.m.ms).sort((x, y) => x - y); if (v.length) med[t] = v[Math.floor(v.length / 2)]; }
+      const fast = T.filter(r => r.m.ms < med[r.t]), slow = T.filter(r => r.m.ms > med[r.t]);
+      if (fast.length >= 2 && slow.length >= 2) { const d = mean(fast.map(r => r.sc)) - mean(slow.map(r => r.sc)); parts.push(Math.abs(d) < 2 ? _t('Taking more time makes little difference to your scores.') : d > 0 ? _t`Your quick answers score ${Math.round(d)} points higher than your slow ones.` : _t`Your slow answers score ${Math.round(-d)} points higher than your quick ones.`); } }
+    const F = meas.filter(r => typeof r.m.f === 'number');
+    if (F.length >= 3) { const g = mean(F.map(r => r.sc - r.m.f)); parts.push(Math.abs(g) < 1 ? _t('Your first touch is usually already your answer.') : g > 0 ? _t`Adjusting after your first touch wins you ${Math.round(g)} points on average.` : _t`Adjusting after your first touch costs you ${Math.round(-g)} points on average.`); }
+    K.speed = card(_t('Speed and first instinct'), parts.length ? parts.join(' ') : T.length || F.length ? MORE : SOON); }
+  /* 15. time of day */
+  { const H = log.filter(e => typeof e.h === 'number'), SL = [[_t('Morning'), h => h >= 5 && h < 12], [_t('Afternoon'), h => h >= 12 && h < 17], [_t('Evening'), h => h >= 17 && h < 22], [_t('Night'), h => h >= 22 || h < 5]];
+    if (H.length >= 3) { const av = SL.map(([, f]) => { const a = H.filter(e => f(e.h)).map(e => e.t); return a.length ? mean(a) : null; }), have = av.map((v, i) => [v, i]).filter(([v]) => v != null), best = have.reduce((a, b) => b[0] > a[0] ? b : a), n = Math.round(best[0]);
+      const say = [_t`You are sharpest in the morning, with an average of ${n}.`, _t`You are sharpest in the afternoon, with an average of ${n}.`, _t`You are sharpest in the evening, with an average of ${n}.`, _t`You are sharpest at night, with an average of ${n}.`][best[1]];
+      K.tod = card(_t('Time of day'), have.length >= 2 ? say : _t('So far you always play at about the same time of day.'), bars(av.map((v, i) => [SL[i][0], v, i === best[1]]))); }
+    else K.tod = card(_t('Time of day'), H.length ? FEW : SOON); }
+  /* 16. rhythm and circle */
+  { const Rr = meas.filter(r => typeof r.m.ro === 'number'), Cc = meas.filter(r => typeof r.m.ar === 'number'), parts = [];
+    if (Rr.length) { const o = mean(Rr.map(r => r.m.ro)), dr = mean(Rr.map(r => r.m.rd)), os = Math.abs(o).toFixed(2), ds = Math.abs(dr).toFixed(2), at = Math.abs(o) < .01 ? 0 : o < 0 ? 1 : 2, tempo = Math.abs(dr) < .01 ? 0 : dr < 0 ? 1 : 2;
+      parts.push([[_t`Rhythm: you tap right on the beat on average and keep a steady tempo.`, _t`Rhythm: you tap right on the beat on average and rush by ${ds} s a beat.`, _t`Rhythm: you tap right on the beat on average and drag by ${ds} s a beat.`],
+        [_t`Rhythm: you tap ${os} s early on average and keep a steady tempo.`, _t`Rhythm: you tap ${os} s early on average and rush by ${ds} s a beat.`, _t`Rhythm: you tap ${os} s early on average and drag by ${ds} s a beat.`],
+        [_t`Rhythm: you tap ${os} s late on average and keep a steady tempo.`, _t`Rhythm: you tap ${os} s late on average and rush by ${ds} s a beat.`, _t`Rhythm: you tap ${os} s late on average and drag by ${ds} s a beat.`]][at][tempo]); }
+    if (Cc.length) { const ar = mean(Cc.map(r => r.m.ar)), eg = mean(Cc.map(r => r.m.eg)), w = pc1(ar);
+      parts.push(Math.abs(ar) < .02 ? _t('Circle: your circles come out as wide as they are tall.') : ar > 0 ? _t`Circle: your circles come out ${w}% wider than tall.` : _t`Circle: your circles come out ${w}% taller than wide.`);
+      if (Math.abs(eg) >= .03) parts.push(eg > 0 ? _t('They bulge at the bottom.') : _t('They bulge at the top.')); }
+    K.rc = card(_t('Rhythm and Circle'), parts.length ? parts.join(' ') : _t('Shows up after your first Rhythm or Circle test.')); }
+
+  /* 17. rank per test */
+  { const rows = Object.entries(byT).map(([t, a]) => [t, a.filter(r => r.m && typeof r.m.pc === 'number').map(r => r.m.pc)]).filter(([t, v]) => CH[t] && v.length).map(([t, v]) => [t, v.length, mean(v)]).sort((a, b) => b[2] - a[2]);
+    K.rank = card(_t('Rank per test'), rows.length ? _t('Where your scores land among everyone who played the same Daily before you finished.') : _t('Fills in as you play: each test is compared with the players who finished that Daily before you.'), rows.length ? rowsHtml([_t('Test'), _t('Nights'), _t('Your place')], rows.slice(0, 10).map(([t, n, v]) => [nameOf(t), n, _t`top ${Math.max(1, Math.round(100 - v))}%`])) : '', !!rows.length); }
+  /* 18. illusions against everyone */
+  { const rows = Object.entries(byT).filter(([t]) => FAMILY[t] === 'ill').map(([t, a]) => [t, a.filter(r => r.m && typeof r.m.pc === 'number').map(r => r.m.pc)]).filter(([, v]) => v.length).map(([t, v]) => [t, mean(v)]).sort((a, b) => b[1] - a[1]);
+    K.illall = card(_t('Illusions against everyone'), rows.length ? '' : _t('Fills in after an illusion test on a Daily that others have played too.'), rows.length ? listHtml(rows.map(([t, v]) => _t`${nameOf(t)}: you see through it better than ${Math.round(v)}% of players.`)) : '', !!rows.length); }
+
+  const grid = keys => `<div class="nerd-grid">${keys.map(k => K[k]).join('')}</div>`;
+  box.innerHTML = `<h4 class="nerd-h">${H_HIST}</h4>${grid(['cons', 'odo', 'pin', 'learn', 'forms', 'seeing', 'week'])}
+    <h4 class="nerd-h">${H_UP}</h4><p class="chart-sub">${H_UP_SUB}</p>${grid(['bias', 'quad', 'illus', 'map', 'count', 'colour', 'speed', 'tod', 'rc'])}
+    <h4 class="nerd-h">${H_ALL}</h4>${grid(['rank', 'illall'])}`;
+}
+const chartRender = RENDER.chart; RENDER.chart = () => { chartRender(); renderNerd(); };
 /* ---------- boot ---------- */
 new ResizeObserver(fit).observe(wrap);
 new ResizeObserver(() => { panelH = $('briefPanel').offsetHeight; el.brief.style.setProperty('--panel', panelH + 'px'); }).observe($('briefPanel'));

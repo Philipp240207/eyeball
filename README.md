@@ -33,7 +33,8 @@ What gets stored:
 
 ## Notes
 
-- Progress, streaks and settings are stored in the browser of each player (localStorage).
+- Progress, streaks and settings are stored in the browser of each player (localStorage). The nerd stats on
+  the star chart page are worked out there too, from that browser's own Dailies, and are never sent anywhere.
 - Supabase pauses free projects whose database sees too little use for a week. The workflow
   `.github/workflows/keepalive.yml` asks the database for the day's totals three times a day to
   prevent that. If the database cannot be reached, the run fails and GitHub tells you. If it is
